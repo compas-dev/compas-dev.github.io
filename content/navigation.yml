@@ -1,0 +1,33 @@
+title: "Main Navigation"
+items:
+  - title: "Getting Started"
+    to: "/getting-started"
+    items:
+  - title: "Framework"
+    to: "/framework"
+    items:
+  - title: "Extensions"
+    to: "/extensions"
+    items:
+  - title: "Resources"
+    to: "/resources"
+    items:
+      - title: "Documentation"
+        to: "/resources/documentation"
+      - title: "Tutorials"
+        to: "/resources/tutorials"
+      - title: "Examples"
+        to: "/resources/examples"
+  - title: "Community"
+    to: "/community"
+    items:
+      - title: "About"
+        to: "/community/about"
+      - title: "Association"
+        to: "/community/association"
+      - title: "Contributions"
+        to: "/community/contributions"
+      - title: "Forum"
+        to: "/community/forum"
+      - title: "Events"
+        to: "/community/events"
