@@ -1,1 +1,9 @@
 @import "tailwindcss";
+@import "@nuxt/ui-pro";
+
+@theme static {
+  --font-sans: 'Roboto', sans-serif;
+
+  --color-primary: #0092D2;
+  --color-secondary: #294552;
+}
