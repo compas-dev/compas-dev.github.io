@@ -11,28 +11,26 @@ export default defineContentConfig({
         title: z.string(),
         items: z.array(
           z.object({
-            title: z.string(),
+            label: z.string(),
             to: z.string().url(),
             external: z.boolean().optional(),
             description: z.string().optional(),
             icon: z.string().optional(),
-            items: z
-              .array(
+            children: z.array(
                 z.object({
-                  title: z.string(),
+                  label: z.string(),
                   to: z.string().url(),
                   external: z.boolean().optional(),
                   description: z.string().optional(),
                   icon: z.string().optional(),
                 }),
-              )
-              .optional(),
+              ).optional(),
           }),
         ),
       }),
     }),
-    // Navigation links
-    // ================
+    // Social links
+    // ============
     social: defineCollection({
       type: "data",
       source: "social.yml",
@@ -40,11 +38,24 @@ export default defineContentConfig({
         title: z.string(),
         items: z.array(
           z.object({
-            title: z.string(),
-            href: z.string().url(),
+            label: z.string(),
+            to: z.string().url(),
             icon: z.string().optional(),
           }),
         ),
+      }),
+    }),
+    // Branding
+    // ========
+    branding: defineCollection({
+      type: "data",
+      source: "branding.yml",
+      schema: z.object({
+        title: z.string(),
+        description: z.string(),
+        logo: z.string().optional(),
+        slogan: z.string().optional(),
+        mission: z.string().optional(),
       }),
     }),
     // Framework : Packages
