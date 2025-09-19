@@ -73,10 +73,12 @@
         </section>
       </UContainer>
 
-      <section class="bg-gray-100 my-24">
-        <UContainer class="py-24">
-          <div class="grid grid-cols-2"></div>
-        </UContainer>
+      <section class="bg-primary mt-24">
+        <UContainer class="py-24" />
+      </section>
+
+      <section class="bg-secondary">
+        <UContainer class="py-24" />
       </section>
 
       <USeparator />
