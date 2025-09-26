@@ -2,6 +2,14 @@ import { defineCollection, defineContentConfig, z } from "@nuxt/content";
 
 export default defineContentConfig({
   collections: {
+    snippets: defineCollection({
+      type: "page",
+      source: "snippets/*.md",
+    }),
+    test: defineCollection({
+      type: "page",
+      source: "test.md",
+    }),
     // Navigation links
     // ================
     navigation: defineCollection({
@@ -16,7 +24,8 @@ export default defineContentConfig({
             external: z.boolean().optional(),
             description: z.string().optional(),
             icon: z.string().optional(),
-            children: z.array(
+            children: z
+              .array(
                 z.object({
                   label: z.string(),
                   to: z.string().url(),
@@ -24,7 +33,8 @@ export default defineContentConfig({
                   description: z.string().optional(),
                   icon: z.string().optional(),
                 }),
-              ).optional(),
+              )
+              .optional(),
           }),
         ),
       }),
@@ -71,7 +81,7 @@ export default defineContentConfig({
         version: z.string().optional(),
         repo: z.string().url().optional(),
         docs: z.string().url().optional(),
-      })
-    })
+      }),
+    }),
   },
 });
