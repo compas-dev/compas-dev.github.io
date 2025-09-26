@@ -3,7 +3,7 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
 
-  modules: ["@nuxt/content", "@nuxt/eslint", "@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@nuxt/scripts", "@nuxtjs/google-fonts", "@nuxt/ui-pro"],
+  modules: ["@nuxt/ui", "@nuxt/content", "@nuxt/eslint", "@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@nuxt/scripts", "@nuxtjs/google-fonts"],
 
   css: ["@/assets/css/main.css"],
 
@@ -12,9 +12,9 @@ export default defineNuxtConfig({
   },
 
   mdc: {
-    components: {
-      prose: true,
-    },
+    // components: {
+    //   prose: true,
+    // },
   },
 
   googleFonts: {
@@ -36,10 +36,5 @@ export default defineNuxtConfig({
     },
   },
 
-  runtimeConfig: {
-    // public: {
-    //   cmsHost: "https://api.vaulted-floors.com",
-    //   mediaUrl: "https://media.vaulted-floors.com",
-    // },
-  },
+  runtimeConfig: {},
 });
