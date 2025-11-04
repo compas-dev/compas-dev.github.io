@@ -29,23 +29,7 @@
       ]"
     />
 
-    <!-- 
-    
-    Own your pipeline
-    with the 
-    
-    -->
-
-    <!-- <UPageSection
-      title="Get Involved"
-      description="Join us in our mission to advance the state of computational design in AEC. Whether you're a researcher, practitioner, or enthusiast, there are many ways to contribute."
-      icon=""
-      :features="[
-        { icon: 'i-heroicons-user-add', title: 'Contribute', description: 'Submit your research, tools, or case studies to the community.' },
-        { icon: 'i-heroicons-chat', title: 'Discuss', description: 'Join our forums and engage with other professionals.' },
-        { icon: 'i-heroicons-light-bulb', title: 'Innovate', description: 'Collaborate on new ideas and projects.' },
-      ]"
-    /> -->
+    <UPageSection title="Own Your Pipeline" />
 
     <UPageSection title="Research-driven, Industry-ready" />
 
