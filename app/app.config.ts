@@ -10,6 +10,7 @@ export default defineAppConfig({
       slots: {
         title: "text-secondary mx-auto sm:w-6xl",
         description: "",
+        features: "",
       },
     },
     pageCTA: {
