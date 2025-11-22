@@ -148,6 +148,49 @@
 
     <USeparator />
 
+    <UPageSection
+      title="Sponsors"
+      description="COMPAS is an open-source project made possible by the generous support of our sponsors."
+      align="center"
+    >
+      <template #links>
+        <UButton label="Become a sponsor" to="https://github.com/sponsors/compas-dev" target="_blank" trailing-icon="i-heroicons-heart" color="primary" variant="solid" size="lg" />
+      </template>
+
+      <div class="flex flex-col gap-8 mt-8">
+        <!-- Platinum Sponsors -->
+        <div class="flex flex-col items-center gap-4">
+          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Founding Sponsor</h3>
+          <div class="flex flex-wrap justify-center items-center gap-6 md:gap-8">
+             <NuxtImg src="https://placehold.co/200x80?text=NCCR+DFAB" alt="NCCR DFAB" class="h-16 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+          </div>
+        </div>
+
+        <!-- Gold Sponsors -->
+        <div class="flex flex-col items-center gap-4">
+          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Gold</h3>
+          <div class="flex flex-wrap justify-center items-center gap-6 md:gap-8">
+             <NuxtImg src="https://placehold.co/150x60?text=Gold+1" alt="Gold Sponsor" class="h-12 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+             <NuxtImg src="https://placehold.co/150x60?text=Gold+2" alt="Gold Sponsor" class="h-12 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+             <NuxtImg src="https://placehold.co/150x60?text=Gold+3" alt="Gold Sponsor" class="h-12 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+          </div>
+        </div>
+
+        <!-- Silver Sponsors -->
+        <div class="flex flex-col items-center gap-4">
+          <h3 class="text-base font-semibold text-gray-900 dark:text-white">Silver</h3>
+          <div class="flex flex-wrap justify-center items-center gap-4 md:gap-6">
+             <NuxtImg src="https://placehold.co/120x50?text=Silver+1" alt="Silver Sponsor" class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+             <NuxtImg src="https://placehold.co/120x50?text=Silver+2" alt="Silver Sponsor" class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+             <NuxtImg src="https://placehold.co/120x50?text=Silver+3" alt="Silver Sponsor" class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+             <NuxtImg src="https://placehold.co/120x50?text=Silver+4" alt="Silver Sponsor" class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300" />
+          </div>
+        </div>
+      </div>
+    </UPageSection>
+
+    <USeparator />
+
     <UPageCTA
       title="Get Involved"
       description="Be part of a vibrant community of AEC professionals and researchers."
