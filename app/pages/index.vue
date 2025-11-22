@@ -119,9 +119,34 @@
       </div>
     </UPageSection>
 
+
     <USeparator />
 
-    <UPageSection title="Research-driven, Industry-ready" />
+    <UPageSection
+      title="Support & Expertise"
+      orientation="horizontal"
+      icon="i-heroicons-lifebuoy"
+      reverse
+      :features="[
+        { title: 'Community Forum', description: 'Open discussions, examples, and help from practitioners and researchers worldwide.', icon: 'i-heroicons-users', to: 'https://forum.compas-framework.org/' },
+        { title: 'Official Documentation', description: 'Detailed guides, tutorials, and reference materials across the entire ecosystem/', icon: 'i-heroicons-book-open', to: '/docs' },
+        { title: 'Education & Research Groups', description: 'COMPAS is developed and used across leading research labs, offering deep domain expertise.', icon: 'i-heroicons-building-library', to: '/...' },
+        { title: 'Professional Service Partners', description: 'Specialized companies and consultancies provide integration, development, and training services for teams adopting COMPAS at scale.', icon: 'i-heroicons-briefcase', to: '/...' },
+        { title: 'Workshops & Training', description: 'Customizable learning programs for teams, from introductory sessions to advanced computational workflows.', icon: 'i-heroicons-academic-cap', to: '/...' },
+      ]"
+      :links="[
+        { label: 'Get in touch', to: '/support/to_be_defined', trailingIcon: 'i-heroicons-arrow-right' }
+      ]"
+    >
+      <template #description>
+        <p class="pb-4 font-light">
+          From community help to professional expertise and specialized teams, support is always available to help you integrate COMPAS into real projects.
+        </p>
+      </template>
+      <img src="https://placehold.co/600x700?text=Enterprise+Support" alt="Enterprise support" class="w-full rounded-lg shadow-lg" />
+    </UPageSection>
+
+    <USeparator />
 
     <UPageCTA
       title="Get Involved"
