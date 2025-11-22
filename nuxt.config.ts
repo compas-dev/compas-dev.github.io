@@ -19,7 +19,8 @@ export default defineNuxtConfig({
 
   googleFonts: {
     families: {
-      Roboto: [100, 300, 400, 500, 700, 900],
+      'Chivo': [100, 300, 400, 500, 700, 900],
+      'Chivo Mono': [100, 300, 400, 500, 700, 900],
     },
     display: "swap",
   },

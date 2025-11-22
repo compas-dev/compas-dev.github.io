@@ -1,13 +1,29 @@
 <template>
   <div>
-    <UPageHero
-      title="The Python Framework for AEC"
-      description="Create, connect and share computational solutions for Architecture, Engineering and Construction."
-      :links="[
-        { label: 'Get Started', icon: 'i-heroicons-rocket-launch', to: '/docs/getting-started/installation' },
-        { label: 'Explore', to: '/ecosystem', variant: 'subtle', trailingIcon: 'i-heroicons-arrow-right' },
-      ]"
-    />
+    <UPageHero orientation="horizontal" align="left">
+      <template #title>
+        <span class="text-black dark:text-white">Computation in AEC</span> <span class="text-primary">made simple</span>
+      </template>
+      <template #description>
+        <span class="font-light">The Python Framework to <span class="underline decoration-primary decoration-2 underline-offset-2">create, connect and share</span> computational solutions for Architecture, Engineering and Construction.</span>
+      </template>
+      <template #links>
+        <UButton label="Get Started" icon="i-heroicons-rocket-launch" to="/docs/getting-started/installation" size="xl" />
+        <div class="hidden sm:flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-gray-800 rounded-md bg-gray-50 dark:bg-gray-900 text-sm font-mono text-gray-700 dark:text-gray-300">
+            <UIcon name="i-heroicons-command-line" class="w-5 h-5" />
+            <span>pip install compas</span>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              :icon="copied ? 'i-heroicons-check' : 'i-heroicons-clipboard'"
+              aria-label="Copy to clipboard"
+              @click="copy('pip install compas')"
+            />
+        </div>
+      </template>
+      <NuxtImg src="compas_hero.png" alt="Hero Image" />
+    </UPageHero>
 
     <USeparator />
 
@@ -50,4 +66,14 @@
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const copied = ref(false);
+
+function copy(text: string) {
+  navigator.clipboard.writeText(text);
+  copied.value = true;
+  setTimeout(() => {
+    copied.value = false;
+  }, 2000);
+}
+</script>
