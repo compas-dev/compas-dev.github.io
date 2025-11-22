@@ -4,7 +4,7 @@
       title="The Python Framework for AEC"
       description="Create, connect and share computational solutions for Architecture, Engineering and Construction."
       :links="[
-        { label: 'Get Started', icon: 'i-heroicons-rocket-launch', to: '/getting-started' },
+        { label: 'Get Started', icon: 'i-heroicons-rocket-launch', to: '/docs/getting-started/installation' },
         { label: 'Explore', to: '/ecosystem', variant: 'subtle', trailingIcon: 'i-heroicons-arrow-right' },
       ]"
     />
