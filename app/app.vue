@@ -1,9 +1,11 @@
 <template>
   <UApp>
     <CNavBar />
-    <div>
-      <NuxtPage />
-    </div>
+    <UMain>
+      <NuxtLayout>
+        <NuxtPage />
+      </NuxtLayout>
+    </UMain>
     <USeparator />
     <CFooter />
   </UApp>
