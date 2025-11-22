@@ -2,13 +2,22 @@ import { defineCollection, defineContentConfig, z } from "@nuxt/content";
 
 export default defineContentConfig({
   collections: {
+    // Code Snippets
+    // =============
     snippets: defineCollection({
       type: "page",
       source: "snippets/*.md",
     }),
-    test: defineCollection({
+    // Docs
+    // ====
+    docs: defineCollection({
       type: "page",
-      source: "test.md",
+      source: "docs/**/*.md",
+      schema: z.object({
+        title: z.string(),
+        description: z.string().optional(),
+        headline: z.string().optional(),
+      }),
     }),
     // Navigation links
     // ================
