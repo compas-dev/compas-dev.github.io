@@ -53,19 +53,30 @@
         { icon: 'i-heroicons-cube', title: 'Robust Geometry Kernel', description: 'Reliable, consistent primitives and operations for points, vectors, frames, curves, surfaces, meshes, volumetric meshes, breps, etc, optimized for different platforms.', orientation: 'vertical' },
         { icon: 'i-heroicons-table-cells', title: 'Flexible Data Models', description: 'A lightweight, composable system for defining custom data classes with JSON serialization and interoperability across environments.', orientation: 'vertical' },
         { icon: 'i-heroicons-arrows-right-left', title: 'Interoperability Across Tools', description: 'Exchange geometry and data between Rhino, Grasshopper, Blender, Jupyter Notebooks, Unity, ROS/MoveIt, Revit/IFC, cadwork 3D, and more, via consistent APIs.', orientation: 'vertical' },
-        { icon: 'i-heroicons-server-stack', title: 'Cross Platform', description: 'Write your logic once and run it in Python, Rhino/Grasshopper, Blender, servers, cloud pipelines, or XR applications without changing your data structures.', orientation: 'vertical' },
+        { icon: 'i-heroicons-arrows-pointing-out', title: 'Cross Platform', description: 'Write your logic once and run it in Python, Rhino/Grasshopper, Blender, servers, cloud pipelines, or XR applications without changing your data structures.', orientation: 'vertical' },
         { icon: 'i-heroicons-puzzle-piece', title: 'Modular Extension Ecosystem', description: 'Official and community libraries expand COMPAS into robotics, timber, fabrication, numerics, workflows, and interoperability. Plug in only what you need!', orientation: 'vertical' },
         { icon: 'i-heroicons-command-line', title: 'Developer-Friendly Foundation', description: 'Clear APIs, open-source code, strict naming conventions, testing utilities, and documentation designed for both research prototypes and production tools.', orientation: 'vertical' },
       ]"
     />
 
-    <UPageSection 
-      title="Extend COMPAS with plug & play modules" 
-      description="COMPAS has a rich module ecosystem, with both official and  community-driven modules. This accelerates development by providing  ready-to-use solutions for common needs."
+    <UPageSection
+      title="Use Anywhere"
+      orientation="horizontal"
+      icon="i-heroicons-arrows-pointing-out"
       :links="[
-        { label: 'Explore all modules', icon: 'i-heroicons-puzzle-piece', to: '/ecosystem/extensions' },
+        { label: 'Learn to use it in your workflow', to: '/docs/getting-started/installation', trailingIcon: 'i-heroicons-arrow-right' }
       ]"
-    />
+    >
+      <template #description>
+        <p class="pb-4 font-light">
+          COMPAS is fully platform-agnostic. Write your code once and run it in your preferred environment: your CAD tool, the cloud, or the web.
+        </p>
+        <p class="pb-4 font-light">
+          With a unified API across Rhino, Grasshopper, Blender, and Python, you stay focused on your logic, not on adapting to each tool.
+        </p>
+      </template>
+      <img src="https://placehold.co/600x400?text=COMPAS+Anywhere" alt="COMPAS Anywhere" class="w-full rounded-lg shadow-lg" />
+    </UPageSection>
 
     <UPageSection title="Research-driven, Industry-ready" />
 
