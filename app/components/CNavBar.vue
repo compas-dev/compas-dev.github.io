@@ -18,6 +18,13 @@
         :items="items"
         content-orientation="vertical"
       />
+      <UButton
+        :icon="isDark ? 'i-heroicons-moon' : 'i-heroicons-sun'"
+        color="neutral"
+        variant="ghost"
+        aria-label="Theme"
+        @click="isDark = !isDark"
+      />
     </template>
     <template #body>
       <UNavigationMenu
@@ -34,6 +41,16 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const route = useRoute();
 const { data: navigation } = useNavigation();
+const colorMode = useColorMode()
+
+const isDark = computed({
+  get () {
+    return colorMode.value === 'dark'
+  },
+  set () {
+    colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
+  }
+})
 
 const items = computed<NavigationMenuItem[]>(() => {
   const root = navigation.value

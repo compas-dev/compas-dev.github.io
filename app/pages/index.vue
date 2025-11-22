@@ -58,10 +58,6 @@
         { label: 'Follow us on GitHub', icon: 'i-simple-icons-github', to: 'https://github.com/compas-dev/compas' },
         { label: 'Subscribe to our Newsletter', icon: 'i-simple-icons-mailchimp', to: 'https://compas.dev/newsletter' },
       ]"
-      variant="solid"
-      :ui="{
-        root: 'bg-secondary rounded-0',
-      }"
     />
   </div>
 </template>
