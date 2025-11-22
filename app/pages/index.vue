@@ -189,25 +189,11 @@
       </div>
     </UPageSection>
 
-    <USeparator />
-
-    <UPageCTA
-      title="Get Involved"
-      description="Be part of a vibrant community of AEC professionals and researchers."
-      class="rounded-none"
-      :links="[
-        { label: 'Join the Discussion', icon: 'i-simple-icons-discourse', to: 'https://discord.com/invite/compas' },
-        { label: 'Follow us on GitHub', icon: 'i-simple-icons-github', to: 'https://github.com/compas-dev/compas' },
-        { label: 'Subscribe to our Newsletter', icon: 'i-simple-icons-mailchimp', to: 'https://compas.dev/newsletter' },
-      ]"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 const copied = ref(false);
-const page = ref(0);
-const carouselRef = ref();
 
 function copy(text: string) {
   navigator.clipboard.writeText(text);
