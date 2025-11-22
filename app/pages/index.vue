@@ -25,6 +25,22 @@
       <NuxtImg src="compas_hero.png" alt="Hero Image" />
     </UPageHero>
 
+    <UContainer>
+      <div class="pb-12 w-full text-left">
+        <p class="text-sm font-light text-gray-600 dark:text-gray-400 mb-6">
+          Supporting teams across industry and academia worldwide:
+        </p>
+        <div class="flex flex-wrap items-center gap-8 opacity-60 grayscale w-full">
+          <NuxtImg src="https://placehold.co/150x50?text=ETH+Zurich" alt="ETH Zurich" class="h-8 w-auto" />
+          <NuxtImg src="https://placehold.co/150x50?text=EPFL" alt="EPFL" class="h-8 w-auto" />
+          <NuxtImg src="https://placehold.co/150x50?text=NCCR+DFAB" alt="NCCR DFAB" class="h-8 w-auto" />
+          <NuxtImg src="https://placehold.co/150x50?text=TUM" alt="TUM" class="h-8 w-auto" />
+          <NuxtImg src="https://placehold.co/150x50?text=HSLU" alt="HSLU" class="h-8 w-auto" />
+          <NuxtImg src="https://placehold.co/150x50?text=Vyzn" alt="Vyzn" class="h-8 w-auto" />
+        </div>
+      </div>
+    </UContainer>
+
     <USeparator />
 
     <UPageSection
