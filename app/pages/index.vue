@@ -47,6 +47,7 @@
 
     <UPageSection
       title="What’s in COMPAS?"
+      headline="Features"
       description="A unified ecosystem of geometry, data, and tools for building computational workflows in architecture, engineering, and construction. From core data structures to cross-platform integrations, COMPAS provides the solid foundations you need to create, connect, and share advanced design and fabrication processes."
       icon=""
       :features="[
@@ -58,6 +59,8 @@
         { icon: 'i-heroicons-command-line', title: 'Developer-Friendly Foundation', description: 'Clear APIs, open-source code, strict naming conventions, testing utilities, and documentation designed for both research prototypes and production tools.', orientation: 'vertical' },
       ]"
     />
+
+    <USeparator />
 
     <UPageSection
       title="Use Anywhere"
@@ -78,6 +81,46 @@
       <img src="https://placehold.co/600x400?text=COMPAS+Anywhere" alt="COMPAS Anywhere" class="w-full rounded-lg shadow-lg" />
     </UPageSection>
 
+    <USeparator />
+
+    <UPageSection>
+      <template #title>
+        <div class="flex items-center justify-center gap-4">
+          <NuxtImg src="compas_logo_blue.png" alt="COMPAS Logo" class="h-12 w-auto" />
+          <span>Made with COMPAS</span>
+        </div>
+      </template>
+      <template #description>
+        <div class="flex flex-col gap-4 font-light">
+          <p>
+            From complex geometries to robotic fabrication, see how researchers and professionals are pushing the boundaries of AEC.
+            Want to showcase your work? Add the badge to your repository: <img src="https://img.shields.io/badge/made%20with-COMPAS-0092D2" alt="Made with COMPAS badge" class="inline-block align-middle" />
+          </p>
+        </div>
+      </template>
+      <div class="relative">
+        <UCarousel
+          v-slot="{ item }"
+          :items="projects"
+          :ui="{ item: 'basis-full md:basis-1/2 lg:basis-1/3' }"
+          class="rounded-lg overflow-hidden pb-12"
+          arrows
+        >
+          <div class="p-2">
+              <div class="relative group overflow-hidden rounded-lg">
+                  <img :src="item.image" :alt="item.title" class="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105" />
+                  <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                      <h3 class="text-white font-semibold">{{ item.title }}</h3>
+                  </div>
+              </div>
+          </div>
+        </UCarousel>
+
+      </div>
+    </UPageSection>
+
+    <USeparator />
+
     <UPageSection title="Research-driven, Industry-ready" />
 
     <UPageCTA
@@ -95,6 +138,8 @@
 
 <script setup lang="ts">
 const copied = ref(false);
+const page = ref(0);
+const carouselRef = ref();
 
 function copy(text: string) {
   navigator.clipboard.writeText(text);
@@ -103,4 +148,12 @@ function copy(text: string) {
     copied.value = false;
   }, 2000);
 }
+
+const projects = [
+  { title: 'madewithcompas 1', image: 'https://placehold.co/600x400?text=madewithcompas+1' },
+  { title: 'madewithcompas 2', image: 'https://placehold.co/600x400?text=madewithcompas+2' },
+  { title: 'madewithcompas 3', image: 'https://placehold.co/600x400?text=madewithcompas+3' },
+  { title: 'madewithcompas 4', image: 'https://placehold.co/600x400?text=madewithcompas+4' },
+  { title: 'madewithcompas 5', image: 'https://placehold.co/600x400?text=madewithcompas+5' },
+]
 </script>
