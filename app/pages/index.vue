@@ -59,7 +59,13 @@
       ]"
     />
 
-    <UPageSection title="Own Your Pipeline" />
+    <UPageSection 
+      title="Extend COMPAS with plug & play modules" 
+      description="COMPAS has a rich module ecosystem, with both official and  community-driven modules. This accelerates development by providing  ready-to-use solutions for common needs."
+      :links="[
+        { label: 'Explore all modules', icon: 'i-heroicons-puzzle-piece', to: '/ecosystem/extensions' },
+      ]"
+    />
 
     <UPageSection title="Research-driven, Industry-ready" />
 
