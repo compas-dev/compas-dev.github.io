@@ -37,4 +37,14 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {},
+
+  content: {
+    build: {
+      markdown: {
+        highlight: {
+          theme: 'github-dark',     // or any built-in Shiki theme
+        }
+      }
+    }
+  },
 });
