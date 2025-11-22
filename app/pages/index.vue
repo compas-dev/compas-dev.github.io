@@ -37,6 +37,8 @@
           <NuxtImg src="https://placehold.co/150x50?text=TUM" alt="TUM" class="h-8 w-auto" />
           <NuxtImg src="https://placehold.co/150x50?text=HSLU" alt="HSLU" class="h-8 w-auto" />
           <NuxtImg src="https://placehold.co/150x50?text=Vyzn" alt="Vyzn" class="h-8 w-auto" />
+          <NuxtImg src="https://placehold.co/150x50?text=Vaulted" alt="Vaulted" class="h-8 w-auto" />
+          <NuxtImg src="https://placehold.co/150x50?text=Layered" alt="Layered" class="h-8 w-auto" />
         </div>
       </div>
     </UContainer>
@@ -44,20 +46,16 @@
     <USeparator />
 
     <UPageSection
-      title="Computation in AEC made simple"
-      description="Independent of specific software, cross-platform, extensible, open-source, and easy to use. Combining a lean core infrastructure with existing libraries in an integrated ecosystem that allows you to focus on your work."
+      title="What’s in COMPAS?"
+      description="A unified ecosystem of geometry, data, and tools for building computational workflows in architecture, engineering, and construction. From core data structures to cross-platform integrations, COMPAS provides the solid foundations you need to create, connect, and share advanced design and fabrication processes."
       icon=""
       :features="[
-        { icon: 'i-heroicons-command-line', title: 'Core libraries', description: 'Essential building blocks for your AEC applications.', orientation: 'vertical' },
-        {
-          icon: 'i-heroicons-computer-desktop',
-          title: 'UI and Visualization',
-          description: 'Tools for creating intuitive user interfaces and visualizations.',
-          orientation: 'vertical',
-        },
-        { icon: 'i-heroicons-link', title: 'CAD Integrations', description: 'Packages for seamless integration with popular CAD software.', orientation: 'vertical' },
-        { icon: 'i-heroicons-puzzle-piece', title: 'Extensions', description: 'Extend the functionality of your applications with ease.', orientation: 'vertical' },
-        { icon: 'i-heroicons-wrench-screwdriver', title: 'DevTools', description: 'Powerful tools for debugging and optimizing your applications.', orientation: 'vertical' },
+        { icon: 'i-heroicons-cube', title: 'Robust Geometry Kernel', description: 'Reliable, consistent primitives and operations for points, vectors, frames, curves, surfaces, meshes, volumetric meshes, breps, etc, optimized for different platforms.', orientation: 'vertical' },
+        { icon: 'i-heroicons-table-cells', title: 'Flexible Data Models', description: 'A lightweight, composable system for defining custom data classes with JSON serialization and interoperability across environments.', orientation: 'vertical' },
+        { icon: 'i-heroicons-arrows-right-left', title: 'Interoperability Across Tools', description: 'Exchange geometry and data between Rhino, Grasshopper, Blender, Jupyter Notebooks, Unity, ROS/MoveIt, Revit/IFC, cadwork 3D, and more, via consistent APIs.', orientation: 'vertical' },
+        { icon: 'i-heroicons-server-stack', title: 'Cross Platform', description: 'Write your logic once and run it in Python, Rhino/Grasshopper, Blender, servers, cloud pipelines, or XR applications without changing your data structures.', orientation: 'vertical' },
+        { icon: 'i-heroicons-puzzle-piece', title: 'Modular Extension Ecosystem', description: 'Official and community libraries expand COMPAS into robotics, timber, fabrication, numerics, workflows, and interoperability. Plug in only what you need!', orientation: 'vertical' },
+        { icon: 'i-heroicons-command-line', title: 'Developer-Friendly Foundation', description: 'Clear APIs, open-source code, strict naming conventions, testing utilities, and documentation designed for both research prototypes and production tools.', orientation: 'vertical' },
       ]"
     />
 
