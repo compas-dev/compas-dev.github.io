@@ -6,4 +6,10 @@
 
   --color-primary: #0092D2;
   --color-secondary: #294552;
+
+  --container-8xl: 95rem;
+}
+
+:root {
+  --ui-container: var(--container-8xl);
 }
