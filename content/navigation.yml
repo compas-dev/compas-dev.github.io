@@ -1,7 +1,7 @@
 title: "Main Navigation"
 items:
-  - label: "Get Started"
-    to: "/getting-started"
+  - label: "Documentation"
+    to: "/docs/getting-started"
     icon: "i-heroicons-rocket-launch"
   - label: "Ecosystem"
     icon: "i-heroicons-cog"
@@ -15,12 +15,6 @@ items:
   - label: "Resources"
     icon: "i-heroicons-academic-cap"
     children:
-      - label: "User Guide"
-        to: "/resources/user-guide"
-        icon: "i-heroicons-map"
-      - label: "Developer Guide"
-        to: "/resources/developer-guide"
-        icon: "i-heroicons-book-open"
       - label: "Tutorials"
         to: "/resources/tutorials"
         icon: "i-heroicons-film"
