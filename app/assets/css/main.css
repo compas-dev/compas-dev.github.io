@@ -3,13 +3,37 @@
 
 @theme static {
   --font-sans: 'Roboto', sans-serif;
+  --font-headings: 'Roboto Mono', monospace;
 
   --color-primary: #0092D2;
-  --color-secondary: #294552;
+  --color-secondary: var(--color-secondary-adaptive);
 
   --container-8xl: 95rem;
 }
 
 :root {
   --ui-container: var(--container-8xl);
+  --color-secondary-adaptive: #294552;
+}
+
+.dark {
+  --color-secondary-adaptive: white;
+}
+
+/* Apply Chivo Mono to all headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  font-family: var(--font-headings);
+  font-weight: 800;
+  text-transform: uppercase;
 }
