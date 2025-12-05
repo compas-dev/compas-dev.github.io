@@ -2,8 +2,8 @@
 @import "@nuxt/ui";
 
 @theme static {
-  --font-sans: 'Chivo', sans-serif;
-  --font-headings: 'Chivo Mono', monospace;
+  --font-sans: 'Roboto', sans-serif;
+  --font-headings: 'Roboto Mono', monospace;
 
   --color-primary: #0092D2;
   --color-secondary: var(--color-secondary-adaptive);
@@ -21,9 +21,19 @@
 }
 
 /* Apply Chivo Mono to all headings */
-h1, h2, h3, h4, h5, h6,
-.h1, .h2, .h3, .h4, .h5, .h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
   font-family: var(--font-headings);
-  font-weight: 100;
+  font-weight: 800;
   text-transform: uppercase;
 }

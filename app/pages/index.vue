@@ -2,7 +2,7 @@
   <div>
     <UPageHero orientation="horizontal" align="left">
       <template #title>
-        <span class="text-black dark:text-white">Computation in AEC</span> <span class="text-primary">made simple</span>
+        <span class="text-black dark:text-white">Computation in AEC</span><br><span class="text-primary">made simple</span>
       </template>
       <template #description>
         <span class="font-light">The Python Framework to <span class="underline decoration-primary decoration-2 underline-offset-2">create, connect and share</span> interoperable computational tools for Architecture, Engineering and Construction.</span>
