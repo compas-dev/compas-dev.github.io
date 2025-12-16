@@ -1,7 +1,7 @@
 <template>
   <UApp>
     <CNavBar />
-    <UMain>
+    <UMain class="pb-16">
       <NuxtLayout>
         <NuxtPage />
       </NuxtLayout>
