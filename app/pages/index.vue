@@ -320,8 +320,8 @@ function copy(text: string) {
 }
 
 const quicknav = [
-  { label: "Get Started", to: "/docs/getting-started/installation", icon: "i-heroicons-rocket-launch" },
-  { label: "Use Cases", to: "/docs", icon: "i-heroicons-book-open", variant: "subtle" },
+  { label: "Get Started", to: "/get-started", icon: "i-heroicons-rocket-launch" },
+  { label: "Documentation", to: "/docs/basics/introduction", icon: "i-heroicons-book-open", variant: "subtle" },
 ];
 
 const features = [
