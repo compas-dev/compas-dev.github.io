@@ -1,17 +1,11 @@
 title: "Main Navigation"
 items:
+  - label: "Get Started"
+    to: "/get-started"
+    icon: "i-heroicons-rocket-launch"
   - label: "Documentation"
     icon: "i-heroicons-book-open"
-    children:
-      - label: "Get Started"
-        to: "/docs/get-started"
-        icon: "i-heroicons-rocket-launch"
-      - label: "User Guide"
-        to: "/docs/user-guide"
-        icon: "i-heroicons-map"
-      - label: "Dev Guide"
-        to: "/docs/dev-guide"
-        icon: "i-heroicons-code-bracket"
+    to: "/docs/basics/introduction"
   - label: "Resources"
     icon: "i-heroicons-academic-cap"
     children:

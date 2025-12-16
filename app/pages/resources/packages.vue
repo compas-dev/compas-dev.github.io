@@ -1,7 +1,7 @@
 <template>
   <div>
     <CIndexHeader
-      title="Extensions"
+      title="COMPAS Packages"
       description=""
       :calls-to-action="callsToAction"
     />
@@ -26,21 +26,20 @@
         class="w-xl mx-auto"
       />
     </UContainer>
-    <UContainer
-      v-else-if="publicPackages?.length"
-      class="grid grid-cols-3 gap-4 pb-16"
-    >
-      <template
-        v-for="repo in publicPackages"
-        :key="repo.name"
-      >
-        <CRepoCard
-          :name="repo.name"
-          organization="compas-dev"
-          :description="repo.description ? repo.description : ''"
-          :topics="repo.topics"
-        />
-      </template>
+    <UContainer v-else-if="publicPackages?.length">
+      <UPageGrid>
+        <template
+          v-for="repo in publicPackages"
+          :key="repo.name"
+        >
+          <CRepoCard
+            :name="repo.name"
+            organization="compas-dev"
+            :description="repo.description ? repo.description : ''"
+            :topics="repo.topics"
+          />
+        </template>
+      </UPageGrid>
     </UContainer>
   </div>
 </template>
