@@ -1,10 +1,9 @@
 <template>
-  <UCard>
-    <template #header>
-      <h3>{{ name }}</h3>
-    </template>
-    <p>{{ description }}</p>
-  </UCard>
+  <UPageCard
+    :title="name"
+    :description="description"
+  >
+  </UPageCard>
 </template>
 
 <script setup lang="ts">
