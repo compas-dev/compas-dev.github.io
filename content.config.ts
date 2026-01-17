@@ -12,7 +12,7 @@ export default defineContentConfig({
     // ====
     docs: defineCollection({
       type: "page",
-      source: "docs/**/*.md",
+      source: "docs/**/*.{md,yml}",
       schema: z.object({
         title: z.string(),
         description: z.string().optional(),

@@ -1,3 +1,68 @@
+<script setup lang="ts">
+const copied = ref(false);
+
+function copy(text: string) {
+  navigator.clipboard.writeText(text);
+  copied.value = true;
+  setTimeout(() => {
+    copied.value = false;
+  }, 2000);
+}
+
+const quicknav = [
+  { label: "Get Started", to: "/docs/overview/installation", icon: "i-heroicons-rocket-launch" },
+  { label: "Documentation", to: "/docs/overview/introduction", icon: "i-heroicons-book-open", variant: "subtle" },
+];
+
+const features = [
+  {
+    icon: "i-heroicons-cube",
+    title: "Robust Geometry Kernel",
+    description:
+      "Reliable, consistent primitives and operations for points, vectors, frames, curves, surfaces, meshes, volumetric meshes, breps, etc, optimized for different platforms.",
+    orientation: "vertical",
+  },
+  {
+    icon: "i-heroicons-table-cells",
+    title: "Flexible Data Models",
+    description: "A lightweight, composable system for defining custom data classes with JSON serialization and interoperability across environments.",
+    orientation: "vertical",
+  },
+  {
+    icon: "i-heroicons-arrows-right-left",
+    title: "Interoperability Across Tools",
+    description: "Exchange geometry and data between Rhino, Grasshopper, Blender, Jupyter Notebooks, Unity, ROS/MoveIt, Revit/IFC, cadwork 3D, and more, via consistent APIs.",
+    orientation: "vertical",
+  },
+  {
+    icon: "i-heroicons-arrows-pointing-out",
+    title: "Cross Platform",
+    description: "Write your logic once and run it in Python, Rhino/Grasshopper, Blender, servers, cloud pipelines, or XR applications without changing your data structures.",
+    orientation: "vertical",
+  },
+  {
+    icon: "i-heroicons-puzzle-piece",
+    title: "Modular Extension Ecosystem",
+    description: "Official and community libraries expand COMPAS into robotics, timber, fabrication, numerics, workflows, and interoperability. Plug in only what you need!",
+    orientation: "vertical",
+  },
+  {
+    icon: "i-heroicons-command-line",
+    title: "Developer-Friendly Foundation",
+    description: "Clear APIs, open-source code, strict naming conventions, testing utilities, and documentation designed for both research prototypes and production tools.",
+    orientation: "vertical",
+  },
+];
+
+const projects = [
+  { title: "madewithcompas 1", image: "https://placehold.co/600x400?text=madewithcompas+1" },
+  { title: "madewithcompas 2", image: "https://placehold.co/600x400?text=madewithcompas+2" },
+  { title: "madewithcompas 3", image: "https://placehold.co/600x400?text=madewithcompas+3" },
+  { title: "madewithcompas 4", image: "https://placehold.co/600x400?text=madewithcompas+4" },
+  { title: "madewithcompas 5", image: "https://placehold.co/600x400?text=madewithcompas+5" },
+];
+</script>
+
 <template>
   <UPage>
     <UPageHero
@@ -307,68 +372,3 @@
     </UPageSection>
   </UPage>
 </template>
-
-<script setup lang="ts">
-const copied = ref(false);
-
-function copy(text: string) {
-  navigator.clipboard.writeText(text);
-  copied.value = true;
-  setTimeout(() => {
-    copied.value = false;
-  }, 2000);
-}
-
-const quicknav = [
-  { label: "Get Started", to: "/get-started", icon: "i-heroicons-rocket-launch" },
-  { label: "Documentation", to: "/docs/basics/introduction", icon: "i-heroicons-book-open", variant: "subtle" },
-];
-
-const features = [
-  {
-    icon: "i-heroicons-cube",
-    title: "Robust Geometry Kernel",
-    description:
-      "Reliable, consistent primitives and operations for points, vectors, frames, curves, surfaces, meshes, volumetric meshes, breps, etc, optimized for different platforms.",
-    orientation: "vertical",
-  },
-  {
-    icon: "i-heroicons-table-cells",
-    title: "Flexible Data Models",
-    description: "A lightweight, composable system for defining custom data classes with JSON serialization and interoperability across environments.",
-    orientation: "vertical",
-  },
-  {
-    icon: "i-heroicons-arrows-right-left",
-    title: "Interoperability Across Tools",
-    description: "Exchange geometry and data between Rhino, Grasshopper, Blender, Jupyter Notebooks, Unity, ROS/MoveIt, Revit/IFC, cadwork 3D, and more, via consistent APIs.",
-    orientation: "vertical",
-  },
-  {
-    icon: "i-heroicons-arrows-pointing-out",
-    title: "Cross Platform",
-    description: "Write your logic once and run it in Python, Rhino/Grasshopper, Blender, servers, cloud pipelines, or XR applications without changing your data structures.",
-    orientation: "vertical",
-  },
-  {
-    icon: "i-heroicons-puzzle-piece",
-    title: "Modular Extension Ecosystem",
-    description: "Official and community libraries expand COMPAS into robotics, timber, fabrication, numerics, workflows, and interoperability. Plug in only what you need!",
-    orientation: "vertical",
-  },
-  {
-    icon: "i-heroicons-command-line",
-    title: "Developer-Friendly Foundation",
-    description: "Clear APIs, open-source code, strict naming conventions, testing utilities, and documentation designed for both research prototypes and production tools.",
-    orientation: "vertical",
-  },
-];
-
-const projects = [
-  { title: "madewithcompas 1", image: "https://placehold.co/600x400?text=madewithcompas+1" },
-  { title: "madewithcompas 2", image: "https://placehold.co/600x400?text=madewithcompas+2" },
-  { title: "madewithcompas 3", image: "https://placehold.co/600x400?text=madewithcompas+3" },
-  { title: "madewithcompas 4", image: "https://placehold.co/600x400?text=madewithcompas+4" },
-  { title: "madewithcompas 5", image: "https://placehold.co/600x400?text=madewithcompas+5" },
-];
-</script>

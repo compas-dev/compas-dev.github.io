@@ -16,11 +16,11 @@
         :description="page?.description"
         :headline="page?.headline"
       >
-        <template #headline>
+        <!-- <template #headline>
           <div class="flex items-center gap-2 text-sm text-muted">
             <UBreadcrumb :items="breadcrumb" />
           </div>
-        </template>
+        </template> -->
       </UPageHeader>
 
       <UPageBody>

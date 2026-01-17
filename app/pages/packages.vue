@@ -1,49 +1,3 @@
-<template>
-  <div>
-    <CIndexHeader
-      title="COMPAS Packages"
-      description=""
-      :calls-to-action="callsToAction"
-    />
-    <UContainer
-      v-if="!packagesLoaded"
-      class="pb-16 text-center"
-    >
-      <UAlert
-        v-if="error"
-        title="Error"
-        :description="error.message"
-        color="error"
-        variant="soft"
-        class="w-xl mx-auto"
-      />
-      <UAlert
-        v-else
-        title="Loading"
-        description="Loading packages..."
-        color="secondary"
-        variant="soft"
-        class="w-xl mx-auto"
-      />
-    </UContainer>
-    <UContainer v-else-if="publicPackages?.length">
-      <UPageGrid>
-        <template
-          v-for="repo in publicPackages"
-          :key="repo.name"
-        >
-          <CRepoCard
-            :name="repo.name"
-            organization="compas-dev"
-            :description="repo.description ? repo.description : ''"
-            :topics="repo.topics"
-          />
-        </template>
-      </UPageGrid>
-    </UContainer>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { useAllRepoData } from "@/composables/useGithub";
 
@@ -90,3 +44,48 @@ if (import.meta.browser && packages.length === 0) {
   await refresh();
 }
 </script>
+
+<template>
+  <div>
+    <CIndexHeader
+      title="COMPAS Packages"
+      description=""
+    />
+    <UContainer
+      v-if="!packagesLoaded"
+      class="pb-16 text-center"
+    >
+      <UAlert
+        v-if="error"
+        title="Error"
+        :description="error.message"
+        color="error"
+        variant="soft"
+        class="w-xl mx-auto"
+      />
+      <UAlert
+        v-else
+        title="Loading"
+        description="Loading packages..."
+        color="secondary"
+        variant="soft"
+        class="w-xl mx-auto"
+      />
+    </UContainer>
+    <UContainer v-else-if="publicPackages?.length">
+      <UPageGrid>
+        <template
+          v-for="repo in publicPackages"
+          :key="repo.name"
+        >
+          <CRepoCard
+            :name="repo.name"
+            organization="compas-dev"
+            :description="repo.description ? repo.description : ''"
+            :topics="repo.topics"
+          />
+        </template>
+      </UPageGrid>
+    </UContainer>
+  </div>
+</template>
