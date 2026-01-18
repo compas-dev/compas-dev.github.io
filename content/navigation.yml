@@ -21,6 +21,6 @@ items:
       - label: "Events"
         icon: "i-heroicons-calendar-days"
         to: "/community/events"
-  - label: "Blog"
-    to: "/blog"
+  - label: "News"
+    to: "/news"
     icon: "i-heroicons-newspaper"

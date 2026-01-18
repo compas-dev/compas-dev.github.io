@@ -19,6 +19,17 @@ export default defineContentConfig({
         headline: z.string().optional(),
       }),
     }),
+    // Environments Docs
+    // =================
+    shadow: defineCollection({
+      type: "page",
+      source: "shadow/**/*.md",
+      schema: z.object({
+        title: z.string(),
+        description: z.string().optional(),
+        headline: z.string().optional(),
+      }),
+    }),
     // Navigation links
     // ================
     navigation: defineCollection({

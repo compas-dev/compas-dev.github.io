@@ -1,4 +1,98 @@
+<script setup lang="ts">
+import type { TabsItem } from "@nuxt/ui";
+
+const route = useRoute();
+const environment = useState<string>("environment", () => "python");
+
+const availableEnvironments: TabsItem[] = [
+  {
+    label: "Python",
+    value: "python",
+    icon: "i-heroicons-code-bracket-square",
+  },
+  {
+    label: "Rhino",
+    value: "rhino",
+    icon: "i-heroicons-cube",
+  },
+  {
+    label: "Grasshopper",
+    value: "grasshopper",
+    icon: "i-heroicons-cube",
+  },
+  {
+    label: "Blender",
+    value: "blender",
+    icon: "i-heroicons-cube",
+  },
+];
+
+const selectedEnvironment = computed({
+  get: () => {
+    return environment.value;
+  },
+  set: (val: string) => {
+    environment.value = val;
+  },
+});
+
+// Page Content
+
+const shadowPath = computed(() => {
+  const env = selectedEnvironment.value;
+  return env ? `/shadow${route.path}/${env}` : route.path;
+});
+
+const contentKey = computed(() => {
+  return `${route.path}-${selectedEnvironment.value}`;
+});
+
+const { data: basePage } = await useAsyncData(
+  () => route.path,
+  () => queryCollection("docs").path(route.path).first(),
+);
+const { data: shadowPage } = await useAsyncData(
+  () => contentKey.value,
+  () => queryCollection("shadow").path(shadowPath.value).first(),
+  { watch: [shadowPath] },
+);
+
+const resolvedPage = computed(() => shadowPage.value ?? basePage.value);
+
+// Content Navigation
+
+const { data: surround } = await useAsyncData(`${route.path}-surround`, () => {
+  return queryCollectionItemSurroundings("docs", route.path);
+});
+
+const { data: navigationRoot } = await useAsyncData("docs-navigation", () => {
+  return queryCollectionNavigation("docs");
+});
+
+const navigation = computed(() => {
+  const root = navigationRoot.value?.[0];
+  return root?.children || [];
+});
+
+useSeoMeta({
+  title: resolvedPage.value?.title,
+  description: resolvedPage.value?.description,
+});
+</script>
+
 <template>
+  <UContainer>
+    <UTabs
+      v-model="selectedEnvironment"
+      :items="availableEnvironments"
+      :content="false"
+      size="md"
+      class="w-md mt-2"
+    />
+  </UContainer>
+
+  <USeparator class="mt-2" />
+
   <UContainer>
     <UPage>
       <template #left>
@@ -12,9 +106,9 @@
       </template>
 
       <UPageHeader
-        :title="page?.title"
-        :description="page?.description"
-        :headline="page?.headline"
+        :title="resolvedPage?.title"
+        :description="resolvedPage?.description"
+        :headline="resolvedPage?.headline"
       >
         <!-- <template #headline>
           <div class="flex items-center gap-2 text-sm text-muted">
@@ -25,8 +119,9 @@
 
       <UPageBody>
         <ContentRenderer
-          v-if="page"
-          :value="page"
+          v-if="resolvedPage"
+          :value="resolvedPage"
+          :key="contentKey"
         />
       </UPageBody>
 
@@ -35,7 +130,7 @@
       <UContentSurround :surround="surround" />
 
       <template #right>
-        <UContentToc :links="page?.body?.toc?.links">
+        <UContentToc :links="resolvedPage?.body?.toc?.links">
           <template #bottom>
             <UPageLinks
               title="Community"
@@ -50,35 +145,3 @@
     </UPage>
   </UContainer>
 </template>
-
-<script setup lang="ts">
-import { mapContentNavigation } from "@nuxt/ui/utils/content";
-import { findPageBreadcrumb } from "@nuxt/content/utils";
-
-const route = useRoute();
-
-const { data: page } = await useAsyncData(route.path, () => queryCollection("docs").path(route.path).first());
-
-const { data: surround } = await useAsyncData(`${route.path}-surround`, () => {
-  return queryCollectionItemSurroundings("docs", route.path);
-});
-
-const { data: navigationRoot } = await useAsyncData("docs-navigation", () => {
-  return queryCollectionNavigation("docs");
-});
-
-const navigation = computed(() => {
-  // navigationRoot.value is typically an array with ONE root item
-  const root = navigationRoot.value?.[0];
-  return root?.children || []; // we only return its children
-});
-
-const breadcrumb = computed(() =>
-  mapContentNavigation(findPageBreadcrumb(navigationRoot.value, route.path, { current: true, indexAsChild: true })).map(({ icon, ...link }) => link),
-);
-
-useSeoMeta({
-  title: page.value?.title,
-  description: page.value?.description,
-});
-</script>
