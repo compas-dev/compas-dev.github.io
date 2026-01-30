@@ -1,6 +1,6 @@
 ---
 title: Installation in Rhino
-description: COMPAS packages can be installed in Rhino directly.
+description: COMPAS packages can be used in Rhino in the ScriptEditor.
 headline: "Overview"
 ---
 
