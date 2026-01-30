@@ -38,7 +38,7 @@ export const useAllRepoData = (organization: string) => {
       const response = await octokit.rest.repos.listForOrg({
         org: organization,
       });
-      console.log(response.data);
+      // console.log(response.data);
       return response.data;
     },
     { server: true, lazy: false },

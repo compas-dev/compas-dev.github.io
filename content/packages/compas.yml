@@ -1,0 +1,13 @@
+name: compas
+description: The core library of the COMPAS framework
+image:
+keywords:
+repo: compas
+org: compas-dev
+docs: https://compas.dev/compas
+tags:
+category:
+type: framework
+license: MIT
+status:
+version:

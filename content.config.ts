@@ -1,107 +1,119 @@
 import { defineCollection, defineContentConfig, z } from "@nuxt/content";
 
+const snippets = defineCollection({
+  type: "page",
+  source: "snippets/*.md",
+});
+
+const docs = defineCollection({
+  type: "page",
+  source: "docs/**/*.{md,yml}",
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    headline: z.string().optional(),
+  }),
+});
+
+const shadow = defineCollection({
+  type: "page",
+  source: "shadow/**/*.md",
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    headline: z.string().optional(),
+  }),
+});
+
+const navigation = defineCollection({
+  type: "data",
+  source: "navigation.yml",
+  schema: z.object({
+    title: z.string(),
+    items: z.array(
+      z.object({
+        label: z.string(),
+        to: z.string().url(),
+        external: z.boolean().optional(),
+        description: z.string().optional(),
+        icon: z.string().optional(),
+        children: z
+          .array(
+            z.object({
+              label: z.string(),
+              to: z.string().url(),
+              external: z.boolean().optional(),
+              description: z.string().optional(),
+              icon: z.string().optional(),
+            }),
+          )
+          .optional(),
+      }),
+    ),
+  }),
+});
+
+const social = defineCollection({
+  type: "data",
+  source: "social.yml",
+  schema: z.object({
+    title: z.string(),
+    items: z.array(
+      z.object({
+        label: z.string(),
+        to: z.string().url(),
+        icon: z.string().optional(),
+      }),
+    ),
+  }),
+});
+
+const branding = defineCollection({
+  type: "data",
+  source: "branding.yml",
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    logo: z.string().optional(),
+    slogan: z.string().optional(),
+    mission: z.string().optional(),
+  }),
+});
+
+const packages = defineCollection({
+  type: "data",
+  source: "packages/*.yml",
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+    image: z.string().optional(),
+    keywords: z.array(z.string()).optional(),
+    repo: z.string(),
+    org: z.string(),
+    docs: z.string().url().optional(),
+    tags: z.array(z.string()).optional(),
+    category: z.string().optional(),
+    type: z.enum(["framework", "extension"]),
+    license: z.string().optional(),
+    status: z.string().optional(),
+    version: z.string().optional(),
+  }),
+});
+
+// ===========================================================================
+// ===========================================================================
+// Content Configuration
+// ===========================================================================
+// ===========================================================================
+
 export default defineContentConfig({
   collections: {
-    // Code Snippets
-    // =============
-    snippets: defineCollection({
-      type: "page",
-      source: "snippets/*.md",
-    }),
-    // Docs
-    // ====
-    docs: defineCollection({
-      type: "page",
-      source: "docs/**/*.{md,yml}",
-      schema: z.object({
-        title: z.string(),
-        description: z.string().optional(),
-        headline: z.string().optional(),
-      }),
-    }),
-    // Environments Docs
-    // =================
-    shadow: defineCollection({
-      type: "page",
-      source: "shadow/**/*.md",
-      schema: z.object({
-        title: z.string(),
-        description: z.string().optional(),
-        headline: z.string().optional(),
-      }),
-    }),
-    // Navigation links
-    // ================
-    navigation: defineCollection({
-      type: "data",
-      source: "navigation.yml",
-      schema: z.object({
-        title: z.string(),
-        items: z.array(
-          z.object({
-            label: z.string(),
-            to: z.string().url(),
-            external: z.boolean().optional(),
-            description: z.string().optional(),
-            icon: z.string().optional(),
-            children: z
-              .array(
-                z.object({
-                  label: z.string(),
-                  to: z.string().url(),
-                  external: z.boolean().optional(),
-                  description: z.string().optional(),
-                  icon: z.string().optional(),
-                }),
-              )
-              .optional(),
-          }),
-        ),
-      }),
-    }),
-    // Social links
-    // ============
-    social: defineCollection({
-      type: "data",
-      source: "social.yml",
-      schema: z.object({
-        title: z.string(),
-        items: z.array(
-          z.object({
-            label: z.string(),
-            to: z.string().url(),
-            icon: z.string().optional(),
-          }),
-        ),
-      }),
-    }),
-    // Branding
-    // ========
-    branding: defineCollection({
-      type: "data",
-      source: "branding.yml",
-      schema: z.object({
-        title: z.string(),
-        description: z.string(),
-        logo: z.string().optional(),
-        slogan: z.string().optional(),
-        mission: z.string().optional(),
-      }),
-    }),
-    // Framework : Packages
-    // ====================
-    corePackages: defineCollection({
-      type: "data",
-      source: "framework/packages/*.yml",
-      schema: z.object({
-        title: z.string(),
-        description: z.string().optional(),
-        image: z.string().optional(),
-        status: z.string().optional(),
-        version: z.string().optional(),
-        repo: z.string().url().optional(),
-        docs: z.string().url().optional(),
-      }),
-    }),
+    snippets: snippets,
+    docs: docs,
+    shadow: shadow,
+    navigation: navigation,
+    social: social,
+    branding: branding,
+    packages: packages,
   },
 });

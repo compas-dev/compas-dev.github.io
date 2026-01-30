@@ -1,0 +1,13 @@
+name: compas_occ
+description: Wrapper for the official Python bindings of the Open CASCADE Technology (OCCT) library, with an API aligned to RhinoCommon.
+image:
+keywords:
+repo: compas_occ
+org: compas-dev
+docs: https://compas.dev/compas_occ
+tags:
+category:
+type: framework
+license: MIT
+status:
+version:

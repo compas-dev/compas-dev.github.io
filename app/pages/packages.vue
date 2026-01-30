@@ -1,91 +1,93 @@
 <script setup lang="ts">
-import { useAllRepoData } from "@/composables/useGithub";
+// import { useAllRepoData } from "@/composables/useGithub";
 
-const callsToAction = [
-  { label: "User Guide", icon: "i-heroicons-rocket-launch", to: "/resources/user-guide" },
-  { label: "Examples", icon: "i-heroicons-book-open", to: "/resources/examples" },
-];
+// const callsToAction = [
+//   { label: "User Guide", icon: "i-heroicons-rocket-launch", to: "/resources/user-guide" },
+//   { label: "Examples", icon: "i-heroicons-book-open", to: "/resources/examples" },
+// ];
 
-interface Repo {
-  name: string;
-  description?: string;
-  topics?: string[];
-  private: boolean;
-  archived: boolean;
-}
+// interface Repo {
+//   name: string;
+//   description?: string;
+//   topics?: string[];
+//   private: boolean;
+//   archived: boolean;
+// }
 
-const packages = reactive<Repo[]>([]);
-// const packagesLoaded = ref(false);
-// const packagesError = ref();
+// const packages = reactive<Repo[]>([]);
+// // const packagesLoaded = ref(false);
+// // const packagesError = ref();
 
-const { data, status, error, refresh } = await useAllRepoData("compas-dev");
+// const { data, status, error, refresh } = await useAllRepoData("compas-dev");
 
-const publicPackages = computed(() => {
-  return packages?.filter((repo) => {
-    return repo.private === false && repo.archived === false && repo.name.startsWith("compas_");
-  });
-});
+// const publicPackages = computed(() => {
+//   return packages?.filter((repo) => {
+//     return repo.private === false && repo.archived === false && repo.name.startsWith("compas_");
+//   });
+// });
 
-const packagesLoaded = computed(() => {
-  return status.value === "success" ? true : false;
-});
+// const packagesLoaded = computed(() => {
+//   return status.value === "success" ? true : false;
+// });
 
-onMounted(async () => {
-  // packagesLoaded.value = status.value === "success" ? true : false;
-  // packagesError.value = error.value;
-  // console.log(error);
+// onMounted(async () => {
+//   // packagesLoaded.value = status.value === "success" ? true : false;
+//   // packagesError.value = error.value;
+//   // console.log(error);
 
-  data.value?.forEach((p) => {
-    packages.push(p as Repo);
-  });
-});
+//   data.value?.forEach((p) => {
+//     packages.push(p as Repo);
+//   });
+// });
 
-if (import.meta.browser && packages.length === 0) {
-  await refresh();
-}
+// if (import.meta.browser && packages.length === 0) {
+//   await refresh();
+// }
+
+const { data: framework } = await useFrameworkPackages();
+const { data: extensions } = await useExtensionPackages();
 </script>
 
 <template>
-  <div>
-    <CIndexHeader
-      title="COMPAS Packages"
-      description=""
-    />
-    <UContainer
-      v-if="!packagesLoaded"
-      class="pb-16 text-center"
-    >
-      <UAlert
-        v-if="error"
-        title="Error"
-        :description="error.message"
-        color="error"
-        variant="soft"
-        class="w-xl mx-auto"
-      />
-      <UAlert
-        v-else
-        title="Loading"
-        description="Loading packages..."
-        color="secondary"
-        variant="soft"
-        class="w-xl mx-auto"
-      />
-    </UContainer>
-    <UContainer v-else-if="publicPackages?.length">
+  <UPageHero
+    title="COMPAS Packages"
+    description="COMPAS is a modular ecosystem of packages for computational design and research in architecture, engineering, fabrication, and construction. The core framework is extended through a variety of specialized packages that provide additional functionality and integrations with popular design software."
+    headline="Ecosystem"
+  />
+
+  <UPageSection title="Framework">
+    <UContainer>
       <UPageGrid>
         <template
-          v-for="repo in publicPackages"
-          :key="repo.name"
+          v-for="pkg in framework"
+          :key="pkg.name"
         >
           <CRepoCard
-            :name="repo.name"
-            organization="compas-dev"
-            :description="repo.description ? repo.description : ''"
-            :topics="repo.topics"
+            :name="pkg.name"
+            :organization="pkg.org"
+            :description="pkg.description"
           />
         </template>
       </UPageGrid>
     </UContainer>
-  </div>
+  </UPageSection>
+
+  <USeparator />
+
+  <UPageSection title="Extensions">
+    <UContainer>
+      <UPageGrid>
+        <template
+          v-for="pkg in extensions"
+          :key="pkg.name"
+        >
+          <CRepoCard
+            :name="pkg.name"
+            :organization="pkg.org"
+            :description="pkg.description"
+          />
+        </template>
+      </UPageGrid>
+    </UContainer>
+  </UPageSection>
 </template>

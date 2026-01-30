@@ -1,0 +1,13 @@
+name: compas_viewer
+description: 3D viewer for COMPAS-based applications built on top of PyQt and OpenGL.
+image:
+keywords:
+repo: compas_viewer
+org: compas-dev
+docs: https://compas.dev/compas_viewer
+tags:
+category:
+type: framework
+license: MIT
+status:
+version:

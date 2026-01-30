@@ -1,0 +1,13 @@
+name: compas_gmsh
+description: Wrapper for the Python bindings of the Gmsh mesh generation library.
+image:
+keywords:
+repo: compas_gmsh
+org: compas-dev
+docs: https://compas.dev/compas_gmsh
+tags:
+category:
+type: framework
+license: MIT
+status:
+version:
