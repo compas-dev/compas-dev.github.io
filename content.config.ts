@@ -100,6 +100,21 @@ const packages = defineCollection({
   }),
 });
 
+const news = defineCollection({
+  type: "page",
+  source: "news/**/*.md",
+  schema: z.object({
+    title: z.string(),
+    description: z.string().optional(),
+    date: z.string(),
+    type: z.string().optional(),
+    image: z.string().optional(),
+    author: z.string().optional(),
+    featured: z.boolean().optional(),
+    draft: z.boolean().optional(),
+  }),
+});
+
 // ===========================================================================
 // ===========================================================================
 // Content Configuration
@@ -115,5 +130,6 @@ export default defineContentConfig({
     social: social,
     branding: branding,
     packages: packages,
+    news: news,
   },
 });
