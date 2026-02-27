@@ -46,7 +46,7 @@ function formatDate(value?: string) {
         v-if="post?.image"
         :src="post.image"
         :alt="post.title"
-        class="w-full max-h-[420px] object-cover rounded-xl mb-6"
+        class="w-full aspect-[32/9] object-cover rounded-md mb-6"
       />
 
       <div class="mb-3 flex flex-wrap items-center gap-3">

@@ -60,7 +60,7 @@ function formatDate(value?: string) {
               v-if="featuredEntry.image"
               :src="featuredEntry.image"
               :alt="featuredEntry.title"
-              class="w-full h-64 md:h-full object-cover"
+              class="w-full aspect-video object-cover"
             />
             <div class="p-6">
               <div class="flex flex-wrap items-center gap-3 mb-3">
@@ -111,7 +111,7 @@ function formatDate(value?: string) {
             v-if="post.image"
             :src="post.image"
             :alt="post.title"
-            class="w-full h-48 object-cover"
+            class="w-full aspect-video object-cover"
           />
           <div class="p-5">
             <div class="flex flex-wrap items-center gap-3 mb-2">
