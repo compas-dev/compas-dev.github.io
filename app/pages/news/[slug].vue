@@ -3,11 +3,7 @@ const route = useRoute();
 const slug = computed(() => String(route.params.slug));
 const pagePath = computed(() => `/news/${slug.value}`);
 
-const { data: post } = await useAsyncData(
-  () => `news-${slug.value}`,
-  () => queryCollection("news").path(pagePath.value).first(),
-  { watch: [pagePath] },
-);
+const { data: post } = await useNewsPost(pagePath);
 
 if (!post.value) {
   throw createError({
@@ -20,15 +16,6 @@ useSeoMeta({
   title: post.value?.title,
   description: post.value?.description,
 });
-
-function formatDate(value?: string) {
-  if (!value) return "";
-  return new Date(value).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 </script>
 
 <template>
@@ -61,7 +48,7 @@ function formatDate(value?: string) {
           v-if="post?.date"
           class="text-sm text-muted"
         >
-          {{ formatDate(post.date) }}
+          {{ formatNewsDate(post.date) }}
         </span>
         <span
           v-if="post?.author"

@@ -1,38 +1,17 @@
 <script setup lang="ts">
-type NewsEntry = {
-  title: string;
-  description?: string;
-  date?: string;
-  image?: string;
-  type?: string;
-  author?: string;
-  path: string;
-  featured?: boolean;
-  draft?: boolean;
-};
+const { data: news } = await useNewsList();
 
-const { data: news } = await useAsyncData("news-list", () => queryCollection("news").order("date", "DESC").all());
+const publishedNews = computed(() => (news.value ?? []).filter((post) => !post.draft));
 
-const publishedNews = computed<NewsEntry[]>(() => (news.value ?? []).filter((post: NewsEntry) => !post.draft));
-
-const featuredEntry = computed<NewsEntry | null>(() => {
+const featuredEntry = computed(() => {
   const explicitFeatured = publishedNews.value.find((post) => post.featured);
   return explicitFeatured ?? publishedNews.value[0] ?? null;
 });
 
-const otherEntries = computed<NewsEntry[]>(() => {
+const otherEntries = computed(() => {
   if (!featuredEntry.value) return [];
   return publishedNews.value.filter((post) => post.path !== featuredEntry.value?.path);
 });
-
-function formatDate(value?: string) {
-  if (!value) return "";
-  return new Date(value).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 </script>
 
 <template>
@@ -75,7 +54,7 @@ function formatDate(value?: string) {
                   v-if="featuredEntry.date"
                   class="text-sm text-muted"
                 >
-                  {{ formatDate(featuredEntry.date) }}
+                  {{ formatNewsDate(featuredEntry.date) }}
                 </span>
                 <span
                   v-if="featuredEntry.author"
@@ -126,7 +105,7 @@ function formatDate(value?: string) {
                 v-if="post.date"
                 class="text-sm text-muted"
               >
-                {{ formatDate(post.date) }}
+                {{ formatNewsDate(post.date) }}
               </span>
               <span
                 v-if="post.author"
