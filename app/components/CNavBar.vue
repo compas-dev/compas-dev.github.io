@@ -54,13 +54,18 @@ const items = computed<NavigationMenuItem[]>(() => {
         :items="items"
         content-orientation="vertical"
       />
-      <UButton
-        :icon="isDark ? 'i-heroicons-moon' : 'i-heroicons-sun'"
-        color="neutral"
-        variant="ghost"
-        aria-label="Theme"
-        @click="isDark = !isDark"
-      />
+      <ClientOnly>
+        <UButton
+          :icon="isDark ? 'i-heroicons-moon' : 'i-heroicons-sun'"
+          color="neutral"
+          variant="ghost"
+          aria-label="Theme"
+          @click="isDark = !isDark"
+        />
+        <template #fallback>
+          <div class="w-8 h-8" />
+        </template>
+      </ClientOnly>
     </template>
     <template #body>
       <UNavigationMenu
