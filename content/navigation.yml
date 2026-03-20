@@ -15,4 +15,4 @@ items:
   - label: "Forum"
     icon: "i-heroicons-chat-bubble-left-right"
     to: "https://forum.compas-framework.org/"
-    trailingIcon: "i-heroicons-arrow-top-right-on-square"
+    # trailingIcon: "i-heroicons-arrow-top-right-on-square"
