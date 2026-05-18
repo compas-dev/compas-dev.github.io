@@ -53,6 +53,7 @@ const { data: extensions } = await useExtensionPackages();
     title="COMPAS Packages"
     description="COMPAS is a modular ecosystem of packages for computational design and research in architecture, engineering, fabrication, and construction. The core framework is extended through a variety of specialized packages that provide additional functionality and integrations with popular design software."
     headline="Ecosystem"
+    :ui="{ description: 'max-w-[65rem] mx-auto' }"
   />
 
   <UPageSection title="Framework">
