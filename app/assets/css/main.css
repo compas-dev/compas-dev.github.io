@@ -18,6 +18,7 @@
 
 .dark {
   --color-secondary-adaptive: white;
+  --ui-text-inverted: white;
 }
 
 /* Apply Chivo Mono to all headings */

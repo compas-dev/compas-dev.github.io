@@ -80,6 +80,65 @@ const branding = defineCollection({
   }),
 });
 
+const association = defineCollection({
+  type: "data",
+  source: "association.yml",
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    headline: z.string().optional(),
+    hero: z.object({
+      title: z.string(),
+      description: z.string(),
+      links: z.array(z.object({
+        label: z.string(),
+        to: z.string(),
+        color: z.string().optional(),
+        size: z.string().optional(),
+      })).optional(),
+    }).optional(),
+    mission: z.object({
+      title: z.string(),
+      items: z.array(z.string()),
+    }).optional(),
+    board: z.object({
+      title: z.string(),
+      description: z.string(),
+      members: z.array(z.object({
+        name: z.string(),
+        role: z.string(),
+        image: z.string().optional(),
+      })),
+    }).optional(),
+    working_groups: z.object({
+      title: z.string(),
+      description: z.string(),
+      groups: z.array(z.object({
+        name: z.string(),
+        description: z.string(),
+        topics: z.array(z.string()).optional(),
+        members: z.array(z.string()).optional(),
+      })),
+    }).optional(),
+    institutions: z.object({
+      title: z.string(),
+      description: z.string(),
+      founding: z.array(z.string()),
+      regular: z.array(z.string()),
+    }).optional(),
+    members: z.object({
+      title: z.string(),
+      description: z.string(),
+      founding: z.array(z.string()),
+      regular: z.array(z.string()),
+    }).optional(),
+    signup: z.object({
+      title: z.string(),
+      description: z.string(),
+    }).optional(),
+  }),
+});
+
 const packages = defineCollection({
   type: "data",
   source: "packages/*.yml",
@@ -129,6 +188,7 @@ export default defineContentConfig({
     navigation: navigation,
     social: social,
     branding: branding,
+    association: association,
     packages: packages,
     news: news,
   },

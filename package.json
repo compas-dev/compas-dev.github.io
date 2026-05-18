@@ -22,7 +22,7 @@
     "@nuxtjs/google-fonts": "^3.2.0",
     "@octokit/rest": "^22.0.0",
     "@unhead/vue": "^2.0.14",
-    "better-sqlite3": "^12.6.2",
+    "better-sqlite3": "^12.8.0",
     "eslint": "^9.35.0",
     "google-fonts": "^1.0.0",
     "nuxt": "^4.1.1",
