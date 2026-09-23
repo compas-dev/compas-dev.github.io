@@ -9,6 +9,19 @@ export default defineNuxtConfig({
 
   image: {
     dir: "assets/images",
+    // Negotiate down the chain: AVIF where supported, WebP next, source format last.
+    // Sources are pre-optimized by `npm run optimize:media`; this governs delivery variants.
+    format: ["avif", "webp"],
+    quality: 80,
+    // Match the breakpoints in DESIGN.md. `2xl` is sized for the 95rem (1520px) container.
+    screens: {
+      xs: 320,
+      sm: 640,
+      md: 768,
+      lg: 1024,
+      xl: 1280,
+      "2xl": 1536,
+    },
   },
 
   mdc: {
