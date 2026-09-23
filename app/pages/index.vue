@@ -86,7 +86,7 @@ const projects = [
         size="xl"
       />
       <div
-        class="hidden sm:flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-gray-800 rounded-md bg-gray-50 dark:bg-gray-900 text-sm font-mono text-gray-700 dark:text-gray-300"
+        class="hidden sm:flex items-center gap-2 px-4 py-2 border border-default rounded-md bg-muted text-sm font-mono text-toned"
       >
         <UIcon
           name="i-heroicons-command-line"
@@ -103,15 +103,19 @@ const projects = [
         />
       </div>
     </template> -->
-      <img
-        src="assets/images/compas_hero.png"
-        alt="Hero Image"
+      <NuxtPicture
+        src="compas_hero.avif"
+        width="1090"
+        height="614"
+        sizes="100vw lg:50vw"
+        preload
+        :img-attrs="{ alt: 'Rendered model of a segmented shell vault standing on a ground grid', fetchpriority: 'high', class: 'w-full h-auto' }"
       />
     </UPageHero>
 
     <!-- <UContainer>
     <div class="pb-12 w-full text-left">
-      <p class="text-sm font-light text-gray-600 dark:text-gray-400 mb-6">Supporting teams across industry and academia worldwide:</p>
+      <p class="text-sm font-light text-muted mb-6">Supporting teams across industry and academia worldwide:</p>
       <div class="flex flex-wrap items-center gap-8 opacity-60 grayscale w-full">
         <NuxtImg
           src="https://placehold.co/150x50?text=ETH+Zurich"
@@ -226,7 +230,7 @@ const projects = [
                 :alt="item.title"
                 class="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105"
               />
-              <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+              <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                 <h3 class="text-white font-semibold">{{ item.title }}</h3>
               </div>
             </div>
@@ -310,7 +314,7 @@ const projects = [
       <div class="flex flex-col gap-8 mt-8">
         <!-- Platinum Sponsors -->
         <div class="flex flex-col items-center gap-4">
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Founding Sponsor</h3>
+          <h3 class="text-xl font-semibold text-secondary">Founding Sponsor</h3>
           <div class="flex flex-wrap justify-center items-center gap-6 md:gap-8">
             <NuxtImg
               src="https://placehold.co/200x80?text=NCCR+DFAB"
@@ -322,7 +326,7 @@ const projects = [
 
         <!-- Gold Sponsors -->
         <div class="flex flex-col items-center gap-4">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Gold</h3>
+          <h3 class="text-lg font-semibold text-secondary">Gold</h3>
           <div class="flex flex-wrap justify-center items-center gap-6 md:gap-8">
             <NuxtImg
               src="https://placehold.co/150x60?text=Gold+1"
@@ -344,7 +348,7 @@ const projects = [
 
         <!-- Silver Sponsors -->
         <div class="flex flex-col items-center gap-4">
-          <h3 class="text-base font-semibold text-gray-900 dark:text-white">Silver</h3>
+          <h3 class="text-base font-semibold text-secondary">Silver</h3>
           <div class="flex flex-wrap justify-center items-center gap-4 md:gap-6">
             <NuxtImg
               src="https://placehold.co/120x50?text=Silver+1"

@@ -1,6 +1,6 @@
 ---
 title: COMPAS 2.15.0
-description: New Release 2.15.0
+description: "9 changes."
 date: 2025-11-12
 type: Release
 image: /news/releases/compas-2-15-0.webp
@@ -22,4 +22,4 @@ author: COMPAS Association
 * Fixed bug in `compas.geometry.PlanarSurface`.
 * Fixed bug in `Curve.offset()` in `compas_rhino`.
 
-### Removed
+[Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v2.15.0){target="_blank" rel="noopener"}

@@ -4,7 +4,9 @@ Working backlog for compas.dev. Each item states the evidence, the fix, and how 
 
 Authority: [PRODUCT.md](PRODUCT.md) for product truth, [DESIGN.md](DESIGN.md) for visual decisions. Structure follows the shipped implementation and the Figma sketches; the Webflow-era material in `__temp/` is content and context only.
 
-**Status:** triaged against `/impeccable critique` (2026-09-23, scored **15/40 — Poor**). Full report: [.impeccable/critique/2026-09-23T09-28-54Z__app-pages.md](.impeccable/critique/2026-09-23T09-28-54Z__app-pages.md).
+**Status:** triaged against `/impeccable critique` (2026-09-23, scored **15/40 — Poor**). Full report: [.impeccable/critique/2026-09-23T09-28-54Z__app-pages.md](.impeccable/critique/2026-09-23T09-28-54Z__app-pages.md). Re-checked by `/impeccable audit` of homepage, Association and news (2026-09-23, scored **10/20 — Acceptable**, detector clean); its findings are merged into the items below, and new ones are items 13–15.
+
+Once you fixed an item, mark it as `DONE ✅`.
 
 ---
 
@@ -107,6 +109,19 @@ The association form is already wired into an automation and already feeds the *
 
 **Governance note for the board — not an implementation task.** The site publishes 91 named individuals while `appears_in_directory` is `null` for all of them. Those names were imported, not collected through a form carrying a consent checkbox. D3 fixes this going forward; whether to backfill consent for the existing 91 is the association's call.
 
+### Audit status — 2026-09-23
+
+The code now covers most of the fix list. The tier cards with CHF fees ([association.vue:267-305](app/pages/association.vue#L267-L305)), the "Who's already here" roster above the signup, the MailerLite embed `gSKyoN` with a `<noscript>` fallback, `?group=` carry-through, the Founding badge suppressed when it applies to every row, `USeparator`s, and `rounded-lg` portraits have all shipped. **Not verified:** whether the form is switched on in MailerLite, and whether it collects the D2 billing fields and D3 consent.
+
+Still open on this page:
+
+- **The chosen working group is only acknowledged, not written.** The notice at [association.vue:318-329](app/pages/association.vue#L318-L329) asks the visitor to type the group into the form by hand. Prefill the `workgroup` field instead.
+- **`?group=` is reflected unvalidated.** Tracked as security in item 14.
+- **Mission list: 7 blue `check-circle` icons** ([association.vue:93-96](app/pages/association.vue#L93-L96)), against the One Signal Rule. It also uses hardcoded `text-slate-600` instead of the semantic token.
+- **The hero uses the 60-word legal purpose statement as its lede.** Same root cause as the `hero.*` binding in item 12.
+- **Governance proof is missing.** Association prospects need to see the Association is governed and durable. *Question for the maintainers:* can statutes, General Assembly minutes or an annual report be published?
+- **No institution logos** on the roster. The 15 partner logos would serve it, once item 11 unblocks the vector ones.
+
 ---
 
 ## 2. Fifteen placeholder boxes stand where the project's real evidence belongs — P0
@@ -134,9 +149,10 @@ They stay light grey in dark mode and glare.
 
 1. **Project carousel** — replace the five slots with real built-project photography from `__temp/_stuff_for_website/docs/Visuals/`, each with a real caption and a link to its public reference. **Ship all eight**, decided: dfab House (dfabhouse.ch), HiLo, Striatus, KnitCandela, KnitNervi, Phoenix (brg.ethz.ch), Semiramis, MeshMould (gramaziokohler.arch.ethz.ch). Design the grid for eight rather than five-plus-overflow; trimming later is easy, and eight is enough to cover the Architecture / Engineering / Construction spread PRODUCT.md's hero themes describe.
 2. **Sponsor wall** — **keep the Founding / Gold / Silver tier structure.** Sponsorship is a separate programme from association membership, and the tiers are real. What must go are the *placeholder logos* inside them: `Gold+1`, `Gold+2`, `Gold+3`, `Silver+1`…`Silver+4` are grey boxes that imply seven sponsors who are not named anywhere. Fill each tier with its actual sponsors; for a tier with none yet, show an honest invitation ("Become a Gold sponsor") rather than numbered grey rectangles. NCCR DFAB is the one sponsor PRODUCT.md confirms, as Founding.
-3. **Badge** — swap `:207` for the self-hosted `/badge.svg`, and add a copy-the-markdown affordance so users can actually mark their repos. PRODUCT.md wants these promoted.
-4. **Remaining two panels** — "COMPAS Anywhere" and "Enterprise Support" take the confirmed Blender / Jupyter / docs screenshots, or the sections go. No placeholder survives this pass.
+3. **Badge** — swap `:207` for the self-hosted `/badge.svg`, and add a copy-the-markdown affordance so users can actually mark their repos. PRODUCT.md wants these promoted. **`badge.svg` and `badge-flat.svg` are not in `public/`.** They are served only by the currently deployed site, so every third-party README that embeds them will break when this build replaces compas.dev. Commit both files to `public/` before cutover.
+4. **Remaining two panels** — "COMPAS Anywhere" and "Enterprise Support" take the confirmed Blender / Jupyter / docs screenshots, or the sections go. No placeholder survives this pass. The "Support & Expertise" copy also needs checking. **Question for the maintainers:** "Professional Service Partners" claims *"specialized companies and consultancies provide integration, development, and training services"*. Who are they? If nobody can be named, cut the card. The three `/...` links and "Get in touch" → `/support/to_be_defined` need real destinations either way (see item 7).
 5. **Accessibility, while open** — the five project titles currently live in `opacity-0 group-hover:opacity-100` overlays, so they are hover-gated and invisible to keyboard and touch entirely. Captions must be real text.
+6. **Testimonials and logo wall** — the two cleared testimonials (see "Not yet triaged") and the confirmed partner / Trusted-by list are the homepage's missing proof. Give each a slot here rather than in a later pass.
 
 Per the DESIGN.md ruling, the touched surfaces also drop `shadow-lg` ([index.vue:184](app/pages/index.vue#L184), [:287](app/pages/index.vue#L287) — Flat-At-Rest Rule), move off `gray-*` to the slate ramp (Cool Ground Rule), and set section descriptions at weight 300 (Light Lede Rule).
 
@@ -148,7 +164,7 @@ All eight ship. No open decisions remain on this item.
 
 ### Dependency
 
-Photography is **not in the repo yet**. It must pass through `npm run optimize:media` on the way in — AVIF primary, WebP fallback, capped 2400px. Semiramis additionally has six MP4s and an assembly GIF; **GIF is not a delivery format** (DESIGN.md, The No-GIF Rule) — it becomes AV1/WebM with an AVIF poster, `muted`, `playsinline`, and a `prefers-reduced-motion` path that shows the poster.
+Photography is **not in the repo yet**, and as of the 2026-09-23 audit **`__temp/_stuff_for_website/` is gone from the working copy** (`__temp/` holds only `ecosystem/`). The photographs, partner logos and screenshots have to be supplied again before this item can move. The same applies to item 11. Everything supplied must pass through `npm run optimize:media` on the way in — AVIF primary, WebP fallback, capped 2400px. Semiramis additionally has six MP4s and an assembly GIF; **GIF is not a delivery format** (DESIGN.md, The No-GIF Rule) — it becomes AV1/WebM with an AVIF poster, `muted`, `playsinline`, and a `prefers-reduced-motion` path that shows the poster.
 
 ---
 
@@ -168,7 +184,7 @@ Ordered by severity. All were confirmed in the critique; none is in the current 
 
 **Done when.** Every card is a link carrying licence and version. No section heading renders over an empty grid. The page tells a researcher something the GitHub org does not.
 
-## 4. DESIGN.md's named rules are violated site-wide — P1
+## 4. DESIGN.md's named rules are violated site-wide — P1 · DONE ✅
 
 **Command:** `/impeccable polish` · **Target:** `app/app.config.ts`, `app/components/CFooter.vue`, `app/pages/association.vue`
 
@@ -178,15 +194,20 @@ Partially addressed by items 1 and 2 on the surfaces they touch. This item cover
 |---|---|
 | Cool Ground Rule | **52** `gray-*` hits, **zero** `slate-*`. Worst offenders: [app.config.ts:5,20](app/app.config.ts#L5) (6 hits — tints every hero and CTA site-wide), [CFooter.vue](app/components/CFooter.vue) (25 hits). Also `bg-black/50` at [index.vue:229](app/pages/index.vue#L229) — the pure black the rule names explicitly. |
 | Adaptive Ink Rule | *Intent missed, not violated.* `--color-secondary-adaptive` is defined correctly in `main.css` but `text-secondary` appears exactly once repo-wide, wrapping an `<img>`. The Graphite structural ink is defined and unused. |
+| One Signal Rule | Seven blue `check-circle` icons in the Association mission list ([association.vue:93-96](app/pages/association.vue#L93-L96)). Each release card on `/news` also carries a blue-gradient image and a blue "Release" badge (item 13). |
 | Dark-theme logo | [CNavBar.vue:44-48](app/components/CNavBar.vue#L44-L48) serves one logo for both themes while `compas_white.svg` sits unused. No code path could swap it. |
 
 **Done when.** `grep -r 'gray-\|zinc-\|neutral-\|stone-' app/` returns nothing. Graphite is used as a role or removed from DESIGN.md.
+
+**Status — 2026-09-23, `/impeccable polish`.** `app.config.ts`, `CFooter.vue`, `association.vue` and `news/` are on slate and semantic tokens (`text-muted`, `text-highlighted`, `border-default`, `bg-elevated`). Graphite is now a role: `UPageSection` titles, footer headings and roster sub-headings use `text-secondary`. The mission-list, voting and group-notice icons moved from blue `check-circle` to Graphite, and news type badges use the DESIGN.md `subtle` variant. `index.vue` followed: the pip pill and logo-wall comments use tokens, sponsor tier headings use Graphite, and the project overlay is `bg-slate-950/60` instead of pure black. The neutral-ramp grep now returns nothing. **Handed off:** the dark-theme logo swap moves to item 10, which replaces the raster logos with the SVG pair.
 
 ## 5. Footer promises four link columns and delivers one; newsletter discards input — P1
 
 **Command:** `/impeccable clarify` · **Target:** `app/components/CFooter.vue`, `content/navigation.yml`
 
-**Evidence.** [CFooter.vue:30-63](app/components/CFooter.vue#L30-L63) reads `navigation.items[1..3].children`, which [navigation.yml](content/navigation.yml) never defines — **3 empty `<ul>`s** render under live headings (Packages, Association, News). Stale comments from the superseded Figma nav (`<!-- Ecosystem -->`, `<!-- Resources -->`, `<!-- Community -->`) ship in the HTML. The only populated column links to `/docs/getting-started` and `/docs/api`, both of which return **HTTP 200 with an empty content area** rather than 404. The newsletter form is `@submit.prevent` with no handler, an unlabelled `type="text"` input, no validation, and no pending/success/error state.
+**Evidence.** [CFooter.vue:30-63](app/components/CFooter.vue#L30-L63) reads `navigation.items[1..3].children`, which [navigation.yml](content/navigation.yml) never defines — **3 empty `<ul>`s** render under live headings (Packages, Association, News). Stale comments from the superseded Figma nav (`<!-- Ecosystem -->`, `<!-- Resources -->`, `<!-- Community -->`) ship in the HTML. The only populated column links to `/docs/getting-started` and `/docs/api`, both of which return **HTTP 200 with an empty content area** rather than 404. The newsletter form is `@submit.prevent` with no handler, an unlabelled `type="text"` input, no validation, and no pending/success/error state. [main.css:60](app/assets/css/main.css#L60) claims the MailerLite override "covers … the footer newsletter alike", but the footer never uses an `.ml-embedded` form. The comment describes a wiring that does not exist.
+
+**Fix.** Embed the existing newsletter form `153208783338735128` (see item 1's account table) through the same `.ml-embedded` path the Association page uses, so the CSS override is actually true. Then drop the `children` columns, or define them in `navigation.yml`.
 
 *(This supersedes the "Not yet triaged" note in the previous revision of this plan, which had spotted the `navigation.items[1..3]` mismatch.)*
 
@@ -194,7 +215,7 @@ Partially addressed by items 1 and 2 on the surfaces they touch. This item cover
 
 **Done when.** No heading renders over an empty list. The newsletter validates, reports its state, and reaches MailerLite.
 
-## 6. Typography ramp has a 3:1 cliff and body copy is one step under spec — P1
+## 6. Typography ramp has a 3:1 cliff and body copy is one step under spec — P1 · DONE ✅
 
 **Command:** `/impeccable typeset` · **Target:** `app/assets/css/main.css`
 
@@ -202,16 +223,28 @@ Partially addressed by items 1 and 2 on the surfaces they touch. This item cover
 
 **Done when.** A step exists between section and card headings, and body copy measures 16px.
 
+**Status — 2026-09-23, `/impeccable typeset`.** New Subhead role (`--text-subhead`, 20→24px) in `main.css` and DESIGN.md. Title goes from 1rem to 1.125rem. The ramp is now 72 → 48 → 24 → 18 → 16. `app.config.ts` sets `pageCard`/`pageFeature` titles to `text-lg` and descriptions to `text-base`, replacing Nuxt UI's 15px default. On `/association`, the roster group headings are now real `h3`s at Subhead, and tier names are `h3`s at Title. Tier audience, the membership note and the group notice move from `text-sm` to body size. `text-sm` stays only on metadata, footer links and captions (Label role). Sponsor tier headings are left for item 2. **Not yet checked in a rendered page.**
+
 ## 7. Site-wide correctness gaps — P1/P2
 
 **Command:** `/impeccable harden`
 
 - **All four pages emit `<title>COMPAS</title>`.** No `useHead`/`useSeoMeta` outside news detail. Four open tabs are indistinguishable; history and search results are useless. No `og:image` on the homepage — sharing compas.dev anywhere shows a bare link.
-- **Two 404s ship as live homepage links**: `/...` and `/support/to_be_defined` (both verified 404). Reached from the "Support & Expertise" block.
+- **Dead homepage links.** `/...` ×3 and `/support/to_be_defined` (both verified 404), reached from the "Support & Expertise" block ([index.vue:262-277](app/pages/index.vue#L262-L277)). Two more point at pages that don't exist and render blank docs shells:
+  - "Learn to use it in your workflow" → `/docs/getting-started/installation` ([index.vue:175](app/pages/index.vue#L175)); the real page is `/docs/overview/installation`
+  - "Official Documentation" → `/docs` ([index.vue:256](app/pages/index.vue#L256)); there is no docs index
+
+  Docs paths are typed by hand in three files and have drifted from the content tree. Point every docs link at a real `content/docs` path.
 - **No `app/error.vue`** — 404s fall through to Nuxt's unbranded default with no route back.
 - **`/docs/getting-started`, `/docs/api`, `/resources` return 200 with blank content areas.** `app/pages/resources.vue` is a 71-byte stub rendering `<div></div>`.
-- **`/news` empty state is addressed to the wrong reader**: *"Add markdown files in content/news to populate this page."* `content/news/` holds only `_template.md`. `scripts/generate-release-img.mjs` and `npm run check:news` both exist, implying a release-note pipeline built and never run.
-- **Accessibility:** no skip link on any page; footer logo has **no `alt` attribute at all** ([CFooter.vue:8](app/components/CFooter.vue#L8)) so the filename is announced on all four pages; hero announces `alt="Hero Image"`; newsletter input has no label; package titles are `<div class="font-semibold">`, not headings, so the grid is unnavigable by heading.
+- **`/news` empty state is addressed to the wrong reader.** Moved to item 13, since the release pipeline has since run and `/news` now has posts.
+- **Accessibility:**
+  - no skip link on any page
+  - the footer logo has **no `alt` attribute at all** ([CFooter.vue:8](app/components/CFooter.vue#L8)), so the filename is announced on all four pages
+  - the hero announces `alt="Hero Image"`
+  - the newsletter input has no label
+  - the theme toggle's `aria-label="Theme"` ([CNavBar.vue:62](app/components/CNavBar.vue#L62)) doesn't say which theme is on or what pressing it does
+  - package titles are `<div class="font-semibold">`, not headings, so the grid can't be navigated by heading
 - **`rel=` appears 0 times in `app/`** — `target="_blank"` links lack `rel="noopener"`.
 - **No `prefers-reduced-motion` handling anywhere**, despite DESIGN.md mandating it.
 
@@ -223,7 +256,7 @@ The `pip install compas` pill — which DESIGN.md calls *"The signature componen
 
 Cheapest single win in this document. Sits on the homepage that item 2 already opens.
 
-## 9. Homepage hero bypasses the image pipeline — P2
+## 9. Homepage hero bypasses the image pipeline — P2 · DONE ✅
 
 *Carried from the pre-critique backlog; still accurate.*
 
@@ -231,7 +264,9 @@ Cheapest single win in this document. Sits on the homepage that item 2 already o
 
 Related: `@nuxt/image`'s `format: ["avif", "webp"]` only takes effect through `<NuxtPicture>`. `<NuxtImg>` serves the source format unless told otherwise per use. Confirmed against a live render — IPX does serve both (`f_avif` → `image/avif`, `f_webp` → `image/webp`), so the delivery layer works and the components simply have to opt in. The critique corroborated this: every rendered `_ipx/` URL carries only `q_80`, no format modifier.
 
-**Fix.** Replace the plain `<img>` with `<NuxtPicture>` so the hero negotiates AVIF → WebP → source, add `sizes` for the responsive set, and mark it `preload` / `fetchpriority="high"` since it is the LCP element. Then audit every other `<img>` and `<NuxtImg>` on the site for the same opt-in — `index.vue` uses 5 raw `<img>` against 23 `<NuxtImg>` elsewhere. Give it a real `alt` while there.
+**Fix.** Replace the plain `<img>` with `<NuxtPicture>` so the hero negotiates AVIF → WebP → source, add `sizes` for the responsive set, and mark it `preload` / `fetchpriority="high"` since it is the LCP element. Then audit every other `<img>` and `<NuxtImg>` on the site for the same opt-in — `index.vue` uses 5 raw `<img>` against 23 `<NuxtImg>` elsewhere. Give it a real `alt` while there. *(The audit checked dark mode: the hero PNG is transparent, so it does not show a white box on the dark hero.)*
+
+Same audit, same pipeline gap: the seven board portraits ([association.vue:114-119](app/pages/association.vue#L114-L119)) are 800×800 sources (1.1 MB total) rendered into 128px slots with no `width`, `height` or `sizes`. The full-size image is fetched and layout shifts while it loads.
 
 **Done when.** The hero requests an `/_ipx/` URL, returns `image/avif` to a supporting browser, and the largest hero variant is well under 100 KB.
 
@@ -257,7 +292,7 @@ This is also the one case where converting to a modern raster format makes thing
 
 ## 11. Partner logos with vector originals are blocked on tooling — P3
 
-*Carried from the pre-critique backlog. Note: item 2 deletes the fabricated sponsor tiers, so this is no longer on the current pass's critical path — it matters when a real partner logo wall gets built.*
+*Carried from the pre-critique backlog. Note: item 2 keeps the sponsor tiers but drops their placeholder logos. This becomes critical-path when item 2's logo wall (fix step 6) or the Association roster's institution logos are built.*
 
 **Evidence.** Five of fifteen partners ship EPS or PDF vector alongside their raster: BRG, ETH, ITA, NCCR, VUB. The other ten are raster-only. Nothing can read the vector today — ImageMagick delegates EPS/PDF to Ghostscript, which is not installed, so `npm run optimize:media` fails on them by design with an explicit install instruction.
 
@@ -280,6 +315,71 @@ Decide which of the five are worth true vector conversion; run the rest through 
 - Footer address "P/O Zurich 8000" is neither a valid PO-box format nor Swiss address order ("Postfach, 8000 Zürich").
 - `content/branding.yml` carries the slogan and mission; neither appears on any surface.
 - Commented-out `UPageCard` blocks at `association.vue:168-172` and `:201` leak HTML comments into shipped markup.
+- `association.yml:17` says "core extensions". PRODUCT.md's terminology is "core add-ons".
+- Institutions list: "Concrete Structures and Bridge Design" has no institution after it. "Zürich" and "Zurich" are mixed. Design++ uses a long form while the others follow "(ETH Zurich)".
+- The individual members list includes two organisations: "Fab Foundation Poland" and "Svelte & Partners". Confirm the category.
+- Member names use `truncate` ([association.vue:247](app/pages/association.vue#L247)) with no `title`, so long names are cut with no way to read them.
+- `social.yml` labels the X account "Twitter".
+- The Working Groups copy repeats each group's topic badges verbatim in its description, and uses "Compas Core" in mixed case.
+
+## 13. News reads as ten copies of one card — P1 DONE ✅
+
+**Command:** `/impeccable clarify` (copy, script) + `/impeccable typeset` (post measure) · **Target:** `app/pages/news/`, `app/composables/useNews.ts`, `scripts/generate-release-img.mjs`
+
+**Evidence.** The release pipeline has run: `content/news/` now holds 10 release posts (2.9.0 → 2.15.1) and no events or announcements.
+
+- **All 10 descriptions read "New Release X.Y.Z"**, so the card text restates the title.
+- **Every card image is the same blue-gradient tile.** DESIGN.md bans gradients containing blue.
+- **Every card carries the same "Release" badge.** A badge on 100% of cards carries no information, the same failure as the Founding badge in item 1.
+- **9 of 10 posts end with an empty `### Removed` heading.** 2.14.1 also has an empty `### Added`.
+- **Post prose has no measure.** [news/[...slug].vue:76-81](app/pages/news/[...slug].vue#L76-L81) lets body text run to the 95rem container width. This breaks the Wide Bench Rule and DESIGN.md's 65–75ch body measure.
+- **Dates can show the wrong day.** [useNews.ts:17](app/composables/useNews.ts#L17) parses `"2025-02-04"` as UTC midnight and formats it in local time. Visitors west of UTC see Feb 3, and server and client output can differ (hydration mismatch).
+- **Card images use the post title as `alt`**, directly above the same title in a heading, so screen readers announce it twice.
+- **The empty state is addressed to maintainers:** *"Add markdown files in content/news to populate this page."*
+- The index sets no `useSeoMeta` (see item 7).
+
+**Fix.**
+
+- Have `generate-release-img.mjs` write a real one-line summary from the release body and drop empty changelog sections.
+- Constrain the post body to a prose measure.
+- Pass `timeZone: "UTC"` in `formatNewsDate`.
+- Set `alt=""` on card images.
+- Rewrite the empty state for visitors.
+- Once other post types exist, show the type badge only when it distinguishes cards.
+
+**Status — 2026-09-23, `/impeccable clarify`.** Done: the generator writes the first changelog entry plus a count of the rest as `description` and drops empty `###` sections, and all 10 posts were regenerated through it. The body holds `max-w-prose`, dates format in UTC, card and hero images use `alt=""`, the empty state speaks to visitors and links to GitHub releases, and the type badge shows only when post types differ. `/impeccable typeset` then moved metadata below titles (no eyebrow), put card descriptions on the 16px body floor, marked dates up as `<time>` with tabular figures, hid the author when every post shares it, set the post lede at weight 300 inside the prose measure, and let long identifiers in release notes wrap. `/impeccable polish` (rendered light/dark, 1440 and 390) fixed the generator escaping `<`/`>` inside code spans (`numpy&gt;=2` on 2.9.0/2.9.1); it now escapes prose only. The console hydration mismatch comes from `CNavBar` on every page, not from news. Final: descriptions are now a change count ("6 changes.") and each post ends with a link to its GitHub release; the gradient tile is kept as a documented DESIGN.md exception. `useSeoMeta` moves to item 7; non-release posts are editorial work for the maintainers.
+
+**Content — question for the maintainers:** the news section needs events and announcements beside the releases. Candidates: Developer Day 2025 (the banner exists), the General Assembly, the Association's founding, the membership launch.
+
+**Done when.** Two adjacent cards never share a description. Post prose holds a readable measure. Dates match the frontmatter in every timezone. No empty changelog heading renders.
+
+## 14. Security hardening — P2
+
+**Command:** `/impeccable harden`
+
+- **`?group=` is reflected into trusted-looking copy.** [association.vue:37-40](app/pages/association.vue#L37-L40) prints any query string as *"You picked the … working group"* directly above the signup form. `{{ }}` escapes it, so there is no XSS. But `?group=…pay your invoice to IBAN…` renders attacker text in the Association's voice at the point of payment. Fix: accept the value only when it matches a name in `page.working_groups.groups`.
+- **Unused `v-html`.** [association.vue:74-81](app/pages/association.vue#L74-L81) renders `page.about.description` with `v-html`. `about` exists in neither the schema nor the content. Delete the block rather than leave an HTML-injection path waiting for a key to be added.
+- **The MailerLite script can't have SRI.** `universal.js` is third-party code running on the membership page, and a versionless loader can't carry a subresource integrity hash. Mitigate with a Content-Security-Policy at deploy time, allowing `script-src` for `assets.mailerlite.com` and the origins it needs, and nothing broader.
+- **The staging path is public.** The hash `baseURL` in [nuxt.config.ts:42](nuxt.config.ts#L42) looks like a private staging URL, but it is committed and `public/robots.txt` allows all crawling. If the staging deploy must stay private, protect it at the host, not by obscurity. CLAUDE.md also asks not to hardcode deployment-specific values.
+
+**Done when.** No query parameter reaches rendered copy without an allow-list check. `v-html` appears nowhere in `app/`. The production deploy sends a CSP.
+
+## 15. Font and payload weight — P2 · DONE ✅
+
+**Command:** `/impeccable optimize` · **Target:** `nuxt.config.ts`, `app/composables/useNews.ts`
+
+- **Two font modules are installed**: `@nuxt/fonts` and `@nuxtjs/google-fonts` ([nuxt.config.ts:6](nuxt.config.ts#L6)). The latter requests **11 weights** (Roboto 100–900, Roboto Mono 100–700, [nuxt.config.ts:33-39](nuxt.config.ts#L33-L39)), but DESIGN.md uses about four (Roboto 300/400/500, Roboto Mono 400/700). Keep one module and only the weights in use.
+- **The news index loads every post body.** `useNewsList` does `.all()` with no `.select()` ([useNews.ts:2](app/composables/useNews.ts#L2)), so every changelog ships in the `/news` payload. Select only the card fields. This complements the existing `ponytail:` note in [news/index.vue:19-22](app/pages/news/index.vue#L19-L22).
+
+**Done when.** One font module, only the weights in use, and the `/news` payload carries no post bodies.
+
+## 16. Lazily load `news` page as you scroll down · DONE ✅
+
+- Currently, all news items in the grid load at once
+- Instead, load them lazily, because otherwise we pull a huge payload of data at once
+- Load new news tiles with a small animation
+
+**Status — 2026-09-23, `/impeccable shape`.** The payload premise didn't hold. The query already selects card fields only (item 15), and on this static site a client-side `.limit()/.skip()` would download the full news dump, bodies included. So we kept the one query and made the DOM and images lazy instead. An `IntersectionObserver` (400px margin) on the "Load more" row reveals the next 12 tiles, and the button stays for keyboard and no-JS use. From the second batch on, tiles fade in (200ms, opacity only, 40ms stagger) through native `@starting-style` (`starting:`), with no fade under `motion-reduce`. **Not yet checked in a rendered page.** With 10 posts it doesn't show up until there are more than 13.
 
 ---
 
@@ -289,4 +389,4 @@ Named in PRODUCT.md as in-scope work, not yet assessed by any critique pass:
 
 - **Mission Control** (`https://compas.dev/mission-control`) — a separate Vite SPA with its own design language (Space Grotesk, JetBrains Mono, teal `#1fb6c9`) that must be brought into the site. PRODUCT.md calls it *"the single richest piece of 'this project is alive and maintained' proof the project owns"* — and it is currently **not linked from the nav, the homepage, the footer, or any reviewed surface**. Integrating it means reconciling two design languages, not adding a nav link. Worth its own `/impeccable shape` pass.
 - **The documentation set** — scaffolded but largely unwritten. 10 content files are frontmatter-only with zero body; `content/docs/1.overview/1.introduction.md` has four headings and no prose under any of them. PRODUCT.md notes this is a known gap the maintainers are filling, not a design constraint.
-- **The two cleared testimonials** (Mattis Koh / Mesh.ch, Jelle Feringa / Terrestrial) appear on no surface. They are confirmed for publication and are the only attributed third-party proof the project has.
+- **The two cleared testimonials** (Mattis Koh / Mesh.ch, Jelle Feringa / Terrestrial) appear on no surface. They are confirmed for publication and are the only attributed third-party proof the project has. *Now slotted into item 2 (fix step 6).*

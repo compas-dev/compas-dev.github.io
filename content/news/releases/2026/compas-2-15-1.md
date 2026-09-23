@@ -1,6 +1,6 @@
 ---
 title: COMPAS 2.15.1
-description: New Release 2.15.1
+description: "6 changes."
 date: 2026-03-19
 type: Release
 image: /news/releases/compas-2-15-1.webp
@@ -19,4 +19,4 @@ author: COMPAS Association
 * Renamed `Tolerance.units` to `Tolerance.unit` to better reflect the documented properties. Left `units` with deprecation warning.
 * Fixed `NotImplementedErorr` when calling `BrepLoop.vertices`.
 
-### Removed
+[Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v2.15.1){target="_blank" rel="noopener"}

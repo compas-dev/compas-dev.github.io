@@ -39,41 +39,45 @@ useSeoMeta({
     />
 
     <UPage>
-      <NuxtImg
+      <NuxtPicture
         v-if="post?.image"
         :src="post.image"
-        :alt="post.title"
-        class="w-full aspect-[32/9] object-cover rounded-md mb-6"
+        sizes="100vw 2xl:1536px"
+        preload
+        :img-attrs="{ alt: '', fetchpriority: 'high', class: 'w-full aspect-[32/9] object-cover rounded-md mb-6' }"
       />
 
-      <div class="mb-3 flex flex-wrap items-center gap-3">
-        <UBadge
-          v-if="post?.type"
-          color="primary"
-          variant="soft"
-        >
-          {{ post.type }}
-        </UBadge>
-        <span
-          v-if="post?.date"
-          class="text-sm text-muted"
-        >
-          {{ formatNewsDate(post.date) }}
-        </span>
-        <span
-          v-if="post?.author"
-          class="text-sm text-muted"
-        >
-          by {{ post.author }}
-        </span>
-      </div>
 
       <UPageHeader
         :title="post?.title"
         :description="post?.description"
-      />
+        :ui="{ title: 'text-balance', description: 'max-w-prose font-light' }"
+      >
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <UBadge
+            v-if="post?.type"
+            color="primary"
+            variant="subtle"
+          >
+            {{ post.type }}
+          </UBadge>
+          <time
+            v-if="post?.date"
+            :datetime="post.date"
+            class="text-sm text-muted tabular-nums"
+          >
+            {{ formatNewsDate(post.date) }}
+          </time>
+          <span
+            v-if="post?.author"
+            class="text-sm text-muted"
+          >
+            by {{ post.author }}
+          </span>
+        </div>
+      </UPageHeader>
 
-      <UPageBody>
+      <UPageBody class="max-w-prose wrap-anywhere">
         <ContentRenderer
           v-if="post"
           :value="post"

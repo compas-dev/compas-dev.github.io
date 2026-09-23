@@ -91,10 +91,10 @@ useHead({
           class="grid grid-cols-[1.5rem_1fr] gap-3 py-3"
         >
           <UIcon
-            name="i-heroicons-check-circle"
-            class="w-6 h-6 text-primary mt-0.5"
+            name="i-heroicons-check"
+            class="w-6 h-6 text-secondary mt-0.5"
           />
-          <span class="text-slate-600 dark:text-slate-300">{{ item }}</span>
+          <span class="text-toned">{{ item }}</span>
         </div>
       </UPageList>
     </UPageSection>
@@ -110,16 +110,19 @@ useHead({
           :key="index"
           class="flex flex-col items-center text-center w-32 sm:w-40"
         >
-          <div class="w-32 h-32 mb-4 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-800 shrink-0">
-            <NuxtImg
+          <div class="w-32 h-32 mb-4 overflow-hidden rounded-lg bg-elevated shrink-0">
+            <NuxtPicture
               v-if="member.image"
               :src="member.image"
-              class="w-full h-full object-cover"
-              :alt="member.name"
+              width="128"
+              height="128"
+              fit="cover"
+              densities="x1 x2"
+              :img-attrs="{ alt: member.name, class: 'w-full h-full object-cover' }"
             />
           </div>
-          <div class="font-medium text-slate-900 dark:text-white">{{ member.name }}</div>
-          <div class="text-sm text-slate-500 dark:text-slate-400">{{ member.role }}</div>
+          <div class="font-medium text-highlighted">{{ member.name }}</div>
+          <div class="text-sm text-muted">{{ member.role }}</div>
         </div>
       </div>
     </UPageSection>
@@ -140,12 +143,12 @@ useHead({
             v-if="group.members && group.members.length"
             class="mt-4"
           >
-            <h4 class="text-sm font-semibold text-slate-900 dark:text-white mb-2">Members</h4>
+            <h4 class="text-sm font-semibold text-highlighted mb-2">Members</h4>
             <ul class="space-y-1">
               <li
                 v-for="m in group.members"
                 :key="m"
-                class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2"
+                class="text-sm text-muted flex items-center gap-2"
               >
                 <UIcon
                   name="i-heroicons-user"
@@ -197,7 +200,7 @@ useHead({
         <div class="space-y-12">
           <div v-if="page.institutions">
             <div class="mb-6">
-              <div class="text-highlighted text-xl font-semibold">{{ page.institutions.title }}</div>
+              <h3 class="text-secondary text-subhead">{{ page.institutions.title }}</h3>
               <p
                 v-if="page.institutions.description"
                 class="text-muted mt-1 font-light"
@@ -227,7 +230,7 @@ useHead({
 
           <div v-if="page.members">
             <div class="mb-6">
-              <div class="text-highlighted text-xl font-semibold">{{ page.members.title }}</div>
+              <h3 class="text-secondary text-subhead">{{ page.members.title }}</h3>
               <p
                 v-if="page.members.description"
                 class="text-muted mt-1 font-light"
@@ -276,21 +279,21 @@ useHead({
           class="flex flex-col rounded-lg border p-6"
           :class="tier.featured ? 'border-primary' : 'border-default'"
         >
-          <div class="text-highlighted text-base font-semibold">{{ tier.name }}</div>
+          <h3 class="text-highlighted text-lg">{{ tier.name }}</h3>
           <div class="mt-4 flex items-baseline gap-2">
             <span class="font-mono text-3xl font-bold text-highlighted">
               {{ page.membership.currency }}&nbsp;{{ tier.fee }}
             </span>
             <span class="text-muted text-sm">{{ page.membership.period }}</span>
           </div>
-          <p class="text-muted mt-4 text-sm font-light">{{ tier.audience }}</p>
+          <p class="text-muted mt-4 font-light">{{ tier.audience }}</p>
           <div
             v-if="tier.voting && votingDistinguishes"
             class="text-muted mt-4 flex items-center gap-2 text-sm"
           >
             <UIcon
-              name="i-heroicons-check-circle"
-              class="text-primary h-4 w-4 shrink-0"
+              name="i-heroicons-check"
+              class="text-secondary h-4 w-4 shrink-0"
             />
             <span>Voting rights at the General Assembly</span>
           </div>
@@ -298,7 +301,7 @@ useHead({
       </div>
       <p
         v-if="page.membership.note"
-        class="text-muted mt-8 text-center text-sm font-light"
+        class="text-muted mt-8 text-center font-light"
       >
         {{ page.membership.note }}
       </p>
@@ -320,9 +323,9 @@ useHead({
           >
             <UIcon
               name="i-heroicons-user-group"
-              class="text-primary mt-0.5 h-5 w-5 shrink-0"
+              class="text-secondary mt-0.5 h-5 w-5 shrink-0"
             />
-            <p class="text-sm">
+            <p>
               You picked the <span class="font-semibold">{{ selectedGroup }}</span> working group.
               Add it to the working group field below and we will connect you.
             </p>

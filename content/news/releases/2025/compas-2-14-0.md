@@ -1,6 +1,6 @@
 ---
 title: COMPAS 2.14.0
-description: New Release 2.14.0
+description: "34 changes."
 date: 2025-09-06
 type: Release
 image: /news/releases/compas-2-14-0.webp
@@ -49,3 +49,5 @@ author: COMPAS Association
 * Removed property `is_compoundsolid` from `compas.geometry.Brep` as OCC specific.
 * Removed property `solids` from `compas.geometry.Brep` as OCC specific.
 * Removed property `shells` from `compas.geometry.Brep` as OCC specific.
+
+[Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v2.14.0){target="_blank" rel="noopener"}

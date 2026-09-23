@@ -13,15 +13,42 @@ const otherEntries = computed(() => {
   return publishedNews.value.filter((post) => post.path !== featuredEntry.value?.path);
 });
 
-const PAGE_SIZE = 12;
+// Metadata every card shares tells the reader nothing; show a field once its values differ.
+const varies = (key: "type" | "author") => new Set(publishedNews.value.map((post) => post[key])).size > 1;
+const showType = computed(() => varies("type"));
+const showAuthor = computed(() => varies("author"));
+
+const PAGE_SIZE = 6;
 const visibleCount = ref(PAGE_SIZE);
 
-// ponytail: client-side slice — the prerendered page payload still contains every post.
-// Ceiling: that payload grows linearly with post count; this only caps DOM nodes and
-// image requests. Past a few hundred posts, move to .limit()/.skip() + .count() in
-// useNewsList and drop this.
+// ponytail: scroll-reveal over one card-field query — caps DOM nodes and image requests,
+// but the prerendered payload still carries every post's card fields. On static hosting a
+// client-side .limit()/.skip() would download the full news dump (bodies included), so
+// only move to real pagination once the site has a server runtime.
 const visibleEntries = computed(() => otherEntries.value.slice(0, visibleCount.value));
 const hasMore = computed(() => otherEntries.value.length > visibleCount.value);
+
+const loadMore = () => {
+  visibleCount.value += PAGE_SIZE;
+};
+
+const more = useTemplateRef<HTMLElement>("more");
+let observer: IntersectionObserver | undefined;
+
+// Observers fire only on intersection changes; re-observing after each batch re-checks a row still in range.
+const onIntersect = async ([entry]: IntersectionObserverEntry[]) => {
+  if (!entry?.isIntersecting) return;
+  loadMore();
+  observer!.unobserve(entry.target);
+  await nextTick();
+  if (more.value) observer!.observe(more.value);
+};
+
+onMounted(() => {
+  observer = new IntersectionObserver(onIntersect, { rootMargin: "100px" });
+  if (more.value) observer.observe(more.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
@@ -45,38 +72,38 @@ const hasMore = computed(() => otherEntries.value.length > visibleCount.value);
       >
         <article class="border border-default rounded-md overflow-hidden bg-default">
           <div class="grid md:grid-cols-2">
-            <NuxtImg
+            <NuxtPicture
               v-if="featuredEntry.image"
               :src="featuredEntry.image"
-              :alt="featuredEntry.title"
-              class="w-full aspect-video object-cover"
+              sizes="100vw md:50vw"
+              :img-attrs="{ alt: '', class: 'w-full aspect-video object-cover' }"
             />
             <div class="p-6">
-              <div class="flex flex-wrap items-center gap-3 mb-3">
+              <h2 class="text-2xl text-balance group-hover:text-primary transition-colors">
+                {{ featuredEntry.title }}
+              </h2>
+              <div class="flex flex-wrap items-center gap-3 mt-2">
                 <UBadge
-                  v-if="featuredEntry.type"
+                  v-if="showType"
                   color="primary"
-                  variant="soft"
+                  variant="subtle"
                 >
                   {{ featuredEntry.type }}
                 </UBadge>
-                <span
+                <time
                   v-if="featuredEntry.date"
-                  class="text-sm text-muted"
+                  :datetime="featuredEntry.date"
+                  class="text-sm text-muted tabular-nums"
                 >
                   {{ formatNewsDate(featuredEntry.date) }}
-                </span>
+                </time>
                 <span
-                  v-if="featuredEntry.author"
+                  v-if="showAuthor && featuredEntry.author"
                   class="text-sm text-muted"
                 >
                   by {{ featuredEntry.author }}
                 </span>
               </div>
-
-              <h2 class="text-2xl font-semibold group-hover:text-primary transition-colors">
-                {{ featuredEntry.title }}
-              </h2>
 
               <p
                 v-if="featuredEntry.description"
@@ -90,48 +117,51 @@ const hasMore = computed(() => otherEntries.value.length > visibleCount.value);
       </NuxtLink>
 
       <NuxtLink
-        v-for="post in visibleEntries"
+        v-for="(post, i) in visibleEntries"
         :key="post.path"
         :to="post.path"
         class="block group"
+        :class="i >= PAGE_SIZE && 'transition-opacity duration-700 starting:opacity-0 motion-reduce:transition-none'"
+        :style="i >= PAGE_SIZE ? { transitionDelay: `${(i % PAGE_SIZE) * 80}ms` } : undefined"
       >
         <article class="border border-default rounded-md overflow-hidden bg-default h-full">
-          <NuxtImg
+          <NuxtPicture
             v-if="post.image"
             :src="post.image"
-            :alt="post.title"
-            class="w-full aspect-video object-cover"
+            sizes="100vw md:50vw lg:33vw"
+            loading="lazy"
+            :img-attrs="{ alt: '', class: 'w-full aspect-video object-cover' }"
           />
           <div class="p-5">
-            <div class="flex flex-wrap items-center gap-3 mb-2">
+            <h3 class="text-lg text-balance group-hover:text-primary transition-colors">
+              {{ post.title }}
+            </h3>
+            <div class="flex flex-wrap items-center gap-3 mt-2">
               <UBadge
-                v-if="post.type"
+                v-if="showType"
                 color="primary"
-                variant="soft"
+                variant="subtle"
               >
                 {{ post.type }}
               </UBadge>
-              <span
+              <time
                 v-if="post.date"
-                class="text-sm text-muted"
+                :datetime="post.date"
+                class="text-sm text-muted tabular-nums"
               >
                 {{ formatNewsDate(post.date) }}
-              </span>
+              </time>
               <span
-                v-if="post.author"
+                v-if="showAuthor && post.author"
                 class="text-sm text-muted"
               >
                 by {{ post.author }}
               </span>
             </div>
 
-            <h3 class="text-lg font-semibold group-hover:text-primary transition-colors">
-              {{ post.title }}
-            </h3>
-
             <p
               v-if="post.description"
-              class="mt-2 text-sm text-muted"
+              class="mt-3 text-muted"
             >
               {{ post.description }}
             </p>
@@ -141,21 +171,23 @@ const hasMore = computed(() => otherEntries.value.length > visibleCount.value);
 
       <div
         v-if="hasMore"
+        ref="more"
         class="md:col-span-2 lg:col-span-3 flex justify-center"
       >
         <UButton
           label="Load more"
           icon="i-heroicons-arrow-down"
           variant="subtle"
-          @click="visibleCount += PAGE_SIZE"
+          @click="loadMore"
         />
       </div>
     </div>
 
     <UAlert
       v-else
-      title="No news published yet."
-      description="Add markdown files in content/news to populate this page."
+      title="No news yet"
+      description="Releases, events and Association announcements will appear here. Until then, release notes are on GitHub."
+      :actions="[{ label: 'See releases on GitHub', to: 'https://github.com/compas-dev/compas/releases', target: '_blank', rel: 'noopener' }]"
       color="neutral"
       variant="subtle"
     />

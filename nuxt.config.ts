@@ -3,7 +3,7 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
 
-  modules: ["@nuxt/ui", "@nuxt/content", "@nuxt/eslint", "@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@nuxt/scripts", "@nuxtjs/google-fonts"],
+  modules: ["@nuxt/ui", "@nuxt/content", "@nuxt/eslint", "@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@nuxt/scripts"],
 
   css: ["@/assets/css/main.css"],
 
@@ -30,12 +30,10 @@ export default defineNuxtConfig({
     // },
   },
 
-  googleFonts: {
-    families: {
-      'Roboto': [100, 300, 400, 500, 700, 900],
-      'Roboto Mono': [100, 300, 400, 500, 700],
-    },
-    display: "swap",
+  // @nuxt/fonts self-hosts these at build time. Weights match font-light/normal/medium/semibold/bold in use.
+  fonts: {
+    defaults: { weights: [300, 400, 500, 600, 700] },
+    families: [{ name: "Roboto Mono", weights: [400, 700] }],
   },
 
   app: {

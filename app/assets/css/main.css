@@ -5,6 +5,11 @@
   --font-sans: 'Roboto', sans-serif;
   --font-headings: 'Roboto Mono', monospace;
 
+  /* Subhead: the step between Headline (48px) and Title, so subsection
+     headings no longer drop 3:1 straight to card size. */
+  --text-subhead: clamp(1.25rem, 2.5vw, 1.5rem);
+  --text-subhead--line-height: 1.25;
+
   --color-primary: #0092D2;
   --color-secondary: var(--color-secondary-adaptive);
 

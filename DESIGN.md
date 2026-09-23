@@ -24,9 +24,15 @@ typography:
     fontWeight: 700
     lineHeight: "1.1"
     letterSpacing: "-0.025em"
+  subhead:
+    fontFamily: "'Roboto Mono', monospace"
+    fontSize: "clamp(1.25rem, 2.5vw, 1.5rem)"
+    fontWeight: 700
+    lineHeight: "1.25"
+    letterSpacing: "normal"
   title:
     fontFamily: "'Roboto Mono', monospace"
-    fontSize: "1rem"
+    fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: "1.5"
     letterSpacing: "normal"
@@ -149,7 +155,7 @@ A two-color identity on a cool neutral slate ground: one saturated blue that mea
 
 ### Primary
 
-- **COMPAS Blue** (`#0092D2`): The brand's own blue, the color of the compass mark. It appears on primary buttons, links, active navigation, focus rings, selected filter chips, and badge fills at 10% opacity. It is the only saturated color in the system, which is precisely what gives it authority. It does not tint backgrounds, it does not appear in gradients, and it never carries body text.
+- **COMPAS Blue** (`#0092D2`): The brand's own blue, the color of the compass mark. It appears on primary buttons, links, active navigation, focus rings, selected filter chips, and badge fills at 10% opacity. It is the only saturated color in the system, which is precisely what gives it authority. It does not tint backgrounds, it does not appear in gradients, and it never carries body text. The one exception is the generated release artwork (`scripts/generate-release-img.mjs`): a diagonal `#0092D2` → `#003a54` gradient behind the white wordmark. It is an image, not UI chrome, and it appears only as news card and post hero art.
 
 ### Secondary
 
@@ -187,7 +193,8 @@ The neutral ramp is Tailwind's `slate` — cool, faintly blue, sympathetic to bo
 
 - **Display** (700, `3rem` → `4.5rem`, line-height 1, tracking tight, **uppercase**): Page heroes only. One per page.
 - **Headline** (700, `1.875rem` → `3rem`, line-height 1.1, tracking tight, **uppercase**): Section titles.
-- **Title** (700, `1rem`, **uppercase**): Card titles, subsection headings, working-group names. Uppercase applies to every `h1`–`h6`, so small headings are shouty by default — use a non-heading element when a label should stay calm.
+- **Subhead** (700, `1.25rem` → `1.5rem`, line-height 1.25, **uppercase**, utility `text-subhead`): Subsection headings inside a section, such as roster groups. It closes the step between Headline and Title, so the ramp runs 72 → 48 → 24 → 18 → 16 with no gap wider than 2:1.
+- **Title** (700, `1.125rem`, **uppercase**): Card titles, tier names, working-group names. Uppercase applies to every `h1`–`h6`, so small headings are shouty by default — use a non-heading element when a label should stay calm.
 - **Lede** (300, `1.125rem` → `1.25rem`, line-height 2rem): Hero and section descriptions. Light weight is what keeps a large paragraph from competing with the heading above it.
 - **Body** (400, `1rem`, line-height 1.75): Running text, docs prose, news articles. Hold to 65–75ch.
 - **Label** (500, `0.875rem`): Buttons, navigation, badges, form fields.
@@ -266,7 +273,7 @@ Imagery ships in modern formats: AVIF with a WebP fallback for stills, AV1/WebM 
 - **Shadow Strategy:** None. See Elevation & Depth.
 - **Border:** 1px hairline.
 - **Internal Padding:** 24px.
-- **Title:** Uppercase mono at `1rem`; description in sans at `15px`, muted ink.
+- **Title:** Mono 700 at `1.125rem`, not uppercased, because card titles carry package identifiers; description in sans at `1rem`, muted ink. Set in `app.config.ts` for `pageCard` and `pageFeature`.
 
 ### Inputs / Fields
 
@@ -304,7 +311,7 @@ It is the site's one piece of interaction that is also a piece of evidence: it s
 ### Don't:
 
 - **Don't** add shadows to anything in document flow. Cards and sections are defined by edges and fills, not by lift.
-- **Don't** introduce a second accent color, a gradient that contains blue, or a warm gray. The palette is one blue, one graphite, and the cool slate ramp.
+- **Don't** introduce a second accent color, a gradient that contains blue (release artwork excepted, see COMPAS Blue), or a warm gray. The palette is one blue, one graphite, and the cool slate ramp.
 - **Don't** reproduce the abandoned Webflow build (`compas-6f6dce.webflow.io`). It is a confirmed anti-reference; its patterns carry no authority here.
 - **Don't** reach for generic SaaS landing-page devices: gradient-mesh hero blobs, floating glass cards, fake dashboard mockups, purple-to-blue washes, or animated counters. COMPAS is not a startup pitch.
 - **Don't** use stock photography. No Unsplash or Pexels imagery may stand in for real work, including as a placeholder in shipped code — an honest empty frame is better than a borrowed one.

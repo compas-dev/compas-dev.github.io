@@ -1,6 +1,6 @@
 ---
 title: COMPAS 2.13.0
-description: New Release 2.13.0
+description: "12 changes."
 date: 2025-06-04
 type: Release
 image: /news/releases/compas-2-13-0.webp
@@ -25,4 +25,4 @@ author: COMPAS Association
 * Fixed bug in calculation of `compas.geometry.Polyhedron.edges` if geometry is computed using numpy.
 * Fixed bug in `Grpah.from_pointcloud` which uses degree parameter wrongly.
 
-### Removed
+[Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v2.13.0){target="_blank" rel="noopener"}

@@ -1,6 +1,6 @@
 ---
 title: COMPAS 2.9.1
-description: New Release 2.9.1
+description: "7 changes."
 date: 2025-02-06
 type: Release
 image: /news/releases/compas-2-9-1.webp
@@ -18,6 +18,6 @@ author: COMPAS Association
 
 * Fixed publish to YAK via CI workflow.
 * Added selector for `test` and `prod` to CI workflow.
-* Fixed `AttributeError` in `compas.data.DataEncoder.default` due to `np.float_` no longer being available in `numpy&gt;=2`.
+* Fixed `AttributeError` in `compas.data.DataEncoder.default` due to `np.float_` no longer being available in `numpy>=2`.
 
-### Removed
+[Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v2.9.1){target="_blank" rel="noopener"}

@@ -38,8 +38,17 @@ function sanitizeBody(input) {
   const limited = raw.slice(0, 20000);
   const noControlChars = limited.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
 
+  // Code is inert in Markdown and shows entities literally (`numpy&gt;=2`), so only
+  // the text between code spans and fences is escaped.
+  return noControlChars
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/)
+    .map((part, i) => (i % 2 ? part : escapeProse(part)))
+    .join("");
+}
+
+function escapeProse(text) {
   return (
-    noControlChars
+    text
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -48,6 +57,17 @@ function sanitizeBody(input) {
       .replace(/^(\s*)(::+)/gm, "$1\\$2")
       .replace(/(^|\s):([a-z][a-z0-9-]*)\{/gi, "$1\\:$2{")
   );
+}
+
+// Changelog templates leave "### Removed" etc. in place with nothing under them.
+function dropEmptySections(body) {
+  return body.replace(/^###[^\n]*\s*(?=^###|(?![\s\S]))/gm, "").trim();
+}
+
+// The card line is a change count; the full notes live on GitHub, linked from the post.
+function summarize(body) {
+  const count = String(body ?? "").match(/^\s*[*-]\s+\S/gm)?.length ?? 0;
+  return count ? `${count} ${count === 1 ? "change" : "changes"}.` : "Release notes on GitHub.";
 }
 
 function safeJoin(baseDir, filename) {
@@ -64,11 +84,12 @@ function readRelease(env) {
   return {
     version: sanitizeVersion(env.RELEASE_VERSION),
     isoDate: normalizeIsoDate(env.RELEASE_DATE),
-    body: sanitizeBody(env.RELEASE_BODY),
+    body: dropEmptySections(sanitizeBody(env.RELEASE_BODY)),
+    summary: summarize(env.RELEASE_BODY),
   };
 }
 
-const { version, isoDate, body } = readRelease(process.env);
+const { version, isoDate, body, summary } = readRelease(process.env);
 // Dots in a slug make Nitro's prerender crawler treat the URL as a file and skip it,
 // so the page would 404 on the static deploy. Keep version dots out of the slug.
 const slug = `compas-${version.replace(/\./g, "-")}`;
@@ -147,7 +168,7 @@ await renderWebp(cardSvg, cardOut, CANVAS_W);
 
 const md = `---
 title: COMPAS ${version}
-description: New Release ${version}
+description: ${JSON.stringify(summary)}
 date: ${isoDate}
 type: Release
 image: /news/releases/${slug}.webp
@@ -155,6 +176,8 @@ author: COMPAS Association
 ---
 
 ${body}
+
+[Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v${version}){target="_blank" rel="noopener"}
 `;
 
 const newsDir = path.resolve(ROOT_DIR, "content/news/releases", isoDate.slice(0, 4));

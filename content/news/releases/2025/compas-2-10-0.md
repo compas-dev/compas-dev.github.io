@@ -1,6 +1,6 @@
 ---
 title: COMPAS 2.10.0
-description: New Release 2.10.0
+description: "3 changes."
 date: 2025-03-03
 type: Release
 image: /news/releases/compas-2-10-0.webp
@@ -16,4 +16,4 @@ author: COMPAS Association
 
 * Fixed unexpected behavior for method `Plane.is_parallel` for opposite normals.
 
-### Removed
+[Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v2.10.0){target="_blank" rel="noopener"}

@@ -21,12 +21,10 @@
     "@nuxt/image": "^2.1.0",
     "@nuxt/scripts": "^0.11.13",
     "@nuxt/ui": "^4.0.0",
-    "@nuxtjs/google-fonts": "^3.2.0",
     "@octokit/rest": "^22.0.0",
     "@unhead/vue": "^2.0.14",
     "better-sqlite3": "^12.8.0",
     "eslint": "^9.35.0",
-    "google-fonts": "^1.0.0",
     "nuxt": "^4.1.1",
     "nuxt-shiki": "^0.3.1",
     "shiki": "^3.13.0",
@@ -41,5 +39,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "sass-embedded": "^1.92.1",
     "sharp": "^0.35.3"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.8.0": true
   }
 }
