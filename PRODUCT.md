@@ -149,6 +149,18 @@ Three tiers, in Swiss francs. This supersedes the five-tier euro structure in th
 
 Named in the source material but **never secured, and not usable**: Vishu Bhooshan (ZHA Code), VAULTED, VektorNode, Schlaich Bergermann Partner, architecturalartist.be, TYLIN, popety.io.
 
+**Usage research — `research/compas-usage/`**
+
+A dedicated research pass was run on 23 September 2026 to collect evidence of COMPAS usage in the wild, and its findings are versioned with the repository at [`research/compas-usage/`](research/compas-usage/). It gathers **55 publication and project references** (including 31 literature records), **21 community usage leads** from the forum and GitHub issues, and a package review covering **73 Mission Control repositories**, plus institution coverage for ETH ITA, Princeton, EPFL, Bartlett and TUM. [`WEBSITE_SHORTLIST.md`](research/compas-usage/WEBSITE_SHORTLIST.md) is the entry point for site work — it carries recommended stories, draft copy and visual directions; [`METHODOLOGY.md`](research/compas-usage/METHODOLOGY.md) states the evidence categories and the limits of the collection.
+
+Three cautions, carried from the research's own README and binding here:
+
+- **These are editorial research notes, not cleared website content.** Nothing in them is pre-approved for publication the way the confirmed lists above are. A claim sourced from this research needs the same verification as any other before it ships.
+- **Media links do not establish permission to republish.** Follow the per-source rights notes.
+- **It is a dated snapshot**, not automatically refreshed, and papers and community reports can describe the same project — so the totals above are not counts of independent built projects.
+
+The supporting archive the documents reference (JSON/CSV exports, BibTeX, crawler scripts, `raw/` and `verification/`) lives in the untracked `__temp/_crawled_content/` and is not versioned.
+
 **More content is coming from the maintainers.** Treat this section as incomplete by design.
 
 **Must not be fabricated:** testimonials, quotes, user counts, download numbers, benchmarks, adoption statistics, case-study narratives, pricing or membership fees, and any partner or supporter not on the confirmed lists above. One source document (`some-content/Examples.pdf`) proposed inventing example projects; that instruction is superseded — the real built projects above are available and must be used instead.
