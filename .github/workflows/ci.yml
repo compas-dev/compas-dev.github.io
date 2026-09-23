@@ -19,5 +19,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Node 22 ships npm 10, which cannot read a lockfile written by npm 11+
+      # (it rebuilds the tree the old way and reports phantom "Missing:" entries).
+      # Keep this matching the npm that writes package-lock.json.
+      - run: npm i -g npm@12
       - run: npm run check:news
       - run: npm ci --ignore-scripts
