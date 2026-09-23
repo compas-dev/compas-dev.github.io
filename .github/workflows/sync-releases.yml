@@ -51,6 +51,8 @@ jobs:
           done < releases.tsv
           rm releases.tsv
 
+      - run: npm run check:news
+
       - name: Commit and open a pull request
         run: |
           set -euo pipefail
