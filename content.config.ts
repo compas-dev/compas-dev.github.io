@@ -161,12 +161,13 @@ const packages = defineCollection({
 
 const news = defineCollection({
   type: "page",
-  source: "news/**/*.md",
+  // `_`-prefixed files are authoring templates, not posts.
+  source: { include: "news/**/*.md", exclude: ["news/_*.md"] },
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
     date: z.string(),
-    type: z.string().optional(),
+    type: z.enum(["Release", "Event", "Announcement"]),
     image: z.string().optional(),
     author: z.string().optional(),
     featured: z.boolean().optional(),

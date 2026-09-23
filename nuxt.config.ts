@@ -37,15 +37,19 @@ export default defineNuxtConfig({
     },
   },
 
-  runtimeConfig: {},
+  runtimeConfig: {
+    public: {
+      siteUrl: "https://compas.dev",
+    },
+  },
 
   content: {
     build: {
       markdown: {
         highlight: {
-          theme: 'github-dark',     // or any built-in Shiki theme
-        }
-      }
-    }
+          theme: "github-dark", // or any built-in Shiki theme
+        },
+      },
+    },
   },
 });

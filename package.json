@@ -7,6 +7,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "check:news": "node scripts/check-news.mjs",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
@@ -16,7 +17,7 @@
     "@nuxt/eslint": "^1.9.0",
     "@nuxt/fonts": "^0.11.4",
     "@nuxt/icon": "^2.0.0",
-    "@nuxt/image": "^1.11.0",
+    "@nuxt/image": "^2.1.0",
     "@nuxt/scripts": "^0.11.13",
     "@nuxt/ui": "^4.0.0",
     "@nuxtjs/google-fonts": "^3.2.0",
@@ -37,6 +38,7 @@
     "@iconify-json/lucide": "^1.2.67",
     "@iconify-json/simple-icons": "^1.2.51",
     "@resvg/resvg-js": "^2.6.2",
-    "sass-embedded": "^1.92.1"
+    "sass-embedded": "^1.92.1",
+    "sharp": "^0.35.3"
   }
 }

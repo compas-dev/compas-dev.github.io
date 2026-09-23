@@ -12,6 +12,16 @@ const otherEntries = computed(() => {
   if (!featuredEntry.value) return [];
   return publishedNews.value.filter((post) => post.path !== featuredEntry.value?.path);
 });
+
+const PAGE_SIZE = 12;
+const visibleCount = ref(PAGE_SIZE);
+
+// ponytail: client-side slice — the prerendered page payload still contains every post.
+// Ceiling: that payload grows linearly with post count; this only caps DOM nodes and
+// image requests. Past a few hundred posts, move to .limit()/.skip() + .count() in
+// useNewsList and drop this.
+const visibleEntries = computed(() => otherEntries.value.slice(0, visibleCount.value));
+const hasMore = computed(() => otherEntries.value.length > visibleCount.value);
 </script>
 
 <template>
@@ -80,7 +90,7 @@ const otherEntries = computed(() => {
       </NuxtLink>
 
       <NuxtLink
-        v-for="post in otherEntries"
+        v-for="post in visibleEntries"
         :key="post.path"
         :to="post.path"
         class="block group"
@@ -128,6 +138,18 @@ const otherEntries = computed(() => {
           </div>
         </article>
       </NuxtLink>
+
+      <div
+        v-if="hasMore"
+        class="md:col-span-2 lg:col-span-3 flex justify-center"
+      >
+        <UButton
+          label="Load more"
+          icon="i-heroicons-arrow-down"
+          variant="subtle"
+          @click="visibleCount += PAGE_SIZE"
+        />
+      </div>
     </div>
 
     <UAlert

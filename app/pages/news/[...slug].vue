@@ -1,9 +1,7 @@
 <script setup lang="ts">
 const route = useRoute();
-const slug = computed(() => String(route.params.slug));
-const pagePath = computed(() => `/news/${slug.value}`);
 
-const { data: post } = await useNewsPost(pagePath);
+const { data: post } = await useNewsPost(computed(() => route.path));
 
 if (!post.value) {
   throw createError({
@@ -12,9 +10,21 @@ if (!post.value) {
   });
 }
 
+const img = useImage();
+const { siteUrl } = useRuntimeConfig().public;
+
+// og:image must be absolute; useImage resolves the content path to the built asset URL.
+const ogImage = computed(() => (post.value?.image ? new URL(img(post.value.image), siteUrl).href : undefined));
+
 useSeoMeta({
   title: post.value?.title,
   description: post.value?.description,
+  ogTitle: post.value?.title,
+  ogDescription: post.value?.description,
+  ogType: "article",
+  ogImage,
+  twitterCard: "summary_large_image",
+  twitterImage: ogImage,
 });
 </script>
 
