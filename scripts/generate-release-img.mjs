@@ -74,8 +74,8 @@ const { version, isoDate, body } = readRelease(process.env);
 const slug = `compas-${version.replace(/\./g, "-")}`;
 
 // font
-const FONT_DIR = path.resolve(ROOT_DIR, "app/assets/fonts/chivo-mono");
-const fontFiles = [path.resolve(FONT_DIR, "ChivoMono-Regular.ttf"), path.resolve(FONT_DIR, "ChivoMono-Light.ttf")];
+const FONT_DIR = path.resolve(ROOT_DIR, "app/assets/fonts/roboto-mono");
+const fontFiles = [path.resolve(FONT_DIR, "RobotoMono-Regular.ttf"), path.resolve(FONT_DIR, "RobotoMono-Light.ttf")];
 
 // icon path
 const iconPath = path.resolve(ROOT_DIR, "app/assets/images/compas_white.svg");
@@ -116,7 +116,7 @@ function createSvg(canvasWidth, canvasHeight) {
   <rect width="${canvasWidth}" height="${canvasHeight}" fill="url(#bg)"/>
   <image href="data:image/svg+xml;base64,${iconBase64}" x="${logoX}" y="${groupTop}" width="${logoWidth}" height="${logoHeight}"/>
   <text x="${Math.round(canvasWidth / 2)}" y="${textY}" text-anchor="middle"
-        font-family="Chivo Mono" font-size="${FONT_SIZE}" font-weight="300" fill="#ffffff">
+        font-family="Roboto Mono" font-size="${FONT_SIZE}" font-weight="300" fill="#ffffff">
     v${version}
   </text>
 </svg>`.trim();
@@ -128,7 +128,7 @@ async function renderWebp(svg, outputPath, outputWidth) {
     font: {
       fontFiles: fontFiles,
       loadSystemFonts: false,
-      defaultFontFamily: "Chivo Mono",
+      defaultFontFamily: "Roboto Mono",
     },
   });
 

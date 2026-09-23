@@ -21,7 +21,7 @@
   --ui-text-inverted: white;
 }
 
-/* Apply Chivo Mono to all headings */
+/* Apply Roboto Mono to all headings */
 h1,
 h2,
 h3,
@@ -35,6 +35,6 @@ h6,
 .h5,
 .h6 {
   font-family: var(--font-headings);
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
 }
