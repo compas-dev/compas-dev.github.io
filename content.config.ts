@@ -132,6 +132,24 @@ const association = defineCollection({
       founding: z.array(z.string()),
       regular: z.array(z.string()),
     }).optional(),
+    membership: z.object({
+      title: z.string(),
+      description: z.string(),
+      currency: z.string(),
+      period: z.string(),
+      tiers: z.array(z.object({
+        name: z.string(),
+        fee: z.number(),
+        audience: z.string(),
+        voting: z.boolean(),
+        featured: z.boolean().optional(),
+      })),
+      note: z.string().optional(),
+    }).optional(),
+    roster: z.object({
+      title: z.string(),
+      description: z.string(),
+    }).optional(),
     signup: z.object({
       title: z.string(),
       description: z.string(),

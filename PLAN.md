@@ -27,6 +27,7 @@ Each item names the `/impeccable` command that owns it. Run that command against
 Standing constraints that apply to every item:
 
 - **Real evidence or nothing.** PRODUCT.md forbids fabricated testimonials, partners, sponsors, counts and fees. If evidence is missing, leave an honest empty state — DESIGN.md: *"an honest empty frame is better than a borrowed one."*
+- **Check the usage research before writing any claim.** [`research/compas-usage/`](research/compas-usage/) holds a 23 September 2026 evidence pass — 55 publication/project references, 21 community usage leads, 73 repositories reviewed, plus institution coverage. Start at [`WEBSITE_SHORTLIST.md`](research/compas-usage/WEBSITE_SHORTLIST.md), which carries recommended stories, draft copy and visual directions, and is the most direct input to item 2. **It is research, not cleared content:** verify before shipping, and media links there do not grant republication rights.
 - **Maintainer-authored content stays authorable.** Page structures must stay drivable from `content/*.yml` and Markdown. A structure that only works when hand-tuned in a component will decay.
 - **No raster enters the repo in source form.** Run `npm run optimize:media <src>` on the way in. Currently **0 AVIF / 0 WebP** on disk against 12 raw PNG/JPG (1.73 MB).
 - **Both themes before done.** Dark theme currently holds up well; keep it that way. Verify every surface in light and dark.
@@ -73,19 +74,38 @@ Meanwhile [association.vue:29-30](app/pages/association.vue#L29-L30) loads the M
 **Fix.**
 
 1. Replace the roster-under-"Join" with a real membership block: the three confirmed tiers (Students CHF 10/yr · Natural persons CHF 100/yr · Organizations CHF 1000/yr), what each tier gets, and the fact that individual members have voting rights.
-2. Ship a working capture path — see open decision **D1** below.
+2. **Activate and embed the existing MailerLite form** `181812072801109461`. It already has double opt-in and already feeds the Association members group — it just needs switching on and placing. Collect the billing fields D2 needs, write `member_type` per the encoding above, and add the directory-consent checkbox writing `appears_in_directory` (D3).
 3. Move the institution and individual-member rosters into a "Who's already here" section **above** the signup, where they function as proof rather than as an answer to the wrong question.
-4. Give the six "Join this group" buttons a destination that carries the chosen group through to the form (closes the Memory Bridge).
-5. If no form ships this pass, **remove the MailerLite loader** rather than tracking visitors for nothing.
+4. Give the six "Join this group" buttons a destination that carries the chosen group through to the form, writing the `workgroup` field (closes the Memory Bridge — the field already exists and is unused).
+5. The MailerLite loader stays, because it now has a form to serve. It must not fire before the form exists on the page.
+6. **Fix the badge at its source.** `association.yml` puts all 91 individuals under `founding:` with `regular: []`, which is why every row gets an identical blue badge. Split the two lists honestly; a badge that applies to 100% of rows carries no information. Roster stays maintainer-authored YAML (Product Principle 5) — it is *not* driven from the MailerLite API.
 
 Per the DESIGN.md ruling, this page also fixes its named-rule violations while it is open: it currently has **zero** `USeparator`s across five sections (Hairline Boundary Rule), `rounded-full` board portraits (House Corner Rule), `shadow-sm` on those portraits (Flat-At-Rest Rule), and **134 blue elements** — `association.yml` sets `regular: []`, so all ~110 member rows get an identical blue "Founding" badge (One Signal Rule; a badge on 100% of rows carries no information).
 
 **Done when.** A visitor can see what membership costs, what it gets them, and complete a signup without leaving the site guessing. `CHF` appears on the page. No third-party script loads without a form to serve. The page renders section boundaries, and blue marks actions rather than decorating a roster.
 
-### Open decisions — blocking, ask before building
+### Decisions — resolved
 
-- **D1. MailerLite embed now, or interim link to the Google Form?** PRODUCT.md confirms MailerLite as the chosen stack, but the embed does not exist yet. The Google Form (`https://forms.gle/W5cWw5LCWzbmCXm69`) is live and reflects the correct tiers. Either is defensible; the tracker problem must be resolved either way.
-- **D2. Is InvoiceNinja in scope this pass?** PRODUCT.md names it for membership invoicing. Not wired to anything today. If out of scope, signup captures the lead and invoicing stays manual — say so in the UI rather than implying payment completes.
+- **D1. MailerLite.** Resolved: **use MailerLite, activate both existing forms.** Not a build — see "MailerLite account state" below. The Google Form is superseded and is not linked.
+- **D2. InvoiceNinja.** Resolved: **in scope.** The billing fields it needs (`address`, `address_line_2`, `city`, `state`, `z_i_p`, `country`, `phone`, `company`) already exist on the MailerLite subscriber schema, so signup can collect them in one pass.
+- **D3. Directory consent.** Resolved: **new signups only.** The signup form gets a directory-consent checkbox writing `appears_in_directory`. Existing published names stay as they are — that is a board decision, not an implementation one. See the governance note below.
+
+### MailerLite account state — read 2026-09-23, account `1476040`
+
+**Nothing needs to be created.** Both forms already exist and are simply switched off.
+
+| Form | ID | Views | Conversions | Double opt-in | State |
+|---|---|---|---|---|---|
+| Join the COMPAS association | `181812072801109461` | 59 | **0** (never a single registration) | yes | `active: false` |
+| Subscribe to the newsletter | `153208783338735128` | 1,802 | 2 (0.11%) | no | `active: false` |
+
+The association form is already wired into an automation and already feeds the **Association members** group (113 subscribers). It has never been embedded or switched on. The newsletter figure — 1,802 views against 2 signups, last registration 2025-05-01 — is the quantified cost of the dead footer form in item 5; the Newsletter subscribers group holds exactly **1** active subscriber.
+
+**Subscriber schema already exists.** Custom fields: `member_type` (number), `appears_in_directory` (number), `workgroup` (text), `t_shirt_size` (text), plus the default name/company/address set.
+
+**But `member_type`, `appears_in_directory` and `workgroup` are `null` on every record sampled.** All 113 members arrived via `source: "import"` on 2025-04-24, so there is no prior encoding to match. Proposed encoding, to be written by the signup form: `member_type` **1 = Student (CHF 10)**, **2 = Natural person (CHF 100)**, **3 = Organization (CHF 1000)**; `appears_in_directory` **0 = no, 1 = yes**.
+
+**Governance note for the board — not an implementation task.** The site publishes 91 named individuals while `appears_in_directory` is `null` for all of them. Those names were imported, not collected through a form carrying a consent checkbox. D3 fixes this going forward; whether to backfill consent for the existing 91 is the association's call.
 
 ---
 
@@ -112,8 +132,8 @@ They stay light grey in dark mode and glare.
 
 **Fix.**
 
-1. **Project carousel** — replace the five slots with real built-project photography from `__temp/_stuff_for_website/docs/Visuals/`, each with a real caption and a link to its public reference. Confirmed and cleared: dfab House (dfabhouse.ch), HiLo, Striatus, KnitCandela, KnitNervi, Phoenix (brg.ethz.ch), Semiramis, MeshMould (gramaziokohler.arch.ethz.ch). **8 available, 5 slots — see open decision D3.**
-2. **Sponsor wall** — reduce to the one true statement: NCCR DFAB as founding sponsor. Delete the Gold and Silver tiers entirely until they exist.
+1. **Project carousel** — replace the five slots with real built-project photography from `__temp/_stuff_for_website/docs/Visuals/`, each with a real caption and a link to its public reference. **Ship all eight**, decided: dfab House (dfabhouse.ch), HiLo, Striatus, KnitCandela, KnitNervi, Phoenix (brg.ethz.ch), Semiramis, MeshMould (gramaziokohler.arch.ethz.ch). Design the grid for eight rather than five-plus-overflow; trimming later is easy, and eight is enough to cover the Architecture / Engineering / Construction spread PRODUCT.md's hero themes describe.
+2. **Sponsor wall** — **keep the Founding / Gold / Silver tier structure.** Sponsorship is a separate programme from association membership, and the tiers are real. What must go are the *placeholder logos* inside them: `Gold+1`, `Gold+2`, `Gold+3`, `Silver+1`…`Silver+4` are grey boxes that imply seven sponsors who are not named anywhere. Fill each tier with its actual sponsors; for a tier with none yet, show an honest invitation ("Become a Gold sponsor") rather than numbered grey rectangles. NCCR DFAB is the one sponsor PRODUCT.md confirms, as Founding.
 3. **Badge** — swap `:207` for the self-hosted `/badge.svg`, and add a copy-the-markdown affordance so users can actually mark their repos. PRODUCT.md wants these promoted.
 4. **Remaining two panels** — "COMPAS Anywhere" and "Enterprise Support" take the confirmed Blender / Jupyter / docs screenshots, or the sections go. No placeholder survives this pass.
 5. **Accessibility, while open** — the five project titles currently live in `opacity-0 group-hover:opacity-100` overlays, so they are hover-gated and invisible to keyboard and touch entirely. Captions must be real text.
@@ -122,9 +142,9 @@ Per the DESIGN.md ruling, the touched surfaces also drop `shadow-lg` ([index.vue
 
 **Done when.** Zero `placehold.co` references render. Every image slot holds a real photograph of real work, with a caption readable without hovering. The sponsor section states only what is true. The badge is the project's own.
 
-### Open decision
+### Resolved
 
-- **D3. Which five of the eight built projects go in the carousel?** All eight are cleared. Needs a maintainer call, or propose a set covering the Architecture / Engineering / Construction spread PRODUCT.md's hero themes describe.
+All eight ship. No open decisions remain on this item.
 
 ### Dependency
 

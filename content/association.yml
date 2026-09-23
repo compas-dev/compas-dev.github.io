@@ -204,6 +204,31 @@ members:
     - "Aleksandra Anna Apolinarska"
   regular: []
 
+membership:
+  title: "Membership"
+  description: "Membership fees fund the infrastructure, the maintenance and the permissive licence that keep COMPAS free to use."
+  currency: "CHF"
+  period: "per year"
+  tiers:
+    - name: "Students"
+      fee: 10
+      audience: "Enrolled students at any institution."
+      voting: true
+    - name: "Natural persons"
+      fee: 100
+      audience: "Individual researchers, practitioners and developers."
+      voting: true
+      featured: true
+    - name: "Organizations"
+      fee: 1000
+      audience: "Institutions, research groups, firms and companies."
+      voting: true
+  note: "Every membership carries voting rights at the General Assembly."
+
+roster:
+  title: "Who's already here"
+  description: "The institutions and individuals who make up the association today."
+
 signup:
   title: "Join the Association"
-  description: "Sign up to become a member and contribute to the COMPAS ecosystem."
+  description: "Membership runs for a calendar year. Sign up below and we will send an invoice for your tier."
