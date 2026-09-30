@@ -1,10 +1,8 @@
 <script setup lang="ts">
 const { data: page } = await useAsyncData("association", () => queryCollection("association").first());
 
-const links = computed(() => {
-  if (!page.value?.hero?.links) return [];
-  return page.value.hero.links;
-});
+// The tab matches the nav label; `page.title` would read "COMPAS Association · COMPAS".
+usePageSeo("Association", () => page.value?.description);
 
 const allMembers = computed(() => {
   if (!page.value?.members) return [];
@@ -32,12 +30,13 @@ const institutionsAllFounding = computed(
 );
 
 // Carries the working group a visitor picked through to the signup, so the form
-// can acknowledge it rather than dropping the choice at the anchor.
+// can acknowledge it rather than dropping the choice at the anchor. Only names from
+// the YAML are echoed: arbitrary query text must never render in the Association's
+// voice above a payment form.
 const route = useRoute();
-const selectedGroup = computed(() => {
-  const g = route.query.group;
-  return typeof g === "string" && g.length ? g : null;
-});
+const selectedGroup = computed(
+  () => page.value?.working_groups?.groups?.find((g) => g.name === route.query.group)?.name ?? null,
+);
 
 const signupHref = (groupName: string) => `?group=${encodeURIComponent(groupName)}#signup`;
 
@@ -65,24 +64,16 @@ useHead({
 <template>
   <div v-if="page">
     <UPageHero
-      :title="page.title"
-      :description="page.description"
+      :title="page.hero?.title"
+      :description="page.hero?.description"
       :headline="page.headline"
-      :links="links"
+      :links="page.hero?.links"
     />
-
-    <UPageSection
-      v-if="page.about"
-      :title="page.about.title"
-    >
-      <template #description>
-        <span v-html="page.about.description" />
-      </template>
-    </UPageSection>
 
     <UPageSection
       v-if="page.mission"
       :title="page.mission.title"
+      :description="page.mission.description"
     >
       <UPageList class="max-w-[55rem] mx-auto">
         <div
@@ -139,25 +130,6 @@ useHead({
           :title="group.name"
           :description="group.description"
         >
-          <div
-            v-if="group.members && group.members.length"
-            class="mt-4"
-          >
-            <h4 class="text-sm font-semibold text-highlighted mb-2">Members</h4>
-            <ul class="space-y-1">
-              <li
-                v-for="m in group.members"
-                :key="m"
-                class="text-sm text-muted flex items-center gap-2"
-              >
-                <UIcon
-                  name="i-heroicons-user"
-                  class="w-4 h-4"
-                />
-                <span>{{ m }}</span>
-              </li>
-            </ul>
-          </div>
           <template #footer>
             <div
               v-if="group.topics && group.topics.length"
@@ -247,7 +219,11 @@ useHead({
                 class="border-b border-default py-2"
               >
                 <div class="flex items-center justify-between gap-3">
-                  <span class="truncate">{{ member.name }}</span>
+                  <span
+                    class="truncate"
+                    :title="member.name"
+                    >{{ member.name }}</span
+                  >
                   <UBadge
                     v-if="member.isFounding && !membersAllFounding"
                     size="xs"

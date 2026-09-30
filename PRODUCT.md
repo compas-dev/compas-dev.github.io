@@ -82,7 +82,7 @@ The incoming archive is ~707 MB, dominated by six Semiramis MP4s (~490 MB) and t
 
 **Technical constraints:** Nuxt 4 with Nuxt UI 4, Tailwind CSS 4, and Nuxt Content 3. Typography is served through Nuxt Fonts / Google Fonts. Code samples render through Shiki. Icons come from Heroicons, Lucide, and Simple Icons via Nuxt Icon. Content lives in `content/` as Markdown and YAML and is authored by maintainers, so page structures must stay drivable from those files rather than hardcoded in components.
 
-**Terminology:** "framework" for COMPAS itself, "core library" for `compas`, "core add-ons" for the geometry-backend packages (`compas_occ`, `compas_libigl`, `compas_cgal`, `compas_gmsh`) — the maintainers renamed these from "core extensions" — "extensions" for domain packages, split into official (Association-maintained) and community, "UI integrations" for the CAD bindings, "dev tools" for the development tooling, and "the Association" for the legal entity. AEC means Architecture, Engineering and Construction.
+**Terminology:** "framework" for COMPAS itself, "core library" for `compas`, "core extensions" for the geometry-backend packages (`compas_occ`, `compas_libigl`, `compas_cgal`, `compas_gmsh`), "extensions" for domain packages, split into official (Association-maintained) and community, "UI integrations" for the CAD bindings, "dev tools" for the development tooling, and "the Association" for the legal entity. AEC means Architecture, Engineering and Construction.
 
 **Explicitly undecided / in progress:**
 

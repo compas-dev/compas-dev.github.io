@@ -37,12 +37,22 @@ export default defineNuxtConfig({
   },
 
   app: {
+    // Staging sub-path on GitHub Pages. It is public, not secret: anyone reading the
+    // repo can see it. Set to "/" when this build replaces compas.dev.
     baseURL: "/thmd9hufg8eg28v94dknpxbuy8a6z/",
     head: {
-      title: "COMPAS",
       htmlAttrs: {
         lang: "en",
       },
+      // GitHub Pages cannot send headers, so the CSP ships as a meta tag. Only directives
+      // that cannot break Nuxt, MailerLite or dev mode; a script-src allow-list needs a
+      // test against the live signup form first (see PLAN.md item 14).
+      meta: [
+        {
+          "http-equiv": "Content-Security-Policy",
+          content: "object-src 'none'; base-uri 'self'; upgrade-insecure-requests",
+        },
+      ],
       link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
       script: [],
     },

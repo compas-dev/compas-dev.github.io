@@ -5,19 +5,19 @@
         <!-- Left Column: Impressum & Social -->
         <div class="lg:col-span-1 flex flex-col gap-6">
            <div class="flex items-center gap-2">
-              <NuxtImg src="compas_logo_blue.png" class="h-8 w-auto" />
+              <NuxtImg src="compas_logo_blue.png" alt="" class="h-8 w-auto" />
            </div>
            
            <div class="text-sm text-muted">
              <p class="font-semibold text-secondary mb-1">COMPAS Association</p>
-             <p>P/O Zurich 8000</p>
+             <p>P/O Zürich 8000</p>
              <p>Switzerland</p>
            </div>
 
            <div class="flex flex-col gap-2">
              <p class="font-semibold text-secondary text-sm">Subscribe to our newsletter</p>
              <form class="flex gap-2" @submit.prevent>
-               <UInput placeholder="Enter your email" icon="i-heroicons-envelope" class="w-full" />
+               <UInput type="email" autocomplete="email" aria-label="Email address" placeholder="Enter your email" icon="i-heroicons-envelope" class="w-full" />
                <UButton type="submit" label="Subscribe" color="neutral" variant="solid" size="sm" />
              </form>
            </div>
@@ -65,13 +65,13 @@
                  <h3 class="font-semibold text-secondary mb-3">Documentation</h3>
                  <ul class="space-y-1.5">
                    <li>
-                     <NuxtLink to="/docs/getting-started" class="text-sm text-muted hover:text-primary transition-colors">
-                       Getting Started
+                     <NuxtLink to="/docs/overview/introduction" class="text-sm text-muted hover:text-primary transition-colors">
+                       Introduction
                      </NuxtLink>
                    </li>
                    <li>
-                     <NuxtLink to="/docs/api" class="text-sm text-muted hover:text-primary transition-colors">
-                       API Reference
+                     <NuxtLink to="/docs/overview/installation" class="text-sm text-muted hover:text-primary transition-colors">
+                       Installation
                      </NuxtLink>
                    </li>
                  </ul>
@@ -85,7 +85,7 @@
       <div class="py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted">
         <p>
           © {{ new Date().getFullYear() }} COMPAS Association, 
-          <a href="https://github.com/compas-dev/compas/blob/main/LICENSE" target="_blank" class="hover:text-highlighted underline decoration-dotted underline-offset-2">MIT License</a>
+          <a href="https://github.com/compas-dev/compas/blob/main/LICENSE" target="_blank" rel="noopener" class="hover:text-highlighted underline decoration-dotted underline-offset-2">MIT License</a>
         </p>
         <div class="flex gap-2">
           <UButton 

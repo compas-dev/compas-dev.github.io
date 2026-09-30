@@ -44,6 +44,11 @@
 //   await refresh();
 // }
 
+const description =
+  "COMPAS is a modular ecosystem of packages for computational design and research in architecture, engineering, fabrication, and construction. The core framework is extended through a variety of specialized packages that provide additional functionality and integrations with popular design software.";
+
+usePageSeo("Packages", description);
+
 const { data: framework } = await useFrameworkPackages();
 const { data: extensions } = await useExtensionPackages();
 </script>
@@ -51,7 +56,7 @@ const { data: extensions } = await useExtensionPackages();
 <template>
   <UPageHero
     title="COMPAS Packages"
-    description="COMPAS is a modular ecosystem of packages for computational design and research in architecture, engineering, fabrication, and construction. The core framework is extended through a variety of specialized packages that provide additional functionality and integrations with popular design software."
+    :description="description"
     headline="Ecosystem"
     :ui="{ description: 'max-w-[65rem] mx-auto' }"
   />
