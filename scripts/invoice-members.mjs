@@ -3,14 +3,21 @@
 // InvoiceNinja, emails it (Stripe link included), and marks the subscriber with
 // `invoiced_year` so nobody is billed twice.
 //
-// It is a dry run unless told otherwise. `--live` creates invoices, and only for
-// the emails passed to `--only`, so a mistyped flag can never bill the whole group.
+// First invoices only. Anyone with an `invoiced_year` is skipped, so renewals
+// never go out by accident; they are a separate decision. Imported members and
+// signups without a tier (anything before the native form) are skipped too.
+//
+// It is a dry run unless told otherwise. `--live` needs `--only` (these emails)
+// or `--all` (every eligible signup, for the scheduled workflow), and refuses to
+// run at all if more than MAX_PER_RUN invoices would go out at once.
 //
 // Usage:
 //   node scripts/invoice-members.mjs                                 dry run: print what would happen
 //   node scripts/invoice-members.mjs --live --only a@x.org,b@y.org   invoice exactly these members
+//   node scripts/invoice-members.mjs --live --all                    invoice every eligible signup
 //
-// Env (read from .env): MAILERLITE_API_KEY, INVOICENINJA_URL, INVOICENINJA_TOKEN.
+// Env (read from .env locally, secrets in CI): MAILERLITE_API_KEY,
+// INVOICENINJA_URL, INVOICENINJA_TOKEN.
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,9 +46,14 @@ const TIER_LABELS = {
   3: "Organizations (CHF 1'000 / year)",
 };
 const ORGANIZATION_TIER = 3;
+// A normal day brings a handful of signups. More than this in one run means
+// something upstream changed (a bulk import, a field edited in MailerLite), and a
+// person should look before anyone is billed.
+const MAX_PER_RUN = 10;
 
 const args = process.argv.slice(2);
 const LIVE = args.includes("--live");
+const ALL = args.includes("--all");
 const onlyArg = args.includes("--only") ? args[args.indexOf("--only") + 1] : "";
 const ONLY = new Set(
   (onlyArg || "")
@@ -51,8 +63,12 @@ const ONLY = new Set(
 );
 const YEAR = new Date().getFullYear();
 
-if (LIVE && ONLY.size === 0) {
-  console.error("--live needs --only <emails>. Refusing to invoice without an explicit list.");
+if (LIVE && ONLY.size === 0 && !ALL) {
+  console.error("--live needs --only <emails> or --all. Refusing to guess who to invoice.");
+  process.exit(1);
+}
+if (ALL && ONLY.size) {
+  console.error("Pass --only or --all, not both.");
   process.exit(1);
 }
 
@@ -163,6 +179,49 @@ async function alreadyInvoiced(clientId, productKey) {
   );
 }
 
+async function plan(sub, productByKey) {
+  const f = sub.fields;
+  const email = sub.email.toLowerCase();
+  const tier = Number(f.member_type);
+  const product = productByKey[TIER_PRODUCTS[tier]];
+
+  if (f.invoiced_year) return { skip: `already invoiced (${f.invoiced_year})` };
+  if (!product) return { skip: `member_type is ${JSON.stringify(f.member_type)}, not 1/2/3` };
+  if (ONLY.size && !ONLY.has(email)) return { skip: "not in --only" };
+
+  const { client, create } = await findOrPlanClient(sub);
+  if (client) {
+    const dup = await alreadyInvoiced(client.id, product.product_key);
+    if (dup) return { skip: `invoice ${dup.number} already covers ${YEAR}` };
+  }
+  const label = TIER_LABELS[tier];
+  const fixLabel = !!client && client.custom_value2 !== label;
+  const notes = [];
+  if (create && f.country && !create.country_id) notes.push(`country "${f.country}" not matched`);
+  const who = client
+    ? `existing client ${client.id}${fixLabel ? ` (membership type "${client.custom_value2}" -> "${label}")` : ""}`
+    : `new client "${create.name || `${f.name} ${f.last_name}`}" (${label})`;
+  return { sub, product, client, create, label, fixLabel, who, notes };
+}
+
+async function invoice({ sub, product, client, create, label, fixLabel }) {
+  const clientId = client ? client.id : (await ninja("/clients", { method: "POST", body: JSON.stringify(create) })).data.id;
+  if (fixLabel) await ninja(`/clients/${clientId}`, { method: "PUT", body: JSON.stringify({ custom_value2: label }) });
+  const created = (
+    await ninja("/invoices?send_email=true", {
+      method: "POST",
+      body: JSON.stringify({
+        client_id: clientId,
+        line_items: [{ product_key: product.product_key, notes: product.notes, cost: product.price, quantity: 1 }],
+      }),
+    })
+  ).data;
+  // If this write fails, the next run still skips them: alreadyInvoiced() finds
+  // the invoice in InvoiceNinja.
+  await ml(`/subscribers/${sub.id}`, { method: "PUT", body: JSON.stringify({ fields: { invoiced_year: YEAR } }) });
+  return created;
+}
+
 async function main() {
   const products = (await ninja("/products?per_page=100")).data;
   const productByKey = Object.fromEntries(products.map((p) => [p.product_key, p]));
@@ -173,60 +232,43 @@ async function main() {
   const signups = await confirmedSignups();
   console.log(`${LIVE ? "LIVE" : "DRY RUN"} · ${YEAR} · ${signups.length} confirmed form signup(s)\n`);
 
+  const todo = [];
+  let failed = 0;
   for (const sub of signups) {
-    const email = sub.email.toLowerCase();
-    const tag = `- ${email}`;
-    const f = sub.fields;
-    const product = productByKey[TIER_PRODUCTS[Number(f.member_type)]];
-
-    if (Number(f.invoiced_year) === YEAR) {
-      console.log(`${tag}: skip, already invoiced for ${YEAR}`);
-      continue;
-    }
-    if (!product) {
-      console.log(`${tag}: skip, member_type is ${JSON.stringify(f.member_type)}, not 1/2/3`);
-      continue;
-    }
-    if (ONLY.size && !ONLY.has(email)) {
-      console.log(`${tag}: skip, not in --only`);
-      continue;
-    }
-
-    const { client, create } = await findOrPlanClient(sub);
-    if (client) {
-      const dup = await alreadyInvoiced(client.id, product.product_key);
-      if (dup) {
-        console.log(`${tag}: skip, invoice ${dup.number} already covers ${YEAR}`);
+    const tag = `- ${sub.email.toLowerCase()}`;
+    try {
+      const p = await plan(sub, productByKey);
+      if (p.skip) {
+        console.log(`${tag}: skip, ${p.skip}`);
         continue;
       }
+      for (const note of p.notes) console.log(`${tag}: note, ${note}`);
+      console.log(`${tag}: ${LIVE ? "will" : "would"} invoice ${p.product.product_key} (${p.product.price}) to ${p.who}`);
+      todo.push(p);
+    } catch (err) {
+      failed++;
+      console.error(`${tag}: FAILED to plan: ${err.message}`);
     }
-    const what = `${product.product_key} (${product.price})`;
-    const label = TIER_LABELS[Number(f.member_type)];
-    const fixLabel = client && client.custom_value2 !== label;
-    const who = client
-      ? `existing client ${client.id}${fixLabel ? ` (membership type "${client.custom_value2}" -> "${label}")` : ""}`
-      : `new client "${create.name || `${f.name} ${f.last_name}`}" (${label})`;
-    if (create && f.country && !create.country_id) console.log(`${tag}: note, country "${f.country}" not matched`);
-
-    if (!LIVE) {
-      console.log(`${tag}: would invoice ${what} to ${who}, email it, set invoiced_year=${YEAR}`);
-      continue;
-    }
-
-    const clientId = client ? client.id : (await ninja("/clients", { method: "POST", body: JSON.stringify(create) })).data.id;
-    if (fixLabel) await ninja(`/clients/${clientId}`, { method: "PUT", body: JSON.stringify({ custom_value2: label }) });
-    const invoice = (
-      await ninja("/invoices?send_email=true", {
-        method: "POST",
-        body: JSON.stringify({
-          client_id: clientId,
-          line_items: [{ product_key: product.product_key, notes: product.notes, cost: product.price, quantity: 1 }],
-        }),
-      })
-    ).data;
-    await ml(`/subscribers/${sub.id}`, { method: "PUT", body: JSON.stringify({ fields: { invoiced_year: YEAR } }) });
-    console.log(`${tag}: invoiced ${invoice.number} · ${what} · emailed · invoiced_year=${YEAR}`);
   }
+
+  if (LIVE && todo.length > MAX_PER_RUN) {
+    throw new Error(`${todo.length} invoices planned, over the limit of ${MAX_PER_RUN}. Nothing was sent; check the list above.`);
+  }
+
+  console.log(`\n${todo.length} to invoice${LIVE ? "" : " (dry run, nothing sent)"}.`);
+  if (LIVE) {
+    for (const p of todo) {
+      const tag = `- ${p.sub.email.toLowerCase()}`;
+      try {
+        const created = await invoice(p);
+        console.log(`${tag}: invoiced ${created.number}, emailed, invoiced_year=${YEAR}`);
+      } catch (err) {
+        failed++;
+        console.error(`${tag}: FAILED: ${err.message}`);
+      }
+    }
+  }
+  if (failed) throw new Error(`${failed} member(s) failed. See above.`);
 }
 
 main().catch((err) => {

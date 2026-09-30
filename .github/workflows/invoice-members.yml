@@ -1,0 +1,59 @@
+name: Invoice new members
+
+# Sends the first invoice to people who joined the Association through the
+# signup form on /association. See scripts/invoice-members.mjs for who counts as
+# eligible and the safeguards (first invoices only, at most 10 per run).
+#
+# Scheduled runs are dry runs until the repository variable INVOICING_LIVE is set
+# to "true" (Settings → Secrets and variables → Actions → Variables). Unset it to
+# pause invoicing without touching code. A manual run can pick either mode.
+#
+# Needs secrets MAILERLITE_API_KEY and INVOICENINJA_TOKEN. Runs only this repo's
+# own code (schedule/dispatch never run fork code), so the secrets are safe here.
+on:
+  schedule:
+    - cron: "0 7 * * *" # daily, 07:00 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run prints what would happen; live creates and emails invoices"
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
+
+permissions:
+  contents: read
+
+# Never let two runs invoice the same signup at once.
+concurrency:
+  group: invoice-members
+  cancel-in-progress: false
+
+jobs:
+  invoice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      # The script uses Node built-ins only, so there is no npm install.
+
+      - name: Invoice new members
+        env:
+          MAILERLITE_API_KEY: ${{ secrets.MAILERLITE_API_KEY }}
+          INVOICENINJA_TOKEN: ${{ secrets.INVOICENINJA_TOKEN }}
+          INVOICENINJA_URL: ${{ vars.INVOICENINJA_URL || 'https://invoicing.co' }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (vars.INVOICING_LIVE == 'true' && 'live' || 'dry-run') }}
+        run: |
+          set -euo pipefail
+          if [ "$MODE" = live ]; then
+            flags=(--live --all)
+          else
+            flags=()
+          fi
+          status=0
+          node scripts/invoice-members.mjs "${flags[@]}" > out.txt 2>&1 || status=$?
+          cat out.txt
+          { echo "**Mode:** $MODE"; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
