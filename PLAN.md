@@ -118,7 +118,7 @@ Still open on this page:
 - ~~The chosen working group is only acknowledged, not written.~~ **Done 2026-09-30.** The MailerLite embed is replaced by a native form, [CMembershipSignup.vue](app/components/CMembershipSignup.vue). The tier cards are its radio inputs, and `?group=` preselects the working-group select. It posts to the form's public, CORS-open `subscribe` endpoint with `member_type` 1/2/3, `appears_in_directory` 0/1 and `workgroup`. The embed sent text labels such as "Student (CHF 10 / year)" into those number fields, and had no workgroup field at all. `universal.js` and the `.ml-embedded` CSS are gone. **Still to verify in MailerLite:** the form is still `active: false`, and it is not yet confirmed that the endpoint stores `workgroup`, a field the form does not define.
 - ~~`?group=` is reflected unvalidated.~~ **Done 2026-09-30.** Only names in `working_groups.groups` are accepted.
 - **Mission list: 7 blue `check-circle` icons** ([association.vue:93-96](app/pages/association.vue#L93-L96)), against the One Signal Rule. It also uses hardcoded `text-slate-600` instead of the semantic token.
-- **The hero uses the 60-word legal purpose statement as its lede.** Same root cause as the `hero.*` binding in item 12.
+- ~~**The hero uses the 60-word legal purpose statement as its lede.**~~ Fixed in item 12.
 - **Governance proof is missing.** Association prospects need to see the Association is governed and durable. *Question for the maintainers:* can statutes, General Assembly minutes or an annual report be published?
 - **No institution logos** on the roster. The 15 partner logos would serve it, once item 11 unblocks the vector ones.
 
@@ -150,7 +150,7 @@ They stay light grey in dark mode and glare.
 1. **Project carousel** — replace the five slots with real built-project photography from `__temp/_stuff_for_website/docs/Visuals/`, each with a real caption and a link to its public reference. **Ship all eight**, decided: dfab House (dfabhouse.ch), HiLo, Striatus, KnitCandela, KnitNervi, Phoenix (brg.ethz.ch), Semiramis, MeshMould (gramaziokohler.arch.ethz.ch). Design the grid for eight rather than five-plus-overflow; trimming later is easy, and eight is enough to cover the Architecture / Engineering / Construction spread PRODUCT.md's hero themes describe.
 2. **Sponsor wall** — **keep the Founding / Gold / Silver tier structure.** Sponsorship is a separate programme from association membership, and the tiers are real. What must go are the *placeholder logos* inside them: `Gold+1`, `Gold+2`, `Gold+3`, `Silver+1`…`Silver+4` are grey boxes that imply seven sponsors who are not named anywhere. Fill each tier with its actual sponsors; for a tier with none yet, show an honest invitation ("Become a Gold sponsor") rather than numbered grey rectangles. NCCR DFAB is the one sponsor PRODUCT.md confirms, as Founding.
 3. **Badge** — swap `:207` for the self-hosted `/badge.svg`, and add a copy-the-markdown affordance so users can actually mark their repos. PRODUCT.md wants these promoted. **`badge.svg` and `badge-flat.svg` are not in `public/`.** They are served only by the currently deployed site, so every third-party README that embeds them will break when this build replaces compas.dev. Commit both files to `public/` before cutover.
-4. **Remaining two panels** — "COMPAS Anywhere" and "Enterprise Support" take the confirmed Blender / Jupyter / docs screenshots, or the sections go. No placeholder survives this pass. The "Support & Expertise" copy also needs checking. **Question for the maintainers:** "Professional Service Partners" claims *"specialized companies and consultancies provide integration, development, and training services"*. Who are they? If nobody can be named, cut the card. The three `/...` links and "Get in touch" → `/support/to_be_defined` need real destinations either way (see item 7).
+4. **Remaining two panels** — "COMPAS Anywhere" and "Enterprise Support" take the confirmed Blender / Jupyter / docs screenshots, or the sections go. No placeholder survives this pass. The "Support & Expertise" copy also needs checking. **Question for the maintainers:** "Professional Service Partners" claims *"specialized companies and consultancies provide integration, development, and training services"*. Who are they? If nobody can be named, cut the card. *(Item 7 removed all five card links and "Get in touch", as the maintainers decided; the contact destination is still open.)*
 5. **Accessibility, while open** — the five project titles currently live in `opacity-0 group-hover:opacity-100` overlays, so they are hover-gated and invisible to keyboard and touch entirely. Captions must be real text.
 6. **Testimonials and logo wall** — the two cleared testimonials (see "Not yet triaged") and the confirmed partner / Trusted-by list are the homepage's missing proof. Give each a slot here rather than in a later pass.
 
@@ -180,7 +180,7 @@ Ordered by severity. All were confirmed in the critique; none is in the current 
 
 **Why it matters.** This is the site's one Operate surface and its job is helping an AEC researcher decide what to install. It currently offers strictly *less* information than the GitHub org page they just left, with no click target anywhere on the page. A heading reading "Extensions" over visible emptiness reads as "this ecosystem has no extensions" — when PRODUCT.md names sixteen.
 
-**Fix.** Correct `type:` so the taxonomy matches PRODUCT.md's confirmed terms (core library / core add-ons / extensions, official and community / UI integrations / dev tools) and add the extension packages. Make the card a link to `docs` with a secondary repo link; surface `license` and `version`. Give every grid an empty state, and `v-if` away sections that can legitimately be empty. Open question worth settling first: is the `type` field wrong, or is the two-way Framework/Extensions split itself the wrong taxonomy for five categories?
+**Fix.** Correct `type:` so the taxonomy matches PRODUCT.md's confirmed terms (core library / core extensions / extensions, official and community / UI integrations / dev tools) and add the extension packages. Make the card a link to `docs` with a secondary repo link; surface `license` and `version`. Give every grid an empty state, and `v-if` away sections that can legitimately be empty. Open question worth settling first: is the `type` field wrong, or is the two-way Framework/Extensions split itself the wrong taxonomy for five categories?
 
 **Done when.** Every card is a link carrying licence and version. No section heading renders over an empty grid. The page tells a researcher something the GitHub org does not.
 
@@ -225,9 +225,25 @@ Partially addressed by items 1 and 2 on the surfaces they touch. This item cover
 
 **Status — 2026-09-23, `/impeccable typeset`.** New Subhead role (`--text-subhead`, 20→24px) in `main.css` and DESIGN.md. Title goes from 1rem to 1.125rem. The ramp is now 72 → 48 → 24 → 18 → 16. `app.config.ts` sets `pageCard`/`pageFeature` titles to `text-lg` and descriptions to `text-base`, replacing Nuxt UI's 15px default. On `/association`, the roster group headings are now real `h3`s at Subhead, and tier names are `h3`s at Title. Tier audience, the membership note and the group notice move from `text-sm` to body size. `text-sm` stays only on metadata, footer links and captions (Label role). Sponsor tier headings are left for item 2. **Not yet checked in a rendered page.**
 
-## 7. Site-wide correctness gaps — P1/P2
+## 7. Site-wide correctness gaps — P1/P2 · DONE ✅
 
 **Command:** `/impeccable harden`
+
+**Status — 2026-09-30, `/impeccable harden`.**
+
+- **Titles and sharing.** `app.vue` sets `titleTemplate` (`<page> · COMPAS`, falling back to `COMPAS · The Progressive Python Framework for AEC` on the homepage). It also sets site-wide `og:site_name`, `twitter:card`, and a default `og:image`: a 1200px PNG variant of the hero, because scrapers don't read AVIF. News posts still override the image. Every page sets its title, description and OG text through `usePageSeo()`. The `title: "COMPAS"` in `nuxt.config.ts` is gone, since the template would otherwise double it.
+- **Links.** Every docs link now points at a real `content/docs` path. The footer's "Getting Started"/"API Reference" became "Introduction"/"Installation", because no API page exists.
+- **Support & Expertise.** Per the maintainers, none of the five cards is a link any more. "Get in touch" is removed until a contact is defined internally. That decision is open, as is who the "Professional Service Partners" are (item 2).
+- **404s.** Docs and news detail throw a fatal 404 when no content matches, so a path that drifted from the content tree shows up as a 404 instead of a blank page. The new `app/error.vue` has plain copy (it never echoes the raw path or message), a muted status code, and "Back to home". `resources.vue` is deleted.
+- **Accessibility.** A skip link now sits in `CNavBar` and targets `#main`, which is on `UMain` and on `UError`. The footer and "Made with COMPAS" logos get `alt=""`, because the text next to them already names them. The nav logo alt is `COMPAS`. The theme toggle says what it will do. The newsletter input is `type="email"` with a label. Package titles are `h3`s.
+- **`rel=`.** This was mostly a false positive from a source grep: `NuxtLink`/`UButton` already add `rel="noopener noreferrer"` to external and `target` links in the rendered HTML. The one raw `<a target="_blank">` (footer MIT link) now has `rel="noopener"`.
+- **Reduced motion.** A global `prefers-reduced-motion` block in `main.css` sets transitions and animations to 0.01ms. The project-photo hover scale is also switched off.
+
+**Not covered:** `UCarousel`'s JS scroll animation (Embla) ignores the CSS rule. The newsletter form still discards input, which is item 5.
+
+**Not verified:** nothing was checked in a rendered build. That includes the `og:image` IPX variant being prerendered on `nuxt generate`, and how the transparent PNG looks on share cards.
+
+**Also flagged:** `info@compas.dev` in the `/association` noscript fallback appears nowhere else. Confirm it's a real inbox.
 
 - **All four pages emit `<title>COMPAS</title>`.** No `useHead`/`useSeoMeta` outside news detail. Four open tabs are indistinguishable; history and search results are useless. No `og:image` on the homepage — sharing compas.dev anywhere shows a bare link.
 - **Dead homepage links.** `/...` ×3 and `/support/to_be_defined` (both verified 404), reached from the "Support & Expertise" block ([index.vue:262-277](app/pages/index.vue#L262-L277)). Two more point at pages that don't exist and render blank docs shells:
@@ -305,22 +321,23 @@ Decide which of the five are worth true vector conversion; run the rest through 
 
 **Done when.** Every partner mark renders crisply on the logo wall in both themes, with vector used wherever an original exists.
 
-## 12. Cleanup and copy — P3
+## 12. Cleanup and copy — P3 · DONE ✅
 
 - **`CIndexHeader.vue` is dead code** — zero references repo-wide. It also encodes a One Signal violation (`text-primary` on a non-link `h1`); do not resurrect as-is.
 - **`working_groups.groups`** in `content/association.yml` define no `members` key, so the Members block at `association.vue:110-128` is unreachable.
 - **`association.yml:5-6`** defines `hero.title` / `hero.description` but the page binds `page.title` / `page.description` — a maintainer editing hero copy sees no effect. This breaks Product Principle 5.
 - Association hero headline reads "Community" while the nav item reads "Association" — click target and landing label disagree.
 - `index.vue:254` typo: description ends with `ecosystem/`.
-- Footer address "P/O Zurich 8000" is neither a valid PO-box format nor Swiss address order ("Postfach, 8000 Zürich").
 - `content/branding.yml` carries the slogan and mission; neither appears on any surface.
 - Commented-out `UPageCard` blocks at `association.vue:168-172` and `:201` leak HTML comments into shipped markup.
-- `association.yml:17` says "core extensions". PRODUCT.md's terminology is "core add-ons".
-- Institutions list: "Concrete Structures and Bridge Design" has no institution after it. "Zürich" and "Zurich" are mixed. Design++ uses a long form while the others follow "(ETH Zurich)".
+- `association.yml:17` says "core extensions". PRODUCT.md's terminology is "core add-ons". -> PRODUCT.md is wrong.
+- Institutions list: "Concrete Structures and Bridge Design" has no institution after it. "Zürich" and "Zurich" are mixed. Design++ uses a long form while the others follow "(ETH Zurich)". -> "Zürich" everywhere.
 - The individual members list includes two organisations: "Fab Foundation Poland" and "Svelte & Partners". Confirm the category.
 - Member names use `truncate` ([association.vue:247](app/pages/association.vue#L247)) with no `title`, so long names are cut with no way to read them.
 - `social.yml` labels the X account "Twitter".
 - The Working Groups copy repeats each group's topic badges verbatim in its description, and uses "Compas Core" in mixed case.
+
+**Status — 2026-09-30.** `CIndexHeader.vue` deleted. The unreachable working-group Members block and its schema key are gone. The hero now binds `hero.title` / `hero.description` / `hero.links`, headline reads "Association", and the legal purpose statement moved to `mission.description` under "Our Mission"; top-level `description` is a one-line SEO/share text. Typo fixed. `branding.yml` `slogan` / `mission` removed along with their schema keys (unused, and generic copy that PRODUCT.md would not sign off). The commented-out `UPageCard` blocks were already gone. PRODUCT.md terminology now says "core extensions". Institutions all follow "Unit (Institution)" with "Zürich"; the footer address too. Member names carry a `title`. `social.yml` says "X" with the X icon. Working-group descriptions no longer repeat their badges; "COMPAS core library", "GitHub Actions". **Open for the maintainers:** whether "Fab Foundation Poland" and "Svelte & Partners" belong under institutions; the hero title "Become a member" duplicates its button label.
 
 ## 13. News reads as ten copies of one card — P1 DONE ✅
 
@@ -359,10 +376,11 @@ Decide which of the five are worth true vector conversion; run the rest through 
 
 - **`?group=` is reflected into trusted-looking copy.** [association.vue:37-40](app/pages/association.vue#L37-L40) prints any query string as *"You picked the … working group"* directly above the signup form. `{{ }}` escapes it, so there is no XSS. But `?group=…pay your invoice to IBAN…` renders attacker text in the Association's voice at the point of payment. Fix: accept the value only when it matches a name in `page.working_groups.groups`.
 - **Unused `v-html`.** [association.vue:74-81](app/pages/association.vue#L74-L81) renders `page.about.description` with `v-html`. `about` exists in neither the schema nor the content. Delete the block rather than leave an HTML-injection path waiting for a key to be added.
-- **The MailerLite script can't have SRI.** `universal.js` is third-party code running on the membership page, and a versionless loader can't carry a subresource integrity hash. Mitigate with a Content-Security-Policy at deploy time, allowing `script-src` for `assets.mailerlite.com` and the origins it needs, and nothing broader.
 - **The staging path is public.** The hash `baseURL` in [nuxt.config.ts:42](nuxt.config.ts#L42) looks like a private staging URL, but it is committed and `public/robots.txt` allows all crawling. If the staging deploy must stay private, protect it at the host, not by obscurity. CLAUDE.md also asks not to hardcode deployment-specific values.
 
 **Done when.** No query parameter reaches rendered copy without an allow-list check. `v-html` appears nowhere in `app/`. The production deploy sends a CSP.
+
+**Status — 2026-09-30, `/impeccable harden`.** `?group=` now renders only when it exactly matches a `working_groups.groups[].name`. Anything else shows no notice. The dead `page.about` block and its `v-html` are deleted, and `v-html` no longer appears in `app/`. `baseURL` stays in `nuxt.config.ts`, because a person runs the build and an env var would be one more step to forget. It now carries a comment saying the path is public, not secret: GitHub Pages sites are public, so a random path is not access control. **CSP, partly done.** GitHub Pages cannot send headers, so a `<meta http-equiv>` CSP ships from `nuxt.config.ts` with `object-src 'none'; base-uri 'self'; upgrade-insecure-requests`, directives that cannot break anything. **Open:** a `script-src`/`connect-src` allow-list. It needs `'unsafe-inline'` (Nuxt, color-mode and the MailerLite loader run inline), `'wasm-unsafe-eval'` (Nuxt Content's client-side SQLite), and MailerLite's origins. Test it in the browser once the signup form is live. `frame-ancestors` is ignored in a meta tag, so clickjacking protection is unavailable on GitHub Pages.
 
 ## 15. Font and payload weight — P2 · DONE ✅
 

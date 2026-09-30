@@ -51,6 +51,12 @@ const { data: basePage } = await useAsyncData(
   () => route.path,
   () => queryCollection("docs").path(route.path).first(),
 );
+
+// Without this a hand-typed docs path that drifted from the content tree renders a blank shell with HTTP 200.
+if (!basePage.value) {
+  throw createError({ statusCode: 404, statusMessage: "Page not found", fatal: true });
+}
+
 const { data: shadowPage } = await useAsyncData(
   () => contentKey.value,
   () => queryCollection("shadow").path(shadowPath.value).first(),
@@ -74,10 +80,10 @@ const navigation = computed(() => {
   return root?.children || [];
 });
 
-useSeoMeta({
-  title: resolvedPage.value?.title,
-  description: resolvedPage.value?.description,
-});
+usePageSeo(
+  () => resolvedPage.value?.title,
+  () => resolvedPage.value?.description,
+);
 </script>
 
 <template>

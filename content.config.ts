@@ -75,8 +75,6 @@ const branding = defineCollection({
     title: z.string(),
     description: z.string(),
     logo: z.string().optional(),
-    slogan: z.string().optional(),
-    mission: z.string().optional(),
   }),
 });
 
@@ -99,6 +97,7 @@ const association = defineCollection({
     }).optional(),
     mission: z.object({
       title: z.string(),
+      description: z.string().optional(),
       items: z.array(z.string()),
     }).optional(),
     board: z.object({
@@ -117,7 +116,6 @@ const association = defineCollection({
         name: z.string(),
         description: z.string(),
         topics: z.array(z.string()).optional(),
-        members: z.array(z.string()).optional(),
       })),
     }).optional(),
     institutions: z.object({

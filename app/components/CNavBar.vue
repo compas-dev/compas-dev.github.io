@@ -35,6 +35,13 @@ const items = computed<NavigationMenuItem[]>(() => {
 </script>
 
 <template>
+  <!-- First focusable element on every page, error page included; UMain and UError carry id="main". -->
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] rounded-md bg-default px-3 py-2 text-sm font-medium text-highlighted ring-2 ring-primary"
+  >
+    Skip to content
+  </a>
   <UHeader>
     <template #title>
       <NuxtLink
@@ -43,7 +50,7 @@ const items = computed<NavigationMenuItem[]>(() => {
       >
         <NuxtImg
           src="/compas_default.png"
-          alt="COMPAS Logo"
+          alt="COMPAS"
           height="36"
         />
       </NuxtLink>
@@ -59,7 +66,7 @@ const items = computed<NavigationMenuItem[]>(() => {
           :icon="isDark ? 'i-heroicons-moon' : 'i-heroicons-sun'"
           color="neutral"
           variant="ghost"
-          aria-label="Theme"
+          :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
           @click="isDark = !isDark"
         />
         <template #fallback>

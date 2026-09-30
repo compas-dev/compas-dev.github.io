@@ -7,6 +7,7 @@ if (!post.value) {
   throw createError({
     statusCode: 404,
     statusMessage: "News post not found",
+    fatal: true,
   });
 }
 

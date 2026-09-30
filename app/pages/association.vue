@@ -1,10 +1,8 @@
 <script setup lang="ts">
 const { data: page } = await useAsyncData("association", () => queryCollection("association").first());
 
-const links = computed(() => {
-  if (!page.value?.hero?.links) return [];
-  return page.value.hero.links;
-});
+// The tab matches the nav label; `page.title` would read "COMPAS Association · COMPAS".
+usePageSeo("Association", () => page.value?.description);
 
 const allMembers = computed(() => {
   if (!page.value?.members) return [];
@@ -32,8 +30,8 @@ const institutionsAllFounding = computed(
 );
 
 // "Join this group" links carry the group name through to the signup form, which
-// preselects it. Only names that match a real group get through, so the query
-// string never reaches the page as free text.
+// preselects it. Only names from the YAML get through: arbitrary query text must
+// never reach the form above a payment step.
 const route = useRoute();
 const groupNames = computed(() => (page.value?.working_groups?.groups || []).map((g) => g.name));
 const selectedGroup = computed(() => {
@@ -55,24 +53,16 @@ const votingDistinguishes = computed(() => {
 <template>
   <div v-if="page">
     <UPageHero
-      :title="page.title"
-      :description="page.description"
+      :title="page.hero?.title"
+      :description="page.hero?.description"
       :headline="page.headline"
-      :links="links"
+      :links="page.hero?.links"
     />
-
-    <UPageSection
-      v-if="page.about"
-      :title="page.about.title"
-    >
-      <template #description>
-        <span v-html="page.about.description" />
-      </template>
-    </UPageSection>
 
     <UPageSection
       v-if="page.mission"
       :title="page.mission.title"
+      :description="page.mission.description"
     >
       <UPageList class="max-w-[55rem] mx-auto">
         <div
@@ -129,25 +119,6 @@ const votingDistinguishes = computed(() => {
           :title="group.name"
           :description="group.description"
         >
-          <div
-            v-if="group.members && group.members.length"
-            class="mt-4"
-          >
-            <h4 class="text-sm font-semibold text-highlighted mb-2">Members</h4>
-            <ul class="space-y-1">
-              <li
-                v-for="m in group.members"
-                :key="m"
-                class="text-sm text-muted flex items-center gap-2"
-              >
-                <UIcon
-                  name="i-heroicons-user"
-                  class="w-4 h-4"
-                />
-                <span>{{ m }}</span>
-              </li>
-            </ul>
-          </div>
           <template #footer>
             <div
               v-if="group.topics && group.topics.length"
@@ -237,7 +208,11 @@ const votingDistinguishes = computed(() => {
                 class="border-b border-default py-2"
               >
                 <div class="flex items-center justify-between gap-3">
-                  <span class="truncate">{{ member.name }}</span>
+                  <span
+                    class="truncate"
+                    :title="member.name"
+                    >{{ member.name }}</span
+                  >
                   <UBadge
                     v-if="member.isFounding && !membersAllFounding"
                     size="xs"

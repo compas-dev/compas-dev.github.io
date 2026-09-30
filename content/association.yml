@@ -1,6 +1,6 @@
 title: "COMPAS Association"
-description: "The COMPAS Association is an independent public benefit organisation founded on the 1st of March 2023 in Zurich, Switzerland, with the purpose to provide a complete, free, open source, and cross-platform computational framework for interdisciplinary research and collaboration in the Architecture, Engineering and Construction industry, managed by public projects on compas.dev."
-headline: "Community"
+description: "The independent public benefit organisation that keeps COMPAS free, open source and maintained for the AEC industry."
+headline: "Association"
 hero:
   title: "Become a member"
   description: "Join our community and support the development of open-source frameworks for AEC."
@@ -12,6 +12,7 @@ hero:
 
 mission:
   title: "Our Mission"
+  description: "The COMPAS Association is an independent public benefit organisation founded on the 1st of March 2023 in Zürich, Switzerland, with the purpose to provide a complete, free, open source, and cross-platform computational framework for interdisciplinary research and collaboration in the Architecture, Engineering and Construction industry, managed by public projects on compas.dev."
   items:
     - "Maintain and further develop the core library of COMPAS."
     - "Maintain and further develop the core extensions of COMPAS."
@@ -52,21 +53,21 @@ working_groups:
   description: "Join one of our working groups to contribute to specific areas of development."
   groups:
     - name: "Main Library"
-      description: "Focuses on the maintenance and development of Compas Core: Geometry Processing, Data Modeling, Data Exchange, Data Serialization."
+      description: "Focuses on the maintenance and development of the COMPAS core library."
       topics:
         - "Geometry Processing"
         - "Data Modeling"
         - "Data Exchange"
         - "Data Serialization"
     - name: "Communication"
-      description: "Manages events, social media, and community engagement: Website, Social Media, Branding & Graphics, Events."
+      description: "Manages events, social media, and community engagement."
       topics:
         - "Website"
         - "Social Media"
         - "Branding & Graphics"
         - "Events"
     - name: "Learning"
-      description: "Develops educational materials, tutorials, and workshops: Documentation, Presentations, Tutorials, Workshops, Forum."
+      description: "Develops educational materials, tutorials, and workshops."
       topics:
         - "Documentation"
         - "Presentations"
@@ -74,20 +75,20 @@ working_groups:
         - "Workshops"
         - "Forum"
     - name: "Infrastructure"
-      description: "Maintains the technical infrastructure and build systems: Github Actions, Invocations, PyPI, conda-forge."
+      description: "Maintains the technical infrastructure and build systems."
       topics:
-        - "Github Actions"
+        - "GitHub Actions"
         - "Invocations"
         - "PyPI"
         - "conda-forge"
     - name: "Interfaces"
-      description: "Develops interfaces for CAD software and other tools: CAD, Notebooks, Viewers."
+      description: "Develops interfaces for CAD software and other tools."
       topics:
         - "CAD"
         - "Notebooks"
         - "Viewers"
     - name: "Web"
-      description: "Develops web-based components and maintains the association website: App toolbox, Client/Server tools, Exchange Protocols."
+      description: "Develops web-based components and maintains the association website."
       topics:
         - "App toolbox"
         - "Client/Server tools"
@@ -98,12 +99,12 @@ institutions:
   description: "Our institutional members support the association's mission."
   founding:
     - "Block Research Group (ETH Zürich)"
-    - "Dept. of Architecture & Built environment, Lund University"
-    - "Design++, Center for Augmented Computational Design in Architecture, Engineering and Construction"
+    - "Dept. of Architecture and Built Environment (Lund University)"
+    - "Design++ (ETH Zürich)"
     - "Institute of Technology in Architecture (ETH Zürich)"
-    - "Digital Building Technologies (ETH Zurich)"
-    - "Gramazio Kohler Research (ETH Zurich)"
-    - "Concrete Structures and Bridge Design"
+    - "Digital Building Technologies (ETH Zürich)"
+    - "Gramazio Kohler Research (ETH Zürich)"
+    - "Concrete Structures and Bridge Design (ETH Zürich)"
     - "National Centre of Competence in Research - Digital Fabrication (NCCR dfab)"
   regular: []
 

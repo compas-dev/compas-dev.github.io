@@ -1,4 +1,8 @@
 <script setup lang="ts">
+const description = "The Python Framework to create, connect and share interoperable computational tools for Architecture, Engineering and Construction.";
+
+usePageSeo(undefined, description);
+
 const copied = ref(false);
 
 function copy(text: string) {
@@ -67,7 +71,7 @@ const projects = [
   <UPage>
     <UPageHero
       title="Computation in AEC Made Simple"
-      description="The Python Framework to create, connect and share interoperable computational tools for Architecture, Engineering and Construction."
+      :description="description"
       orientation="horizontal"
       :links="quicknav"
     >
@@ -82,7 +86,7 @@ const projects = [
       <UButton
         label="Get Started"
         icon="i-heroicons-rocket-launch"
-        to="/docs/getting-started/installation"
+        to="/docs/overview/installation"
         size="xl"
       />
       <div
@@ -176,7 +180,7 @@ const projects = [
       title="Use Anywhere"
       orientation="horizontal"
       icon="i-heroicons-arrows-pointing-out"
-      :links="[{ label: 'Learn to use it in your workflow', to: '/docs/getting-started/installation', trailingIcon: 'i-heroicons-arrow-right' }]"
+      :links="[{ label: 'Learn to use it in your workflow', to: '/docs/overview/installation', trailingIcon: 'i-heroicons-arrow-right' }]"
     >
       <template #description>
         <p class="pb-4 font-light">COMPAS is fully platform-agnostic. Write your code once and run it in your preferred environment: your CAD tool, the cloud, or the web.</p>
@@ -196,7 +200,7 @@ const projects = [
         <div class="flex items-center justify-center gap-4">
           <NuxtImg
             src="compas_logo_blue.png"
-            alt="COMPAS Logo"
+            alt=""
             class="h-12 w-auto"
           />
           <span>Made with COMPAS</span>
@@ -228,7 +232,7 @@ const projects = [
               <img
                 :src="item.image"
                 :alt="item.title"
-                class="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105"
+                class="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:group-hover:scale-100"
               />
               <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                 <h3 class="text-white font-semibold">{{ item.title }}</h3>
@@ -251,34 +255,28 @@ const projects = [
           title: 'Community Forum',
           description: 'Open discussions, examples, and help from practitioners and researchers worldwide.',
           icon: 'i-heroicons-users',
-          to: 'https://forum.compas-framework.org/',
         },
         {
           title: 'Official Documentation',
-          description: 'Detailed guides, tutorials, and reference materials across the entire ecosystem/',
+          description: 'Detailed guides, tutorials, and reference materials across the entire ecosystem.',
           icon: 'i-heroicons-book-open',
-          to: '/docs',
         },
         {
           title: 'Education & Research Groups',
           description: 'COMPAS is developed and used across leading research labs, offering deep domain expertise.',
           icon: 'i-heroicons-building-library',
-          to: '/...',
         },
         {
           title: 'Professional Service Partners',
           description: 'Specialized companies and consultancies provide integration, development, and training services for teams adopting COMPAS at scale.',
           icon: 'i-heroicons-briefcase',
-          to: '/...',
         },
         {
           title: 'Workshops & Training',
           description: 'Customizable learning programs for teams, from introductory sessions to advanced computational workflows.',
           icon: 'i-heroicons-academic-cap',
-          to: '/...',
         },
       ]"
-      :links="[{ label: 'Get in touch', to: '/support/to_be_defined', trailingIcon: 'i-heroicons-arrow-right' }]"
     >
       <template #description>
         <p class="pb-4 font-light">

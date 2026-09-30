@@ -43,3 +43,17 @@ h6,
   font-weight: 700;
   text-transform: uppercase;
 }
+
+/* DESIGN.md mandates a reduced-motion path. One switch covers Tailwind
+   transitions and Nuxt UI's overlay animations. 0.01ms rather than `none` so
+   transitionend/animationend still fire, which overlays wait on to unmount. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

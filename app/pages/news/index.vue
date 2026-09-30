@@ -1,4 +1,8 @@
 <script setup lang="ts">
+const description = "Stay updated with the latest news and announcements from the COMPAS community and the COMPAS Association.";
+
+usePageSeo("News", description);
+
 const { data: news } = await useNewsList();
 
 const publishedNews = computed(() => (news.value ?? []).filter((post) => !post.draft));
@@ -54,7 +58,7 @@ onBeforeUnmount(() => observer?.disconnect());
 <template>
   <UPageHero
     title="The Latest on COMPAS"
-    description="Stay updated with the latest news and announcements from the COMPAS community and the COMPAS Association."
+    :description="description"
     headline="News"
   />
 

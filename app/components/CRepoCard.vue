@@ -1,8 +1,10 @@
 <template>
-  <UPageCard
-    :title="name"
-    :description="description"
-  >
+  <UPageCard :description="description">
+    <!-- A real heading so the grid is navigable by heading. `!` beats the unlayered
+         uppercase heading rule: package names are identifiers (compas_blender). -->
+    <template #title>
+      <h3 class="normal-case!">{{ name }}</h3>
+    </template>
   </UPageCard>
 </template>
 
