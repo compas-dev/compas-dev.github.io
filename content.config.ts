@@ -1,10 +1,5 @@
 import { defineCollection, defineContentConfig, z } from "@nuxt/content";
 
-const snippets = defineCollection({
-  type: "page",
-  source: "snippets/*.md",
-});
-
 const docs = defineCollection({
   type: "page",
   source: "docs/**/*.{md,yml}",
@@ -201,7 +196,6 @@ const news = defineCollection({
 
 export default defineContentConfig({
   collections: {
-    snippets: snippets,
     docs: docs,
     shadow: shadow,
     navigation: navigation,

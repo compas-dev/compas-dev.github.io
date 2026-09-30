@@ -2,6 +2,7 @@
 import type { TabsItem } from "@nuxt/ui";
 
 const route = useRoute();
+const router = useRouter();
 const environment = useState<string>("environment", () => "python");
 
 const availableEnvironments: TabsItem[] = [
@@ -27,13 +28,24 @@ const availableEnvironments: TabsItem[] = [
   },
 ];
 
+// `?env=` makes a tool's page linkable; unknown values are ignored so they never reach the shadow path.
+if (availableEnvironments.some((item) => item.value === route.query.env)) {
+  environment.value = route.query.env as string;
+}
+
 const selectedEnvironment = computed({
   get: () => {
     return environment.value;
   },
   set: (val: string) => {
     environment.value = val;
+    router.replace({ query: val === "python" ? {} : { env: val } });
   },
+});
+
+// Sidebar links drop the query; restore it so the URL always matches the selected tab.
+onMounted(() => {
+  selectedEnvironment.value = environment.value;
 });
 
 // Page Content
@@ -93,7 +105,7 @@ usePageSeo(
       :items="availableEnvironments"
       :content="false"
       size="md"
-      class="w-md mt-2"
+      class="w-full max-w-md mt-2"
     />
   </UContainer>
 
