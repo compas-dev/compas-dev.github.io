@@ -31,15 +31,17 @@ const institutionsAllFounding = computed(
   () => allInstitutions.value.length > 0 && allInstitutions.value.every((i) => i.isFounding),
 );
 
-// Carries the working group a visitor picked through to the signup, so the form
-// can acknowledge it rather than dropping the choice at the anchor.
+// "Join this group" links carry the group name through to the signup form, which
+// preselects it. Only names that match a real group get through, so the query
+// string never reaches the page as free text.
 const route = useRoute();
+const groupNames = computed(() => (page.value?.working_groups?.groups || []).map((g) => g.name));
 const selectedGroup = computed(() => {
   const g = route.query.group;
-  return typeof g === "string" && g.length ? g : null;
+  return typeof g === "string" && groupNames.value.includes(g) ? g : null;
 });
 
-const signupHref = (groupName: string) => `?group=${encodeURIComponent(groupName)}#signup`;
+const signupHref = (groupName: string) => ({ query: { group: groupName }, hash: "#signup" });
 
 // Same reasoning as the Founding badge: a per-tier "voting rights" line only says
 // something while it distinguishes tiers. When every tier carries it, it belongs in
@@ -47,18 +49,6 @@ const signupHref = (groupName: string) => `?group=${encodeURIComponent(groupName
 const votingDistinguishes = computed(() => {
   const tiers = page.value?.membership?.tiers || [];
   return tiers.some((t) => t.voting) && tiers.some((t) => !t.voting);
-});
-
-useHead({
-  script: [
-    {
-      innerHTML: `(function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[])
-    .push(arguments);},l=d.createElement(e),l.async=1,l.src=u,
-    n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})
-    (window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
-    ml('account', '1476040');`,
-    },
-  ],
 });
 </script>
 
@@ -269,88 +259,34 @@ useHead({
 
     <UPageSection
       v-if="page.membership"
+      id="signup"
+      class="scroll-mt-16"
       :title="page.membership.title"
       :description="page.membership.description"
     >
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-[70rem] mx-auto">
-        <div
-          v-for="tier in page.membership.tiers"
-          :key="tier.name"
-          class="flex flex-col rounded-lg border p-6"
-          :class="tier.featured ? 'border-primary' : 'border-default'"
-        >
-          <h3 class="text-highlighted text-lg">{{ tier.name }}</h3>
-          <div class="mt-4 flex items-baseline gap-2">
-            <span class="font-mono text-3xl font-bold text-highlighted">
-              {{ page.membership.currency }}&nbsp;{{ tier.fee }}
-            </span>
-            <span class="text-muted text-sm">{{ page.membership.period }}</span>
-          </div>
-          <p class="text-muted mt-4 font-light">{{ tier.audience }}</p>
-          <div
-            v-if="tier.voting && votingDistinguishes"
-            class="text-muted mt-4 flex items-center gap-2 text-sm"
-          >
-            <UIcon
-              name="i-heroicons-check"
-              class="text-secondary h-4 w-4 shrink-0"
-            />
-            <span>Voting rights at the General Assembly</span>
-          </div>
-        </div>
-      </div>
-      <p
-        v-if="page.membership.note"
-        class="text-muted mt-8 text-center font-light"
-      >
-        {{ page.membership.note }}
-      </p>
-    </UPageSection>
-
-    <USeparator />
-
-    <UPageSection
-      id="signup"
-      class="scroll-mt-16"
-      :title="page.signup?.title || 'Join Us'"
-      :description="page.signup?.description"
-    >
       <template #body>
-        <div class="mx-auto max-w-[40rem]">
-          <div
-            v-if="selectedGroup"
-            class="border-default mb-6 flex items-start gap-3 rounded-lg border p-4"
-          >
-            <UIcon
-              name="i-heroicons-user-group"
-              class="text-secondary mt-0.5 h-5 w-5 shrink-0"
-            />
-            <p>
-              You picked the <span class="font-semibold">{{ selectedGroup }}</span> working group.
-              Add it to the working group field below and we will connect you.
-            </p>
-          </div>
-
-          <!-- MailerLite embedded form "Join the COMPAS association" (slug gSKyoN).
-               Rendered by the universal.js loader registered in useHead above. It
-               writes to the Association members group and runs double opt-in. -->
-          <div
-            class="ml-embedded"
-            data-form="gSKyoN"
-          />
-
-          <noscript>
-            <p class="text-muted text-sm">
-              The membership form needs JavaScript. Write to
-              <ULink
-                class="text-primary"
-                to="mailto:info@compas.dev"
-                >info@compas.dev</ULink
-              >
-              and we will sign you up.
-            </p>
-          </noscript>
-        </div>
+        <CMembershipSignup
+          :tiers="page.membership.tiers"
+          :currency="page.membership.currency"
+          :period="page.membership.period"
+          :note="page.membership.note"
+          :show-voting="votingDistinguishes"
+          :title="page.signup?.title"
+          :description="page.signup?.description"
+          :groups="groupNames"
+          :initial-group="selectedGroup"
+        />
+        <noscript>
+          <p class="text-muted mx-auto mt-8 max-w-[40rem] text-sm">
+            The membership form needs JavaScript. Write to
+            <a
+              class="text-primary"
+              href="mailto:info@compas.dev"
+              >info@compas.dev</a
+            >
+            with your tier and billing address and we will sign you up.
+          </p>
+        </noscript>
       </template>
     </UPageSection>
   </div>

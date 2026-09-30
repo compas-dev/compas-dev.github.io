@@ -214,15 +214,18 @@ membership:
       fee: 10
       audience: "Enrolled students at any institution."
       voting: true
+      code: 1
     - name: "Natural persons"
       fee: 100
       audience: "Individual researchers, practitioners and developers."
       voting: true
-      featured: true
+      code: 2
     - name: "Organizations"
       fee: 1000
       audience: "Institutions, research groups, firms and companies."
       voting: true
+      code: 3
+      requires_organization: true
   note: "Every membership carries voting rights at the General Assembly."
 
 roster:
@@ -231,4 +234,4 @@ roster:
 
 signup:
   title: "Join the Association"
-  description: "Membership runs for a calendar year. Sign up below and we will send an invoice for your tier."
+  description: "Membership runs for a calendar year. Pick a tier, tell us where to send the invoice, and confirm your email."

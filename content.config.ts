@@ -142,7 +142,9 @@ const association = defineCollection({
         fee: z.number(),
         audience: z.string(),
         voting: z.boolean(),
-        featured: z.boolean().optional(),
+        // Written to the MailerLite `member_type` number field on signup.
+        code: z.number().int(),
+        requires_organization: z.boolean().optional(),
       })),
       note: z.string().optional(),
     }).optional(),

@@ -115,8 +115,8 @@ The code now covers most of the fix list. The tier cards with CHF fees ([associa
 
 Still open on this page:
 
-- **The chosen working group is only acknowledged, not written.** The notice at [association.vue:318-329](app/pages/association.vue#L318-L329) asks the visitor to type the group into the form by hand. Prefill the `workgroup` field instead.
-- **`?group=` is reflected unvalidated.** Tracked as security in item 14.
+- ~~The chosen working group is only acknowledged, not written.~~ **Done 2026-09-30.** The MailerLite embed is replaced by a native form, [CMembershipSignup.vue](app/components/CMembershipSignup.vue). The tier cards are its radio inputs, and `?group=` preselects the working-group select. It posts to the form's public, CORS-open `subscribe` endpoint with `member_type` 1/2/3, `appears_in_directory` 0/1 and `workgroup`. The embed sent text labels such as "Student (CHF 10 / year)" into those number fields, and had no workgroup field at all. `universal.js` and the `.ml-embedded` CSS are gone. **Still to verify in MailerLite:** the form is still `active: false`, and it is not yet confirmed that the endpoint stores `workgroup`, a field the form does not define.
+- ~~`?group=` is reflected unvalidated.~~ **Done 2026-09-30.** Only names in `working_groups.groups` are accepted.
 - **Mission list: 7 blue `check-circle` icons** ([association.vue:93-96](app/pages/association.vue#L93-L96)), against the One Signal Rule. It also uses hardcoded `text-slate-600` instead of the semantic token.
 - **The hero uses the 60-word legal purpose statement as its lede.** Same root cause as the `hero.*` binding in item 12.
 - **Governance proof is missing.** Association prospects need to see the Association is governed and durable. *Question for the maintainers:* can statutes, General Assembly minutes or an annual report be published?
