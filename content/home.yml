@@ -4,7 +4,7 @@
 trusted_by:
   title: Used and supported by
   # The confirmed "Trusted by" users and the partner and supporter institutions.
-  # Not yet shown, for lack of a logo file: Terrestrial, ZHA CODE.
+  # Not yet shown, for lack of a logo file: ZHA CODE.
   items:
     - { name: ETH Zurich, logo: logos/eth.png, ratio: 6.42 }
     - { name: Block Research Group, logo: logos/brg.png, ratio: 3.75, scale: 0.85 }
@@ -22,6 +22,7 @@ trusted_by:
     - { name: EPFL CRCL, logo: logos/epfl-crcl.png, ratio: 4.19 }
     - { name: Vaulted, logo: logos/vaulted.png, ratio: 1.78, scale: 0.85 }
     - { name: vyzn, logo: logos/vyzn.png, ratio: 2.86 }
+    - { name: Terrestrial, logo: logos/terrestrial.png, ratio: 1.00, scale: 0.85 }
     - { name: Adel Design Research, logo: logos/adr.png, ratio: 4.05, scale: 1.05 }
 
 projects:
