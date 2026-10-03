@@ -124,7 +124,7 @@ Still open on this page:
 
 ---
 
-## 2. Fifteen placeholder boxes stand where the project's real evidence belongs — P0
+## 2. Fifteen placeholder boxes stand where the project's real evidence belongs — P0 · DONE ✅
 
 **Command:** `/impeccable polish` · **Target:** `app/pages/index.vue`
 
@@ -165,6 +165,18 @@ All eight ship. No open decisions remain on this item.
 ### Dependency
 
 Photography is **not in the repo yet**, and as of the 2026-09-23 audit **`__temp/_stuff_for_website/` is gone from the working copy** (`__temp/` holds only `ecosystem/`). The photographs, partner logos and screenshots have to be supplied again before this item can move. The same applies to item 11. Everything supplied must pass through `npm run optimize:media` on the way in — AVIF primary, WebP fallback, capped 2400px. Semiramis additionally has six MP4s and an assembly GIF; **GIF is not a delivery format** (DESIGN.md, The No-GIF Rule) — it becomes AV1/WebM with an AVIF poster, `muted`, `playsinline`, and a `prefers-reduced-motion` path that shows the poster.
+
+### Status — 2026-10-02, `/impeccable polish`
+
+Zero `placehold.co` and `shields.io` references remain. Rendered and checked in light and dark at 1440 and 390: every image loads, there is no horizontal overflow, and no 4xx responses. All homepage evidence is now authored in [content/home.yml](content/home.yml) (new `home` collection).
+
+- **Projects.** All eight ship in a 4-column grid. The carousel is gone. Captions are real text under each photo: title link, place · year, one-line summary, lab. Facts come from each lab's own project page, and each card links to that page. **Photo identification was verified against BRG and GKR, and two archive filenames were wrong.** `phoenix4.png` is Striatus in Venice, not Phoenix in Lyon. `roof.png` is not KnitNervi. The archive had no KnitNervi or Mesh Mould photo, so those two come from BRG (prototype 745, photo: Mariana Popescu, credited on the card) and the GKR archive (the Mesh Mould Metal prototype with the In situ Fabricator, at print resolution; the card describes the prototype, not the DFAB HOUSE wall). dfab House uses `timber2.jpg`, the robotic fabrication of the Spatial Timber Assemblies modules, which matches GKR project 311. All images passed through `optimize:media` and are stored as AVIF in `app/assets/images/projects/`.
+- **Badge.** `public/badge.svg` and `public/badge-flat.svg` are committed, copied from the live compas.dev. Below the grid is a strip with both badges, each with a copy-Markdown button (new `CCopyButton.vue`, which also reports a failed copy). The snippets point at `https://compas.dev/…`.
+- **Use Anywhere** shows the real Blender and JupyterLite window captures. **Support & Expertise** shows the Developer Day photo. Both `shadow-lg`s are gone.
+- **Sponsors.** The three tiers are kept. Founding names NCCR Digital Fabrication as a text link to dfab.ch, because no vector mark is available (item 11). Gold and Silver each say "No … sponsors yet. Become the first." in a dashed frame.
+- **Proof.** A "Trusted by" row of the seven confirmed names replaces the commented-out placeholder logo wall. It is text, not logos, until item 11 lands. The two cleared testimonials sit in a new "In their words" section, verbatim.
+
+The "Professional Service Partners" card is removed (2026-10-03): no provider can be named, and a service directory is deferred, since most Organization members are not service providers. **Still open for the maintainers:** Asking BRG and GKR for explicit permission for the project photos: not required, but the maintainers would like to, as a courtesy. Logos for the Trusted-by row and NCCR, which depend on item 11.
 
 ---
 

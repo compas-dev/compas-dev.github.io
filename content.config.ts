@@ -152,6 +152,59 @@ const association = defineCollection({
   }),
 });
 
+const home = defineCollection({
+  type: "data",
+  source: "home.yml",
+  schema: z.object({
+    trusted_by: z.object({
+      title: z.string(),
+      items: z.array(z.object({
+        name: z.string(),
+        url: z.string().url().optional(),
+      })),
+    }),
+    projects: z.object({
+      title: z.string(),
+      description: z.string(),
+      items: z.array(z.object({
+        title: z.string(),
+        place: z.string(),
+        year: z.number().int(),
+        by: z.string(),
+        summary: z.string(),
+        // Relative to app/assets/images. Run `npm run optimize:media` on the source first.
+        image: z.string(),
+        alt: z.string(),
+        url: z.string().url(),
+        credit: z.string().optional(),
+      })),
+    }),
+    testimonials: z.object({
+      title: z.string(),
+      items: z.array(z.object({
+        quote: z.string(),
+        name: z.string(),
+        organization: z.string(),
+        url: z.string().url().optional(),
+      })),
+    }),
+    sponsors: z.object({
+      title: z.string(),
+      description: z.string(),
+      // Shown in every tier that has no sponsors yet, instead of placeholder logos.
+      invitation_url: z.string().url(),
+      tiers: z.array(z.object({
+        name: z.string(),
+        sponsors: z.array(z.object({
+          name: z.string(),
+          url: z.string().url().optional(),
+          logo: z.string().optional(),
+        })),
+      })),
+    }),
+  }),
+});
+
 const packages = defineCollection({
   type: "data",
   source: "packages/*.yml",
@@ -202,6 +255,7 @@ export default defineContentConfig({
     social: social,
     branding: branding,
     association: association,
+    home: home,
     packages: packages,
     news: news,
   },

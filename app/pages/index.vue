@@ -58,13 +58,19 @@ const features = [
   },
 ];
 
-const projects = [
-  { title: "madewithcompas 1", image: "https://placehold.co/600x400?text=madewithcompas+1" },
-  { title: "madewithcompas 2", image: "https://placehold.co/600x400?text=madewithcompas+2" },
-  { title: "madewithcompas 3", image: "https://placehold.co/600x400?text=madewithcompas+3" },
-  { title: "madewithcompas 4", image: "https://placehold.co/600x400?text=madewithcompas+4" },
-  { title: "madewithcompas 5", image: "https://placehold.co/600x400?text=madewithcompas+5" },
-];
+const { data: home } = await useAsyncData("home", () => queryCollection("home").first());
+
+const baseURL = useRuntimeConfig().app.baseURL;
+
+// The badges are served from compas.dev, so third-party READMEs keep working
+// regardless of where this build is staged.
+const badges = [
+  { file: "badge.svg", name: "rounded", width: 141, height: 20 },
+  { file: "badge-flat.svg", name: "flat", width: 191, height: 28 },
+].map((b) => ({
+  ...b,
+  markdown: `[![made with COMPAS](https://compas.dev/${b.file})](https://compas.dev)`,
+}));
 </script>
 
 <template>
@@ -117,53 +123,24 @@ const projects = [
       />
     </UPageHero>
 
-    <!-- <UContainer>
-    <div class="pb-12 w-full text-left">
-      <p class="text-sm font-light text-muted mb-6">Supporting teams across industry and academia worldwide:</p>
-      <div class="flex flex-wrap items-center gap-8 opacity-60 grayscale w-full">
-        <NuxtImg
-          src="https://placehold.co/150x50?text=ETH+Zurich"
-          alt="ETH Zurich"
-          class="h-8 w-auto rounded-md"
-        />
-        <NuxtImg
-          src="https://placehold.co/150x50?text=EPFL"
-          alt="EPFL"
-          class="h-8 w-auto"
-        />
-        <NuxtImg
-          src="https://placehold.co/150x50?text=NCCR+DFAB"
-          alt="NCCR DFAB"
-          class="h-8 w-auto"
-        />
-        <NuxtImg
-          src="https://placehold.co/150x50?text=TUM"
-          alt="TUM"
-          class="h-8 w-auto"
-        />
-        <NuxtImg
-          src="https://placehold.co/150x50?text=HSLU"
-          alt="HSLU"
-          class="h-8 w-auto"
-        />
-        <NuxtImg
-          src="https://placehold.co/150x50?text=Vyzn"
-          alt="Vyzn"
-          class="h-8 w-auto"
-        />
-        <NuxtImg
-          src="https://placehold.co/150x50?text=Vaulted"
-          alt="Vaulted"
-          class="h-8 w-auto"
-        />
-        <NuxtImg
-          src="https://placehold.co/150x50?text=Layered"
-          alt="Layered"
-          class="h-8 w-auto"
-        />
+    <UContainer v-if="home?.trusted_by.items.length">
+      <div class="flex flex-col gap-3 pb-12 sm:flex-row sm:items-baseline sm:gap-6">
+        <p class="shrink-0 text-sm text-muted">{{ home.trusted_by.title }}</p>
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-base font-medium text-toned">
+          <li
+            v-for="org in home.trusted_by.items"
+            :key="org.name"
+          >
+            <a
+              v-if="org.url"
+              :href="org.url"
+              class="transition-colors hover:text-highlighted"
+            >{{ org.name }}</a>
+            <span v-else>{{ org.name }}</span>
+          </li>
+        </ul>
       </div>
-    </div>
-  </UContainer> -->
+    </UContainer>
 
     <USeparator />
 
@@ -186,16 +163,39 @@ const projects = [
         <p class="pb-4 font-light">COMPAS is fully platform-agnostic. Write your code once and run it in your preferred environment: your CAD tool, the cloud, or the web.</p>
         <p class="pb-4 font-light">With a unified API across Rhino, Grasshopper, Blender, and Python, you stay focused on your logic, not on adapting to each tool.</p>
       </template>
-      <img
-        src="https://placehold.co/600x400?text=COMPAS+Anywhere"
-        alt="COMPAS Anywhere"
-        class="w-full rounded-lg shadow-lg"
-      />
+      <!-- Two real window captures, stacked in one grid cell like a desktop. The
+           window shadows are part of the screenshots, not CSS (Flat-At-Rest Rule). -->
+      <figure>
+        <div class="grid">
+          <NuxtPicture
+            src="home/blender.avif"
+            width="2048"
+            height="1326"
+            sizes="100vw lg:45vw"
+            class="col-start-1 row-start-1 w-[88%] self-start"
+            :img-attrs="{ alt: 'Blender with a COMPAS script in the text editor that loads a mesh and draws it in the 3D viewport', loading: 'lazy', class: 'w-full h-auto' }"
+          />
+          <NuxtPicture
+            src="home/jupyter.avif"
+            width="2048"
+            height="1326"
+            sizes="100vw lg:35vw"
+            class="col-start-1 row-start-1 mt-[30%] w-[64%] justify-self-end"
+            :img-attrs="{ alt: 'A JupyterLite notebook in the browser showing a COMPAS model of a cross vault', loading: 'lazy', class: 'w-full h-auto' }"
+          />
+        </div>
+        <figcaption class="mt-2 text-sm text-muted">
+          The same Python in Blender, and in a JupyterLite notebook running in the browser.
+        </figcaption>
+      </figure>
     </UPageSection>
 
     <USeparator />
 
-    <UPageSection>
+    <UPageSection
+      v-if="home?.projects.items.length"
+      :description="home.projects.description"
+    >
       <template #title>
         <div class="flex items-center justify-center gap-4">
           <NuxtImg
@@ -203,45 +203,98 @@ const projects = [
             alt=""
             class="h-12 w-auto"
           />
-          <span>Made with COMPAS</span>
+          <span>{{ home.projects.title }}</span>
         </div>
       </template>
-      <template #description>
-        <div class="flex flex-col gap-4 font-light">
-          <p>
-            From complex geometries to robotic fabrication, see how researchers and professionals are pushing the boundaries of AEC. Want to showcase your work? Add the badge to
-            your repository:
-            <img
-              src="https://img.shields.io/badge/made%20with-COMPAS-0092D2"
-              alt="Made with COMPAS badge"
-              class="inline-block align-middle"
-            />
-          </p>
-        </div>
-      </template>
-      <div class="relative">
-        <UCarousel
-          v-slot="{ item }"
-          :items="projects"
-          :ui="{ item: 'basis-full md:basis-1/2 lg:basis-1/3' }"
-          class="rounded-lg overflow-hidden pb-12"
-          arrows
+
+      <!-- Captions are real text under the photo, never a hover overlay, so they
+           reach keyboard, touch and screen-reader users. The title link stretches
+           over the whole card. -->
+      <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <li
+          v-for="project in home.projects.items"
+          :key="project.title"
+          class="group relative flex flex-col"
         >
-          <div class="p-2">
-            <div class="relative group overflow-hidden rounded-lg">
-              <img
-                :src="item.image"
-                :alt="item.title"
-                class="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:group-hover:scale-100"
-              />
-              <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-                <h3 class="text-white font-semibold">{{ item.title }}</h3>
-              </div>
-            </div>
+          <div class="aspect-[4/3] overflow-hidden rounded-lg bg-elevated">
+            <NuxtPicture
+              :src="project.image"
+              width="800"
+              height="600"
+              sizes="100vw sm:50vw lg:25vw"
+              :img-attrs="{
+                alt: project.alt,
+                loading: 'lazy',
+                class: 'size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:group-hover:scale-100',
+              }"
+            />
           </div>
-        </UCarousel>
+          <h3 class="mt-4 text-lg text-highlighted">
+            <a
+              :href="project.url"
+              class="rounded-sm transition-colors after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >{{ project.title }}</a>
+          </h3>
+          <p class="text-sm text-muted">
+            {{ project.place }} · <span class="tabular-nums">{{ project.year }}</span>
+          </p>
+          <p class="mt-2 text-base text-toned">
+            {{ project.summary }}
+          </p>
+          <p class="mt-auto pt-3 text-sm text-muted">
+            {{ project.by }}<template v-if="project.credit">
+              · Photo: {{ project.credit }}
+            </template>
+          </p>
+        </li>
+      </ul>
+
+      <div class="flex flex-col gap-4 border-t border-default pt-8 lg:flex-row lg:items-center lg:justify-between">
+        <p class="max-w-prose text-base text-toned">
+          Built something with COMPAS? Add the badge to your repository or project page.
+        </p>
+        <ul class="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <li
+            v-for="badge in badges"
+            :key="badge.file"
+            class="flex items-center gap-2"
+          >
+            <img
+              :src="`${baseURL}${badge.file}`"
+              :width="badge.width"
+              :height="badge.height"
+              alt="made with COMPAS"
+            />
+            <CCopyButton
+              :text="badge.markdown"
+              label="Copy Markdown"
+              :aria-label="`Copy Markdown for the ${badge.name} badge`"
+            />
+          </li>
+        </ul>
       </div>
     </UPageSection>
+
+    <template v-if="home?.testimonials.items.length">
+      <USeparator />
+
+      <UPageSection :title="home.testimonials.title">
+        <div class="grid gap-12 lg:grid-cols-2">
+          <figure
+            v-for="t in home.testimonials.items"
+            :key="t.name"
+            class="flex flex-col gap-6 border-t border-default pt-8"
+          >
+            <blockquote class="max-w-prose text-lg font-light leading-8 text-highlighted sm:text-xl">
+              “{{ t.quote }}”
+            </blockquote>
+            <figcaption class="mt-auto text-sm">
+              <span class="font-medium text-highlighted">{{ t.name }}</span><span class="text-muted">, {{ t.organization }}</span>
+            </figcaption>
+          </figure>
+        </div>
+      </UPageSection>
+    </template>
 
     <USeparator />
 
@@ -267,11 +320,6 @@ const projects = [
           icon: 'i-heroicons-building-library',
         },
         {
-          title: 'Professional Service Partners',
-          description: 'Specialized companies and consultancies provide integration, development, and training services for teams adopting COMPAS at scale.',
-          icon: 'i-heroicons-briefcase',
-        },
-        {
           title: 'Workshops & Training',
           description: 'Customizable learning programs for teams, from introductory sessions to advanced computational workflows.',
           icon: 'i-heroicons-academic-cap',
@@ -283,24 +331,32 @@ const projects = [
           From community help to professional expertise and specialized teams, support is always available to help you integrate COMPAS into real projects.
         </p>
       </template>
-      <img
-        src="https://placehold.co/600x700?text=Enterprise+Support"
-        alt="Enterprise support"
-        class="w-full rounded-lg shadow-lg"
-      />
+      <figure>
+        <NuxtPicture
+          src="home/developer-day.avif"
+          width="1389"
+          height="662"
+          sizes="100vw lg:50vw"
+          :img-attrs="{ alt: 'An audience under a timber roof listening to a talk, a screen reading “founding decision”', loading: 'lazy', class: 'w-full h-auto rounded-lg' }"
+        />
+        <figcaption class="mt-2 text-sm text-muted">
+          COMPAS Developer Day.
+        </figcaption>
+      </figure>
     </UPageSection>
 
     <USeparator />
 
     <UPageSection
-      title="Sponsors"
-      description="COMPAS is an open-source project made possible by the generous support of our sponsors."
+      v-if="home?.sponsors"
+      :title="home.sponsors.title"
+      :description="home.sponsors.description"
       align="center"
     >
       <template #links>
         <UButton
           label="Become a sponsor"
-          to="https://github.com/sponsors/compas-dev"
+          :to="home.sponsors.invitation_url"
           target="_blank"
           trailing-icon="i-heroicons-heart"
           color="primary"
@@ -309,68 +365,47 @@ const projects = [
         />
       </template>
 
-      <div class="flex flex-col gap-8 mt-8">
-        <!-- Platinum Sponsors -->
-        <div class="flex flex-col items-center gap-4">
-          <h3 class="text-xl font-semibold text-secondary">Founding Sponsor</h3>
-          <div class="flex flex-wrap justify-center items-center gap-6 md:gap-8">
-            <NuxtImg
-              src="https://placehold.co/200x80?text=NCCR+DFAB"
-              alt="NCCR DFAB"
-              class="h-16 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-          </div>
-        </div>
-
-        <!-- Gold Sponsors -->
-        <div class="flex flex-col items-center gap-4">
-          <h3 class="text-lg font-semibold text-secondary">Gold</h3>
-          <div class="flex flex-wrap justify-center items-center gap-6 md:gap-8">
-            <NuxtImg
-              src="https://placehold.co/150x60?text=Gold+1"
-              alt="Gold Sponsor"
-              class="h-12 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-            <NuxtImg
-              src="https://placehold.co/150x60?text=Gold+2"
-              alt="Gold Sponsor"
-              class="h-12 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-            <NuxtImg
-              src="https://placehold.co/150x60?text=Gold+3"
-              alt="Gold Sponsor"
-              class="h-12 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-          </div>
-        </div>
-
-        <!-- Silver Sponsors -->
-        <div class="flex flex-col items-center gap-4">
-          <h3 class="text-base font-semibold text-secondary">Silver</h3>
-          <div class="flex flex-wrap justify-center items-center gap-4 md:gap-6">
-            <NuxtImg
-              src="https://placehold.co/120x50?text=Silver+1"
-              alt="Silver Sponsor"
-              class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-            <NuxtImg
-              src="https://placehold.co/120x50?text=Silver+2"
-              alt="Silver Sponsor"
-              class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-            <NuxtImg
-              src="https://placehold.co/120x50?text=Silver+3"
-              alt="Silver Sponsor"
-              class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-            <NuxtImg
-              src="https://placehold.co/120x50?text=Silver+4"
-              alt="Silver Sponsor"
-              class="h-10 w-auto grayscale hover:grayscale-0 transition-all duration-300"
-            />
-          </div>
-        </div>
-      </div>
+      <!-- Every tier states only what is true: named sponsors, or an open
+           invitation. Never numbered placeholder logos (PLAN.md item 2). -->
+      <ul class="grid gap-6 md:grid-cols-3">
+        <li
+          v-for="tier in home.sponsors.tiers"
+          :key="tier.name"
+          class="flex flex-col gap-4 rounded-lg border p-6"
+          :class="tier.sponsors.length ? 'border-default' : 'border-dashed border-accented'"
+        >
+          <h3 class="text-lg text-secondary">
+            {{ tier.name }}
+          </h3>
+          <ul
+            v-if="tier.sponsors.length"
+            class="flex flex-col gap-2"
+          >
+            <li
+              v-for="sponsor in tier.sponsors"
+              :key="sponsor.name"
+              class="text-xl font-medium text-highlighted"
+            >
+              <a
+                v-if="sponsor.url"
+                :href="sponsor.url"
+                class="transition-colors hover:text-primary"
+              >{{ sponsor.name }}</a>
+              <span v-else>{{ sponsor.name }}</span>
+            </li>
+          </ul>
+          <p
+            v-else
+            class="text-base text-muted"
+          >
+            No {{ tier.name.toLowerCase() }} sponsors yet.
+            <a
+              :href="home.sponsors.invitation_url"
+              class="text-highlighted underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
+            >Become the first</a>.
+          </p>
+        </li>
+      </ul>
     </UPageSection>
   </UPage>
 </template>
