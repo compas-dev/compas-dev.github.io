@@ -160,7 +160,13 @@ const home = defineCollection({
       title: z.string(),
       items: z.array(z.object({
         name: z.string(),
-        url: z.string().url().optional(),
+        // A mask made by `node scripts/logo-mask.mjs`, relative to public/.
+        logo: z.string(),
+        // Width / height of the mask, printed by the same script.
+        ratio: z.number().positive(),
+        // Optical correction on top of the automatic sizing: below 1 for dense marks,
+        // above 1 for lockups with fine type.
+        scale: z.number().positive().optional(),
       })),
     }),
     projects: z.object({
@@ -185,6 +191,8 @@ const home = defineCollection({
         quote: z.string(),
         name: z.string(),
         organization: z.string(),
+        // Relative to app/assets/images. Square crop, run through `npm run optimize:media`.
+        portrait: z.string().optional(),
         url: z.string().url().optional(),
       })),
     }),

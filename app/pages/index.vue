@@ -62,6 +62,20 @@ const { data: home } = await useAsyncData("home", () => queryCollection("home").
 
 const baseURL = useRuntimeConfig().app.baseURL;
 
+// Optical sizing: equal visual area rather than equal height, so a long wordmark
+// (ETH, ratio 6.4) and a compact monogram (Design++, 1.5) carry similar weight.
+function logoStyle(org: { logo: string; ratio: number; scale?: number }) {
+  const height = Math.min(48, Math.max(20, 56 / Math.sqrt(org.ratio))) * (org.scale ?? 1);
+  const mask = `url("${baseURL}${org.logo}") center / contain no-repeat`;
+  return {
+    // The list sets --logo-scale per breakpoint.
+    height: `calc(${height.toFixed(1)}px * var(--logo-scale, 1))`,
+    aspectRatio: String(org.ratio),
+    mask,
+    WebkitMask: mask,
+  };
+}
+
 // The badges are served from compas.dev, so third-party READMEs keep working
 // regardless of where this build is staged.
 const badges = [
@@ -123,23 +137,36 @@ const badges = [
       />
     </UPageHero>
 
-    <UContainer v-if="home?.trusted_by.items.length">
-      <div class="flex flex-col gap-3 pb-12 sm:flex-row sm:items-baseline sm:gap-6">
-        <p class="shrink-0 text-sm text-muted">{{ home.trusted_by.title }}</p>
-        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-base font-medium text-toned">
-          <li
-            v-for="org in home.trusted_by.items"
-            :key="org.name"
-          >
-            <a
-              v-if="org.url"
-              :href="org.url"
-              class="transition-colors hover:text-highlighted"
-            >{{ org.name }}</a>
-            <span v-else>{{ org.name }}</span>
-          </li>
-        </ul>
-      </div>
+    <!-- Every mark is a mask filled with the page's muted ink, so seventeen
+         different brand palettes read as one wall and flip with the theme. -->
+    <UContainer
+      v-if="home?.trusted_by.items.length"
+      as="section"
+      aria-labelledby="trusted-by"
+      class="pt-4 pb-16"
+    >
+      <p
+        id="trusted-by"
+        class="mb-10 text-center text-sm text-muted"
+      >
+        {{ home.trusted_by.title }}
+      </p>
+      <!-- Fixed-width cells keep the rows even (6/6/5 on desktop) and the last row centred. -->
+      <ul class="mx-auto flex max-w-6xl flex-wrap justify-center gap-y-10 text-muted [--logo-scale:0.7] sm:gap-y-12 sm:[--logo-scale:0.85] lg:[--logo-scale:1]">
+        <li
+          v-for="org in home.trusted_by.items"
+          :key="org.name"
+          class="flex basis-1/2 items-center justify-center px-3 sm:basis-1/4 lg:basis-1/6"
+        >
+          <span
+            role="img"
+            :aria-label="org.name"
+            :title="org.name"
+            class="block bg-current"
+            :style="logoStyle(org)"
+          ></span>
+        </li>
+      </ul>
     </UContainer>
 
     <USeparator />
@@ -249,30 +276,49 @@ const badges = [
         </li>
       </ul>
 
-      <div class="flex flex-col gap-4 border-t border-default pt-8 lg:flex-row lg:items-center lg:justify-between">
-        <p class="max-w-prose text-base text-toned">
-          Built something with COMPAS? Add the badge to your repository or project page.
-        </p>
-        <ul class="flex flex-wrap items-center gap-x-8 gap-y-3">
+      <!-- One grid for both rows, so badge, snippet and copy button line up
+           column by column whatever the badge widths. -->
+      <section
+        aria-labelledby="badge-title"
+        class="grid gap-8 rounded-lg border border-default p-6 sm:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center lg:gap-12"
+      >
+        <div class="flex flex-col gap-2">
+          <h3
+            id="badge-title"
+            class="text-lg text-highlighted"
+          >
+            Show it on your project
+          </h3>
+          <p class="max-w-prose text-base text-toned">
+            Built something with COMPAS? Add the badge to your README or project page. It links back here.
+          </p>
+        </div>
+        <ul class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-7 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:gap-y-4">
           <li
             v-for="badge in badges"
             :key="badge.file"
-            class="flex items-center gap-2"
+            class="col-span-full grid grid-cols-subgrid items-center gap-y-2"
           >
-            <img
-              :src="`${baseURL}${badge.file}`"
-              :width="badge.width"
-              :height="badge.height"
-              alt="made with COMPAS"
-            />
+            <div class="col-span-full flex h-8 items-center sm:col-span-1">
+              <img
+                :src="`${baseURL}${badge.file}`"
+                :width="badge.width"
+                :height="badge.height"
+                :alt="`made with COMPAS, ${badge.name} badge`"
+              />
+            </div>
+            <code
+              class="min-w-0 truncate rounded-md border border-default bg-muted px-3 py-2 font-mono text-sm text-toned"
+              :title="badge.markdown"
+            >{{ badge.markdown }}</code>
             <CCopyButton
               :text="badge.markdown"
-              label="Copy Markdown"
+              label="Copy"
               :aria-label="`Copy Markdown for the ${badge.name} badge`"
             />
           </li>
         </ul>
-      </div>
+      </section>
     </UPageSection>
 
     <template v-if="home?.testimonials.items.length">
@@ -288,8 +334,21 @@ const badges = [
             <blockquote class="max-w-prose text-lg font-light leading-8 text-highlighted sm:text-xl">
               “{{ t.quote }}”
             </blockquote>
-            <figcaption class="mt-auto text-sm">
-              <span class="font-medium text-highlighted">{{ t.name }}</span><span class="text-muted">, {{ t.organization }}</span>
+            <figcaption class="mt-auto flex items-center gap-4">
+              <NuxtImg
+                v-if="t.portrait"
+                :src="t.portrait"
+                width="56"
+                height="56"
+                densities="x1 x2"
+                alt=""
+                loading="lazy"
+                class="size-14 shrink-0 rounded-lg object-cover"
+              />
+              <div class="flex flex-col text-sm">
+                <span class="font-medium text-highlighted">{{ t.name }}</span>
+                <span class="text-muted">{{ t.organization }}</span>
+              </div>
             </figcaption>
           </figure>
         </div>
