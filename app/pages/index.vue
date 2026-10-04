@@ -418,7 +418,9 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
               :to="{ path: '/association', query: { tier: tier.code }, hash: '#signup' }"
               class="group/tier block py-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <!-- Name and fee side by side at every width: the name column absorbs
+                   any wrapping, so all tiers keep the same shape on narrow screens. -->
+              <div class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
                 <p class="flex items-center gap-2 font-headings text-lg font-bold text-highlighted transition-colors group-hover/tier:text-primary">
                   {{ tier.name }}
                   <UIcon
@@ -427,7 +429,7 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
                   />
                 </p>
                 <p class="shrink-0 font-headings text-highlighted tabular-nums">
-                  <span class="text-2xl font-bold">{{ association.membership.currency }} {{ formatFee(tier.fee) }}</span>
+                  <span class="text-xl font-bold sm:text-2xl">{{ association.membership.currency }} {{ formatFee(tier.fee) }}</span>
                   <span class="text-sm text-muted"> / year</span>
                 </p>
               </div>
