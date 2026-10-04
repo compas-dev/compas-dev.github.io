@@ -109,6 +109,19 @@ The association form is already wired into an automation and already feeds the *
 
 **Governance note for the board — not an implementation task.** The site publishes 91 named individuals while `appears_in_directory` is `null` for all of them. Those names were imported, not collected through a form carrying a consent checkbox. D3 fixes this going forward; whether to backfill consent for the existing 91 is the association's call.
 
+### Live member data — to do (noted 2026-10-04)
+
+**Update the members shown on the Association page with live results from the InvoiceNinja integration.**
+
+The homepage already reads `content/members.yml`. `scripts/member-stats.mjs` writes it from InvoiceNinja: clients with a paid membership invoice for this year or last. The `member-stats` job in `.github/workflows/invoice-members.yml` refreshes it daily and opens a PR when the counts change. On 2026-10-04 it counted **44 members (6 institutions, 38 individuals)**.
+
+The Association page's roster still comes from the hand-maintained `association.yml`, which lists 8 institutions and 91 individuals: everyone who ever joined, lapsed members included.
+
+To do:
+- Show the live counts on `/association`.
+- Decide whether the published roster should list only members in good standing. InvoiceNinja is the authoritative source (confirmed by the maintainers): every member since founding has an invoice there.
+- Names may only be published with consent (`appears_in_directory`, D3). A live roster must take its consent flag from that field, not from InvoiceNinja alone.
+
 ### Audit status — 2026-09-23
 
 The code now covers most of the fix list. The tier cards with CHF fees ([association.vue:267-305](app/pages/association.vue#L267-L305)), the "Who's already here" roster above the signup, the MailerLite embed `gSKyoN` with a `<noscript>` fallback, `?group=` carry-through, the Founding badge suppressed when it applies to every row, `USeparator`s, and `rounded-lg` portraits have all shipped. **Not verified:** whether the form is switched on in MailerLite, and whether it collects the D2 billing fields and D3 consent.
@@ -178,6 +191,68 @@ Zero `placehold.co` and `shields.io` references remain. Rendered and checked in 
 - **Badge panel** (2026-10-03): a bordered panel on one grid, so badge, Markdown snippet and copy button align across both rows.
 
 The "Professional Service Partners" card is removed (2026-10-03): no provider can be named, and a service directory is deferred, since most Organization members are not service providers. **Still open for the maintainers:** Asking BRG and GKR for explicit permission for the project photos: not required, but the maintainers would like to, as a courtesy. Logos for the Trusted-by row and NCCR, which depend on item 11.
+
+### Critique follow-up — 2026-10-03
+
+`/impeccable critique` of the homepage (dual-agent) scored **19/32 (59%, Acceptable)**, with 4 P1s. Snapshot: `.impeccable/critique/2026-10-03T14-13-23Z__app-pages-index-vue.md`. Fixed in this pass:
+
+- **Bugs and focus.**
+  - "Forum" no longer shows as active on the homepage: external nav links never take the active state.
+  - The header no longer nests the logo link inside UHeader's own link. `title="COMPAS"` names it; before, it was announced as "Nuxt UI". This was also the source of the long-standing hydration warning, and the homepage console is now clean.
+  - Copy buttons get a blue `focus-visible` ring. Project cards ring as a whole card when focused.
+  - `--ui-primary` now points at COMPAS Blue. It was Nuxt UI's default green, so every library focus ring was green.
+  - The dark `--ui-text-inverted: white` override is removed. It made the dark Subscribe button white on white. The membership tier card uses `text-white` instead.
+- **Ending.** The Sponsors section with two empty tier boxes is replaced by **Join the Association**:
+  - founding date, plus live member counts from `association.yml`;
+  - governance, the three CHF tiers, one "Become a member" button;
+  - the founding sponsor's logo, and one line saying Gold and Silver sponsorship is open;
+  - the badge panel.
+- **Footer.**
+  - The empty per-section columns become real link lists, Explore and Documentation, with `h2` headings.
+  - Muted text moves to `text-toned`, fixing the 4.3:1 contrast.
+  - The newsletter is now `CNewsletterSignup.vue`, which posts to MailerLite form `153208783338735128` with validation and pending, success and error states. **It only works once that form is switched on in MailerLite** (not verified: the MailerLite connector needs re-authentication).
+- **Order.** Hero → logos → Made with COMPAS → testimonials → What's in COMPAS → Support → Join. The six-item Features grid and the Use Anywhere section are condensed into Create / Connect / Share (`pillars` in `home.yml`) beside the tool captures.
+- **Support.** "Community Forum" and "Official Documentation" are now links.
+- **Typography.**
+  - Hero and section ledes at weight 300 (Light Lede).
+  - `pageFeature` titles in mono 700.
+  - Less dead padding under the hero.
+- **Not applied: quieting the blue.** A preview patch (Graphite section and feature icons, a neutral outline Documentation button, a Graphite gallery mark) is waiting for the maintainers' call.
+- **Open:** a hydration mismatch on `/association`, which this pass did not touch.
+
+### Homepage iteration — 2026-10-04
+
+- **Order:** Hero → logo wall → What's in COMPAS → Use Anywhere → Made with COMPAS → In their words → Support & Expertise → Join the Association → Sponsors → Show it on your project. What's in COMPAS and Use Anywhere were restored from the previous version. The quieter Graphite icons apply to Made with COMPAS, Support and the closing sections only. The nav uses the filled lockup again (`CCompasLogo` from `compas_default.svg`).
+- **Member counts come from InvoiceNinja.** See "Live member data" under item 1.
+- **Testimonials:** quiet columns. The last column invites submissions through the GitHub issue form `testimonial.yml`. Every story is reviewed and the wording confirmed before publishing.
+- **Made with COMPAS project pages:**
+  - Each project is `content/projects/<slug>.md`, served at `/projects/<slug>`, with a photo, summary, key figures, credits, a link to the lab's page and more projects. `/projects` lists them all.
+  - The homepage features projects with an `order` field.
+  - The eight bodies paraphrase each lab's own project page. A "How COMPAS was used" section appears only where `research/compas-usage` has explicit evidence (Semiramis, Striatus, HiLo, KnitCandela).
+- **Project submissions:**
+  - Issue form `made-with-compas.yml`.
+  - `.github/workflows/made-with-compas.yml` runs `scripts/project-from-issue.mjs`, which validates the untrusted input, defuses HTML and MDC, fetches the photo only from GitHub's upload hosts and optimizes it. It then opens a PR with a review checklist, or comments on the issue with what to fix.
+  - Tested locally with a crafted malicious submission and a valid one.
+- **Show it on your project** (`CShowcase.vue`):
+  - A badge generator in Mission Control's own format, `[![Made with COMPAS](badge.svg)](https://compas.dev/mission-control/#<repo>)`. It checks the repo live against Mission Control's `data.json` and gives the snippet in Markdown, reStructuredText or HTML.
+  - Cite COMPAS, using the concept DOI `10.5281/zenodo.2594510`, with APA and BibTeX.
+- **`branding.yml`** now feeds the homepage tab title and the default meta description. Before, they were hardcoded in `app.vue` and the file was unused.
+
+**Open for the maintainers:**
+- Create the repository labels `made-with-compas` and `testimonial`. Issue forms only apply labels that already exist, and the workflow triggers on the label.
+- `compas-dev/compas` has no `CITATION.cff`, so Zenodo's author list is GitHub handles and duplicates. Adding one fixes every future citation.
+- Switch on the MailerLite newsletter form `153208783338735128` (the footer posts to it).
+
+### Static build ships no images — blocker, found 2026-10-04
+
+`nuxt generate` succeeds but writes **no images**: `.output/public` has no `_ipx/` folder and no `.avif` at all, so every `<NuxtImg>`/`<NuxtPicture>` URL 404s once deployed. This predates the homepage branch: `main` has the same configuration. It went unnoticed because staging is not deployed, and the dev server renders images on demand.
+
+Cause, traced in the built prerender server:
+- The image components do report their URLs: the `x-nitro-prerender` header lists every `_ipx` variant.
+- Those paths carry the `app.baseURL` prefix (`/thmd…/_ipx/…`).
+- The IPX handler is mounted at `/_ipx/**`. A request for `/_ipx/…` gets a 302 to the prefixed path, and `/thmd…/_ipx/…` never answers. So the crawler never writes the files.
+
+To do: make IPX resolve under `app.baseURL` during prerender. Try `image.ipx.baseURL`, or the `ipxStatic` provider with an explicit base. Verify with `nuxt generate` that `.output/public/thmd…/_ipx/` (or `_ipx/`) is populated, and deploy a staging build to confirm.
 
 ---
 
@@ -277,13 +352,15 @@ Partially addressed by items 1 and 2 on the surfaces they touch. This item cover
 - **`rel=` appears 0 times in `app/`** — `target="_blank"` links lack `rel="noopener"`.
 - **No `prefers-reduced-motion` handling anywhere**, despite DESIGN.md mandating it.
 
-## 8. The signature component is commented out — P1
+## 8. The signature component is commented out — P1 · DONE ✅
 
 **Command:** `/impeccable polish` · **Target:** [index.vue:74-105](app/pages/index.vue#L74-L105)
 
 The `pip install compas` pill — which DESIGN.md calls *"The signature component… the site's one piece of interaction that is also a piece of evidence: it shows how little it takes to start"* — exists only as a 32-line HTML comment, shipping ~2.7 KB of dead markup in every homepage response. When restored it also needs its `gray-*` classes moved to slate, and `hidden sm:flex` reconsidered — it is currently hidden on mobile entirely.
 
 Cheapest single win in this document. Sits on the homepage that item 2 already opens.
+
+**Status — 2026-10-03.** Why it was commented out: `676037d` ("revert home to default", 2025-12-16) moved the hero back to Nuxt UI's default title and description props, and the pill went with the custom slot block, so this was collateral damage, not a decision against the pill. It is back in the hero's `#links` slot between "Get Started" and "Documentation", matching the 44px button height. It is visible on mobile, stacked. The copy button is the shared `CCopyButton` (icon-only mode), and copying was verified against the clipboard. The default title and description stay as they are. The dead commented-out block and its unused `copy()` are gone.
 
 ## 9. Homepage hero bypasses the image pipeline — P2 · DONE ✅
 
@@ -299,7 +376,11 @@ Same audit, same pipeline gap: the seven board portraits ([association.vue:114-1
 
 **Done when.** The hero requests an `/_ipx/` URL, returns `image/avif` to a supporting browser, and the largest hero variant is well under 100 KB.
 
-## 10. Raster logos used where vector already exists — P2
+## 10. Raster logos used where vector already exists — P2 · DONE ✅
+
+**Status — 2026-10-03, partial.** The homepage call site is done: "Made with COMPAS" uses the new `CCompasMark.vue`, an inline SVG of the outline mark (from `compas_icon_white_sm.svg`) filled with `currentColor`. The nav and footer still load PNGs and can reuse it.
+
+**Status — 2026-10-03, done.** The footer uses `CCompasMark`. The nav uses the new `CCompasLogo.vue`, the full lockup (outline mark and spaced wordmark) taken from `compas_white.svg` and filled with `currentColor` (`text-primary`). It reads in both themes, so no per-theme file swap is needed. The nav mark changes from the filled disc to the outline style used everywhere else. Nothing references a raster logo any more, and the four PNGs are deleted (`compas_default.png`, `compas_logo_blue.png`, `compas_icon.png`, `compas_icon_white.png`). The SVG masters stay.
 
 *Carried from the pre-critique backlog; still accurate.*
 

@@ -39,6 +39,13 @@ const selectedGroup = computed(() => {
   return typeof g === "string" && groupNames.value.includes(g) ? g : null;
 });
 
+// The homepage tier rows link here with ?tier=<code>. Same rule as ?group=:
+// only a code that exists in the YAML preselects anything.
+const selectedTier = computed(() => {
+  const t = Number(route.query.tier);
+  return (page.value?.membership?.tiers || []).some((tier) => tier.code === t) ? t : null;
+});
+
 const signupHref = (groupName: string) => ({ query: { group: groupName }, hash: "#signup" });
 
 // Same reasoning as the Founding badge: a per-tier "voting rights" line only says
@@ -250,6 +257,7 @@ const votingDistinguishes = computed(() => {
           :description="page.signup?.description"
           :groups="groupNames"
           :initial-group="selectedGroup"
+          :initial-tier="selectedTier"
         />
         <noscript>
           <p class="text-muted mx-auto mt-8 max-w-[40rem] text-sm">

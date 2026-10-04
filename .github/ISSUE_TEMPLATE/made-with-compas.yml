@@ -1,0 +1,106 @@
+name: Submit your project
+description: Propose a built project for the "Made with COMPAS" gallery on compas.dev.
+title: "Made with COMPAS: "
+labels: ["made-with-compas"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your work. When you submit this form, a bot prepares a pull request with your project page so you can see exactly how it will look. A maintainer then checks the facts and the image rights before it goes live. You can edit this issue to update the pull request.
+
+        **Built work only:** pavilions, buildings, bridges, prototypes, installations. For software, add the badge to your repository instead.
+  - type: input
+    id: title
+    attributes:
+      label: Project title
+      placeholder: Striatus
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Place
+      description: Where it was built.
+      placeholder: Venice, Italy
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Year
+      description: Year of completion.
+      placeholder: "2021"
+    validations:
+      required: true
+  - type: input
+    id: by
+    attributes:
+      label: By
+      description: The lab, practice or team behind it.
+      placeholder: Block Research Group, ETH Zurich, with ZHA CODE
+    validations:
+      required: true
+  - type: input
+    id: summary
+    attributes:
+      label: One-line summary
+      description: Shown on the project card. One sentence, under 160 characters.
+      placeholder: An arched footbridge of 3D-printed concrete blocks, assembled without mortar or reinforcement.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: About the project
+      description: One or two paragraphs for the project page. Plain text or simple Markdown.
+    validations:
+      required: true
+  - type: textarea
+    id: compas
+    attributes:
+      label: How COMPAS was used
+      description: Which COMPAS packages, and for what (form finding, fabrication planning, data exchange…). Be specific; this is what makes the entry useful.
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Project page
+      description: A public page about the project (lab page, publication, press). Must start with https://.
+      placeholder: https://brg.ethz.ch/research/prototypes/744
+    validations:
+      required: true
+  - type: textarea
+    id: image
+    attributes:
+      label: Photo
+      description: Drag one photograph of the built project here (JPG or PNG, at least 1600 px wide). Real photography of the finished work, not renders.
+    validations:
+      required: true
+  - type: input
+    id: alt
+    attributes:
+      label: Photo description
+      description: What the photo shows, for people who cannot see it.
+      placeholder: A grey arched concrete footbridge with timber steps in a tree-lined garden
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Photo credit (optional)
+      placeholder: Jane Doe
+  - type: input
+    id: repo
+    attributes:
+      label: Repository (optional)
+      description: A public GitHub repository for the project's code, as owner/repository.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmations
+      options:
+        - label: I have the right to publish this photo, and the COMPAS Association may show it on compas.dev with the credit above.
+          required: true
+        - label: The project was built, and COMPAS was used as described.
+          required: true

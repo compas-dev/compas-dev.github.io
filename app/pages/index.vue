@@ -3,19 +3,9 @@ const description = "The Python Framework to create, connect and share interoper
 
 usePageSeo(undefined, description);
 
-const copied = ref(false);
-
-function copy(text: string) {
-  navigator.clipboard.writeText(text);
-  copied.value = true;
-  setTimeout(() => {
-    copied.value = false;
-  }, 2000);
-}
-
 const quicknav = [
   { label: "Get Started", to: "/docs/overview/installation", icon: "i-heroicons-rocket-launch" },
-  { label: "Documentation", to: "/docs/overview/introduction", icon: "i-heroicons-book-open", variant: "subtle" },
+  { label: "Documentation", to: "/docs/overview/introduction", icon: "i-heroicons-book-open", variant: "subtle" as const },
 ];
 
 const features = [
@@ -58,14 +48,44 @@ const features = [
   },
 ];
 
+
 const { data: home } = await useAsyncData("home", () => queryCollection("home").first());
+
+// Projects with an `order` are featured here, in that order; /projects lists all.
+const { data: projects } = await useAsyncData("home-projects", () =>
+  queryCollection("projects").where("order", "IS NOT NULL").order("order", "ASC").limit(8).all(),
+);
+
+// GitHub issue form; the made-with-compas workflow turns a submission into a PR.
+const submitProjectUrl = "https://github.com/compas-dev/compas.dev/issues/new?template=made-with-compas.yml";
 
 const baseURL = useRuntimeConfig().app.baseURL;
 
+const { data: association } = await useAsyncData("home-association", () => queryCollection("association").first());
+
+// Live counts from InvoiceNinja (content/members.yml, refreshed daily by the
+// invoice-members workflow), not the roster: the roster lists everyone who ever
+// joined, including lapsed members.
+// Only fetched when shown, so hidden counts don't ship in the page payload either.
+const { data: members } = await useAsyncData("members", () =>
+  home.value?.association.show_member_count ? queryCollection("members").first() : Promise.resolve(null),
+);
+const memberCounts = computed(() =>
+  home.value?.association.show_member_count && members.value
+    ? `${members.value.institutions} institutions and ${members.value.individuals} individuals`
+    : null,
+);
+
+const openTiers = computed(() => (home.value?.sponsors.tiers ?? []).filter((t) => !t.sponsors.length).map((t) => t.name));
+
+// Swiss grouping (1'000), by hand: toLocaleString differs between server and browser.
+const formatFee = (fee: number) => String(fee).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+
 // Optical sizing: equal visual area rather than equal height, so a long wordmark
 // (ETH, ratio 6.4) and a compact monogram (Design++, 1.5) carry similar weight.
-function logoStyle(org: { logo: string; ratio: number; scale?: number }) {
-  const height = Math.min(48, Math.max(20, 56 / Math.sqrt(org.ratio))) * (org.scale ?? 1);
+// `base` sets the overall size; the sponsor wall draws marks larger than the logo wall.
+function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 56) {
+  const height = Math.min(base * 0.86, Math.max(20, base / Math.sqrt(org.ratio))) * (org.scale ?? 1);
   const mask = `url("${baseURL}${org.logo}") center / contain no-repeat`;
   return {
     // The list sets --logo-scale per breakpoint.
@@ -76,15 +96,6 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }) {
   };
 }
 
-// The badges are served from compas.dev, so third-party READMEs keep working
-// regardless of where this build is staged.
-const badges = [
-  { file: "badge.svg", name: "rounded", width: 141, height: 20 },
-  { file: "badge-flat.svg", name: "flat", width: 191, height: 28 },
-].map((b) => ({
-  ...b,
-  markdown: `[![made with COMPAS](https://compas.dev/${b.file})](https://compas.dev)`,
-}));
 </script>
 
 <template>
@@ -93,40 +104,30 @@ const badges = [
       title="Computation in AEC Made Simple"
       :description="description"
       orientation="horizontal"
-      :links="quicknav"
     >
-      <!-- <template #title> <span class="text-black dark:text-white">Computation in AEC</span><br /><span class="text-primary">made simple</span> </template>
-    <template #description>
-      <span class="font-light"
-        >The Python Framework to <span class="underline decoration-primary decoration-2 underline-offset-2">create, connect and share</span> interoperable computational tools for
-        Architecture, Engineering and Construction.</span
-      >
-    </template>
-    <template #links>
-      <UButton
-        label="Get Started"
-        icon="i-heroicons-rocket-launch"
-        to="/docs/overview/installation"
-        size="xl"
-      />
-      <div
-        class="hidden sm:flex items-center gap-2 px-4 py-2 border border-default rounded-md bg-muted text-sm font-mono text-toned"
-      >
-        <UIcon
-          name="i-heroicons-command-line"
-          class="w-5 h-5"
-        />
-        <span>pip install compas</span>
+      <!-- The install pill closes the hero's action row (DESIGN.md, Install Pill):
+           a control, not a code listing. -->
+      <template #links>
         <UButton
-          color="neutral"
-          variant="ghost"
-          size="xs"
-          :icon="copied ? 'i-heroicons-check' : 'i-heroicons-clipboard'"
-          aria-label="Copy to clipboard"
-          @click="copy('pip install compas')"
+          v-bind="quicknav[0]"
+          size="xl"
         />
-      </div>
-    </template> -->
+        <UButton
+          v-bind="quicknav[1]"
+          size="xl"
+        />
+        <div class="flex h-11 items-center gap-2 rounded-md border border-default bg-muted pr-1 pl-3 font-mono text-sm text-toned">
+          <UIcon
+            name="i-heroicons-command-line"
+            class="size-5 shrink-0 text-muted"
+          />
+          <code>pip install compas</code>
+          <CCopyButton
+            text="pip install compas"
+            aria-label="Copy the install command"
+          />
+        </div>
+      </template>
       <NuxtPicture
         src="compas_hero.avif"
         width="1090"
@@ -183,6 +184,7 @@ const badges = [
     <UPageSection
       title="Use Anywhere"
       orientation="horizontal"
+      :ui="{ container: 'lg:items-start' }"
       icon="i-heroicons-arrows-pointing-out"
       :links="[{ label: 'Learn to use it in your workflow', to: '/docs/overview/installation', trailingIcon: 'i-heroicons-arrow-right' }]"
     >
@@ -220,130 +222,62 @@ const badges = [
     <USeparator />
 
     <UPageSection
-      v-if="home?.projects.items.length"
+      v-if="home && projects?.length"
       :description="home.projects.description"
     >
       <template #title>
         <div class="flex items-center justify-center gap-4">
-          <NuxtImg
-            src="compas_logo_blue.png"
-            alt=""
-            class="h-12 w-auto"
-          />
+          <CCompasMark class="size-[0.74em] shrink-0 text-secondary" />
           <span>{{ home.projects.title }}</span>
         </div>
       </template>
 
-      <!-- Captions are real text under the photo, never a hover overlay, so they
-           reach keyboard, touch and screen-reader users. The title link stretches
-           over the whole card. -->
       <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         <li
-          v-for="project in home.projects.items"
-          :key="project.title"
-          class="group relative flex flex-col"
+          v-for="project in projects"
+          :key="project.path"
         >
-          <div class="aspect-[4/3] overflow-hidden rounded-lg bg-elevated">
-            <NuxtPicture
-              :src="project.image"
-              width="800"
-              height="600"
-              sizes="100vw sm:50vw lg:25vw"
-              :img-attrs="{
-                alt: project.alt,
-                loading: 'lazy',
-                class: 'size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:group-hover:scale-100',
-              }"
-            />
-          </div>
-          <h3 class="mt-4 text-lg text-highlighted">
-            <a
-              :href="project.url"
-              class="rounded-sm transition-colors after:absolute after:inset-0 group-hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >{{ project.title }}</a>
-          </h3>
-          <p class="text-sm text-muted">
-            {{ project.place }} · <span class="tabular-nums">{{ project.year }}</span>
-          </p>
-          <p class="mt-2 text-base text-toned">
-            {{ project.summary }}
-          </p>
-          <p class="mt-auto pt-3 text-sm text-muted">
-            {{ project.by }}<template v-if="project.credit">
-              · Photo: {{ project.credit }}
-            </template>
-          </p>
+          <CProjectCard :project="project" />
         </li>
       </ul>
 
-      <!-- One grid for both rows, so badge, snippet and copy button line up
-           column by column whatever the badge widths. -->
-      <section
-        aria-labelledby="badge-title"
-        class="grid gap-8 rounded-lg border border-default p-6 sm:p-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center lg:gap-12"
-      >
-        <div class="flex flex-col gap-2">
-          <h3
-            id="badge-title"
-            class="text-lg text-highlighted"
-          >
-            Show it on your project
-          </h3>
-          <p class="max-w-prose text-base text-toned">
-            Built something with COMPAS? Add the badge to your README or project page. It links back here.
-          </p>
-        </div>
-        <ul class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-7 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:gap-y-4">
-          <li
-            v-for="badge in badges"
-            :key="badge.file"
-            class="col-span-full grid grid-cols-subgrid items-center gap-y-2"
-          >
-            <div class="col-span-full flex h-8 items-center sm:col-span-1">
-              <img
-                :src="`${baseURL}${badge.file}`"
-                :width="badge.width"
-                :height="badge.height"
-                :alt="`made with COMPAS, ${badge.name} badge`"
-              />
-            </div>
-            <code
-              class="min-w-0 truncate rounded-md border border-default bg-muted px-3 py-2 font-mono text-sm text-toned"
-              :title="badge.markdown"
-            >{{ badge.markdown }}</code>
-            <CCopyButton
-              :text="badge.markdown"
-              label="Copy"
-              :aria-label="`Copy Markdown for the ${badge.name} badge`"
-            />
-          </li>
-        </ul>
-      </section>
+      <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+        <NuxtLink
+          to="/projects"
+          class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
+        >All projects</NuxtLink>
+        <a
+          :href="submitProjectUrl"
+          class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
+        >Submit your project</a>
+      </div>
     </UPageSection>
 
+    <!-- Testimonials in quiet columns, verbatim as cleared, with the last column
+         inviting the next voice. Submissions are reviewed before anything appears. -->
     <template v-if="home?.testimonials.items.length">
       <USeparator />
 
       <UPageSection :title="home.testimonials.title">
-        <div class="grid gap-12 lg:grid-cols-2">
+        <div class="grid divide-y divide-default lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           <figure
             v-for="t in home.testimonials.items"
             :key="t.name"
-            class="flex flex-col gap-6 border-t border-default pt-8"
+            class="flex flex-col gap-6 py-8 first:pt-0 lg:px-8 lg:py-0 lg:first:pl-0"
           >
-            <blockquote class="max-w-prose text-lg font-light leading-8 text-highlighted sm:text-xl">
-              “{{ t.quote }}”
+            <blockquote class="text-base leading-7 text-toned">
+              {{ t.quote }}
             </blockquote>
-            <figcaption class="mt-auto flex items-center gap-4">
+            <figcaption class="mt-auto flex items-center gap-3">
               <NuxtImg
                 v-if="t.portrait"
                 :src="t.portrait"
-                width="56"
-                height="56"
+                width="40"
+                height="40"
                 densities="x1 x2"
                 alt=""
                 loading="lazy"
-                class="size-14 shrink-0 rounded-lg object-cover"
+                class="size-10 shrink-0 rounded-md object-cover"
               />
               <div class="flex flex-col text-sm">
                 <span class="font-medium text-highlighted">{{ t.name }}</span>
@@ -351,6 +285,21 @@ const badges = [
               </div>
             </figcaption>
           </figure>
+          <div class="flex flex-col justify-between gap-6 py-8 last:pb-0 lg:px-8 lg:py-0 lg:pr-0">
+            <p class="text-base leading-7 text-toned">
+              {{ home.testimonials.invitation.text }}
+            </p>
+            <a
+              :href="home.testimonials.invitation.url"
+              class="inline-flex items-center gap-1.5 text-sm font-medium text-highlighted transition-colors hover:text-primary"
+            >
+              {{ home.testimonials.invitation.label }}
+              <UIcon
+                name="i-heroicons-arrow-right"
+                class="size-4"
+              />
+            </a>
+          </div>
         </div>
       </UPageSection>
     </template>
@@ -362,26 +311,33 @@ const badges = [
       orientation="horizontal"
       icon="i-heroicons-user-group"
       reverse
+      :ui="{ container: 'lg:items-start', leadingIcon: 'text-secondary' }"
       :features="[
         {
           title: 'Community Forum',
           description: 'Open discussions, examples, and help from practitioners and researchers worldwide.',
           icon: 'i-heroicons-users',
+          ui: { leadingIcon: 'text-secondary' },
+          to: 'https://forum.compas-framework.org/',
         },
         {
           title: 'Official Documentation',
           description: 'Detailed guides, tutorials, and reference materials across the entire ecosystem.',
           icon: 'i-heroicons-book-open',
+          ui: { leadingIcon: 'text-secondary' },
+          to: '/docs/overview/introduction',
         },
         {
           title: 'Education & Research Groups',
           description: 'COMPAS is developed and used across leading research labs, offering deep domain expertise.',
           icon: 'i-heroicons-building-library',
+          ui: { leadingIcon: 'text-secondary' },
         },
         {
           title: 'Workshops & Training',
           description: 'Customizable learning programs for teams, from introductory sessions to advanced computational workflows.',
           icon: 'i-heroicons-academic-cap',
+          ui: { leadingIcon: 'text-secondary' },
         },
       ]"
     >
@@ -406,65 +362,139 @@ const badges = [
 
     <USeparator />
 
+    <!-- The page closes on the Association's case rather than on sponsorship:
+         who keeps COMPAS open, what it costs, one way in. -->
     <UPageSection
-      v-if="home?.sponsors"
-      :title="home.sponsors.title"
-      :description="home.sponsors.description"
-      align="center"
+      v-if="home?.association && association?.membership"
+      id="join"
+      :title="home.association.title"
+      :description="home.association.description"
     >
-      <template #links>
-        <UButton
-          label="Become a sponsor"
-          :to="home.sponsors.invitation_url"
-          target="_blank"
-          trailing-icon="i-heroicons-heart"
-          color="primary"
-          variant="solid"
-          size="xl"
-        />
-      </template>
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div class="flex flex-col gap-8">
+          <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 text-base">
+            <dt class="text-muted">
+              Founded
+            </dt>
+            <dd class="text-highlighted">
+              {{ home.association.founded }}
+            </dd>
+            <template v-if="memberCounts">
+              <dt class="text-muted">
+                Members
+              </dt>
+              <dd class="text-highlighted tabular-nums">
+                {{ memberCounts }}
+              </dd>
+            </template>
+            <dt class="text-muted">
+              Governance
+            </dt>
+            <dd class="text-highlighted">
+              {{ home.association.governance }}
+            </dd>
+          </dl>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <UButton
+              :label="home.association.join.label"
+              :to="home.association.join.to"
+              size="xl"
+            />
+            <NuxtLink
+              to="/association"
+              class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
+            >About the Association</NuxtLink>
+          </div>
+        </div>
 
-      <!-- Every tier states only what is true: named sponsors, or an open
-           invitation. Never numbered placeholder logos (PLAN.md item 2). -->
-      <ul class="grid gap-6 md:grid-cols-3">
-        <li
-          v-for="tier in home.sponsors.tiers"
-          :key="tier.name"
-          class="flex flex-col gap-4 rounded-lg border p-6"
-          :class="tier.sponsors.length ? 'border-default' : 'border-dashed border-accented'"
-        >
-          <h3 class="text-lg text-secondary">
-            {{ tier.name }}
-          </h3>
-          <ul
-            v-if="tier.sponsors.length"
-            class="flex flex-col gap-2"
+        <ul class="flex flex-col">
+          <li
+            v-for="tier in association.membership.tiers"
+            :key="tier.code"
+            class="border-t border-default last:border-b"
           >
-            <li
-              v-for="sponsor in tier.sponsors"
-              :key="sponsor.name"
-              class="text-xl font-medium text-highlighted"
+            <!-- Each tier opens the signup form with that tier already chosen. -->
+            <NuxtLink
+              :to="{ path: '/association', query: { tier: tier.code }, hash: '#signup' }"
+              class="group/tier block py-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              <a
-                v-if="sponsor.url"
-                :href="sponsor.url"
-                class="transition-colors hover:text-primary"
-              >{{ sponsor.name }}</a>
-              <span v-else>{{ sponsor.name }}</span>
-            </li>
-          </ul>
-          <p
-            v-else
-            class="text-base text-muted"
-          >
-            No {{ tier.name.toLowerCase() }} sponsors yet.
-            <a
-              :href="home.sponsors.invitation_url"
-              class="text-highlighted underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
-            >Become the first</a>.
+              <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <p class="flex items-center gap-2 font-headings text-lg font-bold text-highlighted transition-colors group-hover/tier:text-primary">
+                  {{ tier.name }}
+                  <UIcon
+                    name="i-heroicons-arrow-right"
+                    class="size-4 -translate-x-1 opacity-0 transition group-hover/tier:translate-x-0 group-hover/tier:opacity-100 group-focus-visible/tier:opacity-100 motion-reduce:transition-none"
+                  />
+                </p>
+                <p class="shrink-0 font-headings text-highlighted tabular-nums">
+                  <span class="text-2xl font-bold">{{ association.membership.currency }} {{ formatFee(tier.fee) }}</span>
+                  <span class="text-sm text-muted"> / year</span>
+                </p>
+              </div>
+              <p class="mt-1 text-base text-toned">
+                {{ tier.audience }}
+              </p>
+            </NuxtLink>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Sponsorship: named sponsors only, and the empty tiers as one honest line. -->
+      <div
+        v-if="home.sponsors"
+        class="flex flex-col gap-6 border-t border-default pt-8 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div
+          v-for="tier in home.sponsors.tiers.filter((t) => t.sponsors.length)"
+          :key="tier.name"
+          class="flex flex-wrap items-center gap-x-6 gap-y-3"
+        >
+          <p class="text-sm text-muted">
+            {{ tier.name }} sponsor
           </p>
-        </li>
-      </ul>
+          <component
+            :is="sponsor.url ? 'a' : 'span'"
+            v-for="sponsor in tier.sponsors"
+            :key="sponsor.name"
+            :href="sponsor.url"
+            class="inline-flex text-highlighted transition-colors hover:text-primary"
+          >
+            <span
+              v-if="sponsor.logo && sponsor.ratio"
+              role="img"
+              :aria-label="sponsor.name"
+              :title="sponsor.name"
+              class="block bg-current"
+              :style="logoStyle({ logo: sponsor.logo, ratio: sponsor.ratio }, 80)"
+            ></span>
+            <template v-else>{{ sponsor.name }}</template>
+          </component>
+        </div>
+        <p
+          v-if="openTiers.length"
+          class="text-base text-toned"
+        >
+          {{ openTiers.join(" and ") }} sponsorship is open.
+          <a
+            :href="home.sponsors.invitation_url"
+            class="text-highlighted underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
+          >Become a sponsor</a>
+        </p>
+      </div>
+
+    </UPageSection>
+
+    <USeparator />
+
+    <UPageSection
+      v-if="home?.showcase"
+      :title="home.showcase.title"
+      :description="home.showcase.description"
+    >
+      <CShowcase
+        :citation="home.showcase.citation"
+        :submit-url="submitProjectUrl"
+      />
     </UPageSection>
   </UPage>
 </template>

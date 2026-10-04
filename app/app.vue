@@ -18,14 +18,19 @@
 const img = useImage();
 const { siteUrl } = useRuntimeConfig().public;
 
+// Name and descriptor are authored in content/branding.yml.
+const { data: branding } = await useBranding();
+const name = computed(() => branding.value?.title ?? "COMPAS");
+const descriptor = computed(() => branding.value?.description ?? "");
+
 useHead({
-  titleTemplate: (title) => (title ? `${title} · COMPAS` : "COMPAS · The Progressive Python Framework for AEC"),
+  titleTemplate: (title) => (title ? `${title} · ${name.value}` : [name.value, descriptor.value].filter(Boolean).join(" · ")),
 });
 
 // Site-wide defaults. Pages override the description; news posts override the share image.
 useSeoMeta({
-  description: "The Progressive Python Framework for AEC",
-  ogSiteName: "COMPAS",
+  description: descriptor,
+  ogSiteName: name,
   // Social scrapers don't read AVIF, so the share card takes a PNG variant of the hero.
   ogImage: new URL(img("compas_hero.avif", { width: 1200, format: "png" }), siteUrl).href,
   twitterCard: "summary_large_image",

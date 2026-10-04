@@ -1,0 +1,95 @@
+name: Made with COMPAS submissions
+
+# Turns a "Submit your project" issue (.github/ISSUE_TEMPLATE/made-with-compas.yml)
+# into a pull request that adds the project page, so the submitter sees the result
+# and a maintainer reviews facts and image rights before merging. Editing the issue
+# updates the same pull request; a submission with problems gets a comment instead.
+#
+# Issue text is untrusted. It never reaches a shell: scripts/project-from-issue.mjs
+# reads it from the event file, and values only travel through env and files.
+# The `issues` event runs this repo's own workflow code, never a fork's.
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: made-with-compas-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  submission:
+    if: contains(github.event.issue.labels.*.name, 'made-with-compas') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - run: npm i -g npm@12
+      - run: npm ci --ignore-scripts # sharp ships prebuilt binaries; no postinstall needed
+
+      - name: Build the project page from the issue
+        id: page
+        run: node scripts/project-from-issue.mjs "$GITHUB_EVENT_PATH"
+        continue-on-error: true
+
+      - name: Ask the submitter to fix the form
+        if: steps.page.outcome == 'failure' && steps.page.outputs.errors_file != ''
+        env:
+          ERRORS_FILE: ${{ steps.page.outputs.errors_file }}
+        run: |
+          set -euo pipefail
+          {
+            echo "Thanks for the submission! A few things need fixing before we can prepare the page:"
+            echo
+            cat "$ERRORS_FILE"
+            echo
+            echo "Edit this issue and the check runs again."
+          } > comment.md
+          gh issue comment "$ISSUE" --body-file comment.md
+          exit 1
+
+      - name: Fail on unexpected errors
+        if: steps.page.outcome == 'failure' && steps.page.outputs.errors_file == ''
+        run: exit 1
+
+      - name: Open or update the pull request
+        if: steps.page.outcome == 'success'
+        env:
+          SLUG: ${{ steps.page.outputs.slug }}
+          TITLE: ${{ steps.page.outputs.title }}
+        run: |
+          set -euo pipefail
+          branch="project/submission-$ISSUE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add "content/projects/$SLUG.md" "app/assets/images/projects/$SLUG.avif"
+          git commit -m "Made with COMPAS: add $TITLE (#$ISSUE)"
+          git push --force origin "$branch"
+
+          {
+            echo "Adds the project page for **$TITLE** from #$ISSUE. Closes #$ISSUE."
+            echo
+            echo "Before merging:"
+            echo "- [ ] The facts check out against the project page."
+            echo "- [ ] The use of COMPAS is real and described accurately."
+            echo "- [ ] The photo is real photography of the built work, and the rights and credit are in order."
+            echo "- [ ] Set \`order\` in the front matter if it should be featured on the homepage."
+          } > body.md
+
+          pr="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url')"
+          if [ -z "$pr" ]; then
+            pr="$(gh pr create --base main --head "$branch" --title "Made with COMPAS: $TITLE" --body-file body.md)"
+            gh issue comment "$ISSUE" --body "Thanks! The project page is ready for review in $pr. A maintainer will check it before it goes live."
+          else
+            gh pr edit "$pr" --title "Made with COMPAS: $TITLE" --body-file body.md
+          fi

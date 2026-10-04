@@ -18,12 +18,14 @@
 
 :root {
   --ui-container: var(--container-8xl);
+  /* Nuxt UI draws focus rings, input highlights and other internals with its own
+     --ui-primary, which defaults to green. Point it at COMPAS Blue too. */
+  --ui-primary: var(--color-primary);
   --color-secondary-adaptive: #294552;
 }
 
 .dark {
   --color-secondary-adaptive: white;
-  --ui-text-inverted: white;
 }
 
 /* Apply Roboto Mono to all headings */

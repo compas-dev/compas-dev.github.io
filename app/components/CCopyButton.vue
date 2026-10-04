@@ -1,6 +1,11 @@
 <script setup lang="ts">
 // Ghost copy control: swaps to a check for 2000ms on success (DESIGN.md, Install Pill).
-const props = defineProps<{ text: string; label: string; ariaLabel?: string }>();
+// Without `label` it renders icon-only, and `ariaLabel` becomes its accessible name.
+const props = withDefaults(defineProps<{ text: string; label?: string; ariaLabel?: string; size?: "xs" | "sm" | "md" }>(), {
+  label: undefined,
+  ariaLabel: undefined,
+  size: "sm",
+});
 
 const state = ref<"idle" | "copied" | "failed">("idle");
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -24,10 +29,11 @@ onBeforeUnmount(() => clearTimeout(timer));
   <UButton
     color="neutral"
     variant="ghost"
-    size="sm"
+    :size="size"
     :icon="state === 'copied' ? 'i-heroicons-check' : state === 'failed' ? 'i-heroicons-exclamation-triangle' : 'i-heroicons-clipboard'"
-    :label="state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : label"
+    :label="label ? (state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : label) : undefined"
     :aria-label="ariaLabel"
+    class="focus-visible:ring-2 focus-visible:ring-primary"
     @click="copy"
   />
   <span

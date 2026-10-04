@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from "@nuxt/ui";
 
+// Shape of an entry in content/navigation.yml.
+interface NavItem {
+  label: string;
+  to: string;
+  icon?: string;
+  external?: boolean;
+  children?: NavItem[];
+}
+
 const route = useRoute();
 const { data: navigation } = useNavigation();
 const colorMode = useColorMode();
@@ -18,13 +27,17 @@ const items = computed<NavigationMenuItem[]>(() => {
   const root = navigation.value;
   if (!root) return [];
 
-  return root.items.map((item: any): NavigationMenuItem => {
+  return root.items.map((item: NavItem): NavigationMenuItem => {
+    // An external link (the forum) is never "here". Without this guard, splitting
+    // "https://…" and "/" both yield "" at index 1, so the forum lit up on the homepage.
+    if (/^https?:\/\//.test(item.to ?? "")) return { ...item, active: false };
+
     // basic active logic for top-level items
     const isSelfActive = item.to && (route.path === item.to || route.path.startsWith(item.to + "/"));
 
     const isTreeActive = item.to && route.path.split("/")[1] === item.to.split("/")[1];
 
-    const isChildActive = item.children?.some((child: any) => child.to && (route.path === child.to || route.path.startsWith(child.to + "/"))) ?? false;
+    const isChildActive = item.children?.some((child: NavItem) => child.to && (route.path === child.to || route.path.startsWith(child.to + "/"))) ?? false;
 
     return {
       ...item,
@@ -42,18 +55,11 @@ const items = computed<NavigationMenuItem[]>(() => {
   >
     Skip to content
   </a>
-  <UHeader>
+  <!-- UHeader wraps #title in its own home link and names it from `title`;
+       nesting another link here produced an <a> inside an <a> named "Nuxt UI". -->
+  <UHeader title="COMPAS">
     <template #title>
-      <NuxtLink
-        to="/"
-        class="flex items-center text-secondary"
-      >
-        <NuxtImg
-          src="/compas_default.png"
-          alt="COMPAS"
-          height="36"
-        />
-      </NuxtLink>
+      <CCompasLogo class="h-9 w-auto text-primary" />
     </template>
     <template #right>
       <UNavigationMenu
@@ -70,7 +76,7 @@ const items = computed<NavigationMenuItem[]>(() => {
           @click="isDark = !isDark"
         />
         <template #fallback>
-          <div class="w-8 h-8" />
+          <div class="w-8 h-8"></div>
         </template>
       </ClientOnly>
     </template>

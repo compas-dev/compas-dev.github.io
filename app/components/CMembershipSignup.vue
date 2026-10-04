@@ -20,6 +20,7 @@ const props = defineProps<{
   description?: string;
   groups: string[];
   initialGroup?: string | null;
+  initialTier?: number | null;
 }>();
 
 // Posts straight to the endpoint behind the MailerLite form "Join the COMPAS
@@ -32,7 +33,7 @@ const ENDPOINT = "https://assets.mailerlite.com/jsonp/1476040/forms/181812072801
 const NO_GROUP = "none";
 
 const state = reactive({
-  tier: undefined as number | undefined,
+  tier: (props.tiers.some((t) => t.code === props.initialTier) ? props.initialTier : undefined) as number | undefined,
   email: "",
   name: "",
   last_name: "",
@@ -46,6 +47,14 @@ const state = reactive({
   workgroup: props.initialGroup && props.groups.includes(props.initialGroup) ? props.initialGroup : NO_GROUP,
   appears_in_directory: false,
 });
+
+// A tier link from the homepage, or a later query change, preselects the tier.
+watch(
+  () => props.initialTier,
+  (code) => {
+    if (code != null && props.tiers.some((t) => t.code === code)) state.tier = code;
+  },
+);
 
 // "Join this group" on the same page changes the query without remounting us.
 watch(
@@ -161,7 +170,7 @@ async function onSubmit(event: FormSubmitEvent<typeof state>) {
             />
             <span
               class="absolute top-6 right-6 flex h-5 w-5 items-center justify-center rounded-full border"
-              :class="state.tier === tier.code ? 'border-primary bg-primary text-inverted' : 'border-accented'"
+              :class="state.tier === tier.code ? 'border-primary bg-primary text-white' : 'border-accented'"
               aria-hidden="true"
             >
               <UIcon

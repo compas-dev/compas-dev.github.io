@@ -28,77 +28,26 @@ trusted_by:
 projects:
   title: Made with COMPAS
   description: Built work from the labs and practices that use COMPAS, from 3D-printed bridges to robotically assembled timber.
-  # Photos come from the maintainers' visuals archive, except KnitNervi (BRG project
-  # page) and Mesh Mould (GKR archive, 219_MeshMouldMetal, print resolution).
-  items:
-    - title: Semiramis
-      place: Tech Cluster Zug, Switzerland
-      year: 2022
-      by: Gramazio Kohler Research, ETH Zurich
-      summary: A vertical habitat for plants. Four robots assembled its timber pods at once, with motion planning connected through COMPAS FAB.
-      image: projects/semiramis.avif
-      alt: Timber planter pods stacked on slender columns above a street, planted with trees and shrubs
-      url: https://gramaziokohler.arch.ethz.ch/web/e/projekte/409.html
-    - title: Striatus
-      place: Venice, Italy
-      year: 2021
-      by: Block Research Group, ETH Zurich, with ZHA CODE
-      summary: An arched footbridge of 3D-printed concrete blocks, assembled without mortar or reinforcement.
-      image: projects/striatus.avif
-      alt: A grey arched concrete footbridge with timber steps in a tree-lined garden, people walking beneath it
-      url: https://brg.ethz.ch/research/prototypes/744
-    - title: DFAB HOUSE
-      place: NEST, Dübendorf, Switzerland
-      year: 2018
-      by: Gramazio Kohler Research, ETH Zurich
-      summary: Cooperating robots assembled the six timber modules of the house's two upper floors from 487 beams.
-      image: projects/dfab-house.avif
-      alt: Two researchers working beneath a robot arm that is assembling a large timber frame module in a laboratory
-      url: https://gramaziokohler.arch.ethz.ch/web/e/forschung/311.html
-    - title: HiLo
-      place: NEST, Dübendorf, Switzerland
-      year: 2021
-      by: Block Research Group, ETH Zurich
-      summary: A research and living unit roofed by a thin concrete shell, cast on a cable-net and textile formwork.
-      image: projects/hilo.avif
-      alt: A building corner topped by a curved, glazed concrete shell roof unit
-      url: https://brg.ethz.ch/research/demonstrators/725
-    - title: KnitCandela
-      place: MUAC, Mexico City
-      year: 2018
-      by: Block Research Group, ETH Zurich, with ZHA CODE
-      summary: A thin, sinuous concrete shell built on a knitted formwork that travelled from Switzerland to Mexico in a suitcase.
-      image: projects/knitcandela.avif
-      alt: A woman standing inside a sweeping concrete shell lined with a purple knitted textile
-      url: https://brg.ethz.ch/research/prototypes/742
-    - title: Mesh Mould
-      place: ETH Zurich, Switzerland
-      year: 2017
-      by: Gramazio Kohler Research, ETH Zurich
-      summary: A mobile robot bends and welds steel rebar into a mesh that is both the formwork and the reinforcement of a concrete element.
-      image: projects/mesh-mould.avif
-      alt: A worker walking past a tracked robot that stands beside a tall, twisting steel mesh it has fabricated
-      url: https://gramaziokohler.arch.ethz.ch/web/e/forschung/316.html
-    - title: Phoenix
-      place: Holcim Innovation Center, Lyon, France
-      year: 2023
-      by: Block Research Group, ETH Zurich, with ZHA CODE
-      summary: Striatus 2.0. A permanent footbridge of 3D-printed concrete blocks, assembled without mortar or reinforcement.
-      image: projects/phoenix.avif
-      alt: Two people sitting on the grass in front of a curving concrete footbridge with steel railings
-      url: https://brg.ethz.ch/research/demonstrators/728
-    - title: KnitNervi
-      place: MAXXI, Rome, Italy
-      year: 2022
-      by: Block Research Group, ETH Zurich, with TU Delft
-      summary: A flexible formwork for ribbed concrete shells, combining a bending-active gridshell with CNC-knitted shuttering.
-      image: projects/knitnervi.avif
-      alt: A blue knitted ribbed shell with a large oculus, raised on slender steel props outside a museum
-      url: https://brg.ethz.ch/research/prototypes/745
-      credit: Mariana Popescu
+  # The projects themselves live in content/projects/*.md (one page each).
+
+association:
+  title: Join the Association
+  description: COMPAS is maintained by the COMPAS Association, an independent public benefit organisation. Membership fees fund the infrastructure and the maintenance, and keep the core library under a permissive licence.
+  founded: 1 March 2023, Zürich
+  governance: Every member votes at the General Assembly.
+  # Live counts from InvoiceNinja (content/members.yml). Hidden for now; set to
+  # true to show "N institutions and M individuals".
+  show_member_count: false
+  join:
+    label: Become a member
+    to: /association#signup
 
 testimonials:
   title: In their words
+  invitation:
+    text: Using COMPAS in research or practice? Tell us what you built with it. With your permission, it could appear here.
+    label: Share your story
+    url: https://github.com/compas-dev/compas.dev/issues/new?template=testimonial.yml
   items:
     - quote: At MESH, we create robotic solutions for rebar/construction industry. The COMPAS framework provides us with a powerful platform for developing our custom geometry processing tools and a seamless transition with our robotic fabrication processes.
       name: Mattis Koh
@@ -109,15 +58,32 @@ testimonials:
       organization: Terrestrial
       portrait: people/jelle-feringa.avif
 
+showcase:
+  title: Show it on your project
+  description: Mark your repository as made with COMPAS, and cite it in your papers.
+  citation:
+    doi: 10.5281/zenodo.2594510
+    # Authors follow the Zenodo record. Its full list is generated from GitHub
+    # contributors until compas-dev/compas adds a CITATION.cff.
+    apa: Van Mele, T., Casas, G., Kasirer, C., Rust, R., et al. COMPAS [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.2594510
+    bibtex: |
+      @software{compas,
+        author    = {Van Mele, Tom and Casas, Gonzalo and Kasirer, Chen and Rust, Romana and others},
+        title     = {{COMPAS}},
+        publisher = {Zenodo},
+        doi       = {10.5281/zenodo.2594510},
+        url       = {https://doi.org/10.5281/zenodo.2594510}
+      }
+
 sponsors:
-  title: Sponsors
-  description: COMPAS is an open-source project made possible by the generous support of our sponsors.
   invitation_url: https://github.com/sponsors/compas-dev
   tiers:
     - name: Founding
       sponsors:
         - name: NCCR Digital Fabrication
           url: https://dfab.ch
+          logo: logos/nccr-dfab.png
+          ratio: 3.82
     - name: Gold
       sponsors: []
     - name: Silver

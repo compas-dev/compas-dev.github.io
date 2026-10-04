@@ -290,9 +290,9 @@ Imagery ships in modern formats: AVIF with a WebP fallback for stills, AV1/WebM 
 
 ### Install Pill
 
-The signature component. A monospace command (`pip install compas`) on a sunken fill with a `rounded-md` corner, sitting immediately beside the hero's primary button, with a trailing ghost copy button that swaps its icon to a checkmark for 2000ms on success.
+The signature component. A monospace command (`pip install compas`) on a sunken fill with a `rounded-md` corner, sitting at the end of the hero's action row, after the buttons, with a trailing ghost copy button that swaps its icon to a checkmark for 2000ms on success.
 
-It is the site's one piece of interaction that is also a piece of evidence: it shows how little it takes to start. Keep it adjacent to the primary CTA, never centered on its own line, and never style it as a code block — it is a control, not a listing.
+It is the site's one piece of interaction that is also a piece of evidence: it shows how little it takes to start. Keep it in the hero's action row, after the buttons, never centered on its own line, and never style it as a code block — it is a control, not a listing.
 
 ## Do's and Don'ts
 
