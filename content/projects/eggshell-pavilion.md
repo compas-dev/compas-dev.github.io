@@ -5,8 +5,9 @@ year: 2022
 by: "Gramazio Kohler Research and MAS ETH DFAB, ETH Zurich"
 summary: "Four concrete columns and four ribbed slabs, cast in thin formwork that a robot 3D printed from recycled plastic."
 image: "projects/eggshell-pavilion.avif"
-alt: "A pavilion of four slender concrete columns carrying thin ribbed slabs, standing on a lawn beside a bare tree"
-url: "https://doi.org/10.1007/s41693-023-00090-x"
+alt: "Visitors at dusk around a pavilion of slender concrete columns and thin slabs lit warm from below, in front of the Vitra Design Museum"
+url: "https://masdfab.arch.ethz.ch/projects/2021-22/eggshell-pavilion.html"
+credit: "Erika Marthins"
 facts:
   - label: "Height"
     value: "3.26 m"

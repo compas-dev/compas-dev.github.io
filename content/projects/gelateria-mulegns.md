@@ -21,4 +21,4 @@ The Gelateria stands next to Tor Alva in Mulegns, part of Nova Fundaziun Origen'
 
 ## How COMPAS was used
 
-Students of the Master of Advanced Studies in Architecture and Digital Fabrication printed the cupola with ABB robots in the Robotic Fabrication Laboratory, ETH Zurich, using Hollow-Core, an extrusion process from the Chair of Digital Building Technologies that prints large hollow tubular beads. They lowered the geometric resolution to print faster and used the colour of recycled PETG as a design parameter. The design-to-robot workflow was built on COMPAS.
+Students of the Master of Advanced Studies in Architecture and Digital Fabrication printed the cupola with ABB robots in the Robotic Fabrication Laboratory, ETH Zurich, using Hollow-Core, an extrusion process from the Chair of Digital Building Technologies that prints large hollow tubular beads. They lowered the geometric resolution to print faster and used the colour of recycled PETG as a design parameter. The robotic printing ran on COMPAS RRC, which streamed the print paths to the ABB robots.
