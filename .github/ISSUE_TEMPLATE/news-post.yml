@@ -1,0 +1,47 @@
+name: News post
+description: Write an event or announcement for compas.dev/news. A pull request with the post is opened automatically.
+title: "Post title"
+labels: [news]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The issue title becomes the post title. Edit this issue to update the pull request; close it to drop the post.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [Event, Announcement]
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date
+      description: Publication date, YYYY-MM-DD.
+      placeholder: "2026-10-07"
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      description: One sentence shown on the news index card.
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Author
+  - type: textarea
+    id: image
+    attributes:
+      label: Image
+      description: Drag one image in here. It is converted to WebP and stored in the repo.
+  - type: textarea
+    id: body
+    attributes:
+      label: Body
+      description: The post itself, in markdown.
+    validations:
+      required: true

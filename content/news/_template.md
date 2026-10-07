@@ -1,4 +1,5 @@
 ---
+# Easier: open a "News post" issue on GitHub and a PR with the post is created for you.
 # Copy this file to content/news/<type-folder>/<year>/<slug>.md and delete the comments.
 #
 #   Release      -> content/news/releases/<year>/      (generated automatically, see scripts/)

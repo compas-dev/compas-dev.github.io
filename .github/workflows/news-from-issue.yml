@@ -1,0 +1,66 @@
+name: News post from issue
+
+# Turns a "News post" issue (.github/ISSUE_TEMPLATE/news-post.yml) into a PR adding
+# the post, and refreshes that PR whenever the issue is edited. Issue text is
+# untrusted: it reaches the script only through env, never through ${{ }} inside a
+# shell line, and only issues by people with write access are processed.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: news-issue-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  post:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'news')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_TITLE: ${{ github.event.issue.title }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+      BRANCH: news/issue-${{ github.event.issue.number }}
+    steps:
+      # Issue forms apply their label for anyone, so the label alone is no gate.
+      - name: Require write access
+        run: |
+          perm="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$AUTHOR/permission" --jq .permission)"
+          [ "$perm" = admin ] || [ "$perm" = write ] || { echo "$AUTHOR has $perm access, not write"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      # Keep this matching the npm that writes package-lock.json (see ci.yml).
+      - run: npm i -g npm@12
+      - run: npm ci # the script needs sharp
+
+      - run: node scripts/news-from-issue.mjs
+      - run: npm run check:news
+
+      - name: Commit and open a pull request
+        run: |
+          set -euo pipefail
+          git add -A content/news app/assets/images/news
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git commit -m "news: $ISSUE_TITLE"
+          git push --force origin "$BRANCH"
+
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            url="$(gh pr create --base main --head "$BRANCH" \
+              --title "News: $ISSUE_TITLE" \
+              --body "Generated from #$ISSUE_NUMBER by \`.github/workflows/news-from-issue.yml\`. Edit the issue to update this PR. Closes #$ISSUE_NUMBER.")"
+            gh issue comment "$ISSUE_NUMBER" --body "Pull request: $url"
+          fi
