@@ -156,7 +156,7 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
       >
         {{ home.trusted_by.title }}
       </p>
-      <!-- Fixed-width cells keep the rows even (6/6/3 on desktop) and the last row centred. -->
+      <!-- Fixed-width cells keep the rows even (6/6/5 on desktop) and the last row centred. -->
       <ul class="mx-auto flex max-w-6xl flex-wrap justify-center gap-y-10 text-muted [--logo-scale:0.7] sm:gap-y-12 sm:[--logo-scale:0.85] lg:[--logo-scale:1]">
         <li
           v-for="org in home.trusted_by.items"

@@ -21,6 +21,8 @@ trusted_by:
     - { name: vyzn, logo: logos/vyzn.png, ratio: 2.86 }
     - { name: Terrestrial, logo: logos/terrestrial.png, ratio: 1.00, scale: 0.85 }
     - { name: Impact Build, logo: logos/impact-build.png, ratio: 6.68, scale: 0.9 }
+    - { name: Bollinger+Grohmann, logo: logos/bollinger-grohmann.png, ratio: 13.29, scale: 0.7 }
+    - { name: LEKO Labs, logo: logos/leko.png, ratio: 4.29, scale: 0.85 }
 
 projects:
   title: Made with COMPAS
