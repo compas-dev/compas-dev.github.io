@@ -1,9 +1,9 @@
 ---
-title: "COMPAS Dev Exchange"
+title: "COMPAS Dev Exchange Oct 2026"
 description: "Reserve your spot!"
 date: "2026-10-15"
 type: "Event"
-image: "/news/events/compas-dev-exchange.webp"
+image: "/news/events/compas-dev-exchange-oct-2026.webp"
 author: "COMPAS Association"
 ---
 
