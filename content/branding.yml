@@ -1,3 +1,4 @@
+# Site name and descriptor: the homepage tab title ("COMPAS · <description>"),
+# the default meta description, and the name used in every page title.
 title: "COMPAS"
 description: "The Progressive Python Framework for AEC"
-logo:

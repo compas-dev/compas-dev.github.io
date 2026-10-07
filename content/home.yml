@@ -1,0 +1,72 @@
+# Homepage evidence. Everything here must be real and cleared for publication
+# (PRODUCT.md, "Evidence on Hand"). Leave a list short rather than pad it.
+
+trusted_by:
+  title: Used and supported by
+  # Universities and research institutions that use and support COMPAS, then
+  # companies that use it in practice.
+  items:
+    - { name: ETH Zurich, logo: logos/eth.png, ratio: 6.42 }
+    - { name: EPFL, logo: logos/epfl.png, ratio: 3.43, scale: 0.9 }
+    - { name: Technical University of Munich, logo: logos/tum.png, ratio: 1.92, scale: 0.85 }
+    - { name: TU Delft, logo: logos/tudelft.png, ratio: 2.56 }
+    - { name: Princeton University, logo: logos/princeton.png, ratio: 3.97, scale: 1.1 }
+    - { name: "University of Toronto, Civil & Mineral Engineering", logo: logos/uoft-cme.png, ratio: 4.46, scale: 1.2 }
+    - { name: Lund University, logo: logos/lund.png, ratio: 4.56, scale: 1.1 }
+    - { name: Vrije Universiteit Brussel, logo: logos/vub.png, ratio: 1.09, scale: 0.75 }
+    - { name: Bern University of Applied Sciences, logo: logos/bfh.png, ratio: 2.90, scale: 1.2 }
+    - { name: NCCR Digital Fabrication, logo: logos/nccr-dfab.png, ratio: 3.82, scale: 1.2 }
+    - { name: Design++, logo: logos/design-pp.png, ratio: 1.54, scale: 1.35 }
+    - { name: Vaulted, logo: logos/vaulted.png, ratio: 1.78, scale: 0.85 }
+    - { name: vyzn, logo: logos/vyzn.png, ratio: 2.86 }
+    - { name: Terrestrial, logo: logos/terrestrial.png, ratio: 1.00, scale: 0.85 }
+    - { name: Impact Build, logo: logos/impact-build.png, ratio: 6.68, scale: 0.9 }
+    - { name: Bollinger+Grohmann, logo: logos/bollinger-grohmann.png, ratio: 13.29, scale: 0.7 }
+    - { name: LEKO Labs, logo: logos/leko.png, ratio: 4.29, scale: 0.85 }
+
+projects:
+  title: Made with COMPAS
+  description: Built work from the labs and practices that use COMPAS, from 3D-printed bridges to robotically assembled timber.
+  # The projects themselves live in content/projects/*.md (one page each).
+
+association:
+  title: Join the Association
+  description: COMPAS is maintained by the COMPAS Association, an independent public benefit organisation. Membership fees fund the infrastructure and the maintenance, and keep the core library under a permissive licence.
+  founded: 1 March 2023, Zürich
+  governance: Every member votes at the General Assembly.
+  # Live counts from InvoiceNinja (content/members.yml). Hidden for now; set to
+  # true to show "N institutions and M individuals".
+  show_member_count: false
+  join:
+    label: Become a member
+    to: /association#signup
+
+testimonials:
+  title: In their words
+  invitation:
+    text: Using COMPAS in research or practice? Tell us what you built with it. With your permission, it could appear here.
+    label: Share your story
+    url: https://github.com/compas-dev/compas.dev/issues/new?template=testimonial.yml
+  items:
+    - quote: At MESH, we create robotic solutions for rebar/construction industry. The COMPAS framework provides us with a powerful platform for developing our custom geometry processing tools and a seamless transition with our robotic fabrication processes.
+      name: Mattis Koh
+      organization: Mesh.ch
+      portrait: people/mattis-koh.avif
+    - quote: COMPAS distills many years of leading academic research into a robust framework tailored for computational design and robotics. Its software-agnostic approach makes it especially well-suited for digital fabrication pipelines that demand adaptability and precision. COMPAS brings together deep research and practical tools for robotics and digital fabrication.
+      name: Jelle Feringa
+      organization: Terrestrial
+      portrait: people/jelle-feringa.avif
+
+sponsors:
+  invitation_url: https://github.com/sponsors/compas-dev
+  tiers:
+    - name: Founding
+      sponsors:
+        - name: NCCR Digital Fabrication
+          url: https://dfab.ch
+          logo: logos/nccr-dfab.png
+          ratio: 3.82
+    - name: Gold
+      sponsors: []
+    - name: Silver
+      sponsors: []

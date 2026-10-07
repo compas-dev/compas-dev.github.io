@@ -69,7 +69,6 @@ const branding = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    logo: z.string().optional(),
   }),
 });
 
@@ -152,6 +151,112 @@ const association = defineCollection({
   }),
 });
 
+const home = defineCollection({
+  type: "data",
+  source: "home.yml",
+  schema: z.object({
+    trusted_by: z.object({
+      title: z.string(),
+      items: z.array(z.object({
+        name: z.string(),
+        // A mask made by `node scripts/logo-mask.mjs`, relative to public/.
+        logo: z.string(),
+        // Width / height of the mask, printed by the same script.
+        ratio: z.number().positive(),
+        // Optical correction on top of the automatic sizing: below 1 for dense marks,
+        // above 1 for lockups with fine type.
+        scale: z.number().positive().optional(),
+      })),
+    }),
+    projects: z.object({
+      title: z.string(),
+      description: z.string(),
+    }),
+    // The closing section. Tiers, fees and member counts come from association.yml.
+    association: z.object({
+      title: z.string(),
+      description: z.string(),
+      founded: z.string(),
+      governance: z.string(),
+      // Show the live member counts from content/members.yml. They keep updating
+      // daily either way; this only decides whether the homepage shows them.
+      show_member_count: z.boolean().default(false),
+      join: z.object({ label: z.string(), to: z.string() }),
+    }),
+    testimonials: z.object({
+      title: z.string(),
+      // The column after the quotes: how to submit one (reviewed before publishing).
+      invitation: z.object({ text: z.string(), label: z.string(), url: z.string().url() }),
+      items: z.array(z.object({
+        quote: z.string(),
+        name: z.string(),
+        organization: z.string(),
+        // Relative to app/assets/images. Square crop, run through `npm run optimize:media`.
+        portrait: z.string().optional(),
+        url: z.string().url().optional(),
+      })),
+    }),
+    // Sponsorship is a separate programme from membership. Shown inside the
+    // Association close: named sponsors per tier, and the open tiers as one invitation.
+    sponsors: z.object({
+      invitation_url: z.string().url(),
+      tiers: z.array(z.object({
+        name: z.string(),
+        sponsors: z.array(z.object({
+          name: z.string(),
+          url: z.string().url().optional(),
+          // Same mask format as `trusted_by` (scripts/logo-mask.mjs); `ratio` is required with it.
+          logo: z.string().optional(),
+          ratio: z.number().positive().optional(),
+        })),
+      })),
+    }),
+  }),
+});
+
+// "Made with COMPAS": one Markdown file per built project. The body holds the
+// project page; the homepage shows a random eight of them. New entries usually
+// arrive as pull requests from the submission form (.github/ISSUE_TEMPLATE).
+const projects = defineCollection({
+  type: "page",
+  source: "projects/*.md",
+  schema: z.object({
+    title: z.string(),
+    place: z.string(),
+    year: z.number().int(),
+    by: z.string(),
+    summary: z.string(),
+    // Relative to app/assets/images. Run `npm run optimize:media` on the source first.
+    image: z.string(),
+    alt: z.string(),
+    // The project's own page, linked from ours.
+    url: z.string().url(),
+    credit: z.string().optional(),
+    facts: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
+    credits: z.string().optional(),
+    // GitHub owner/repository of the project's code, if public.
+    repo: z.string().optional(),
+    // Issue number of the submission this page came from (set by the bot).
+    submission: z.number().int().optional(),
+  }),
+});
+
+// Generated daily by scripts/member-stats.mjs from InvoiceNinja. Aggregates only.
+const members = defineCollection({
+  type: "data",
+  source: "members.yml",
+  schema: z.object({
+    updated: z.string(),
+    institutions: z.number().int(),
+    individuals: z.number().int(),
+    tiers: z.object({
+      students: z.number().int(),
+      natural_persons: z.number().int(),
+      organizations: z.number().int(),
+    }),
+  }),
+});
+
 const packages = defineCollection({
   type: "data",
   source: "packages/*.yml",
@@ -202,6 +307,9 @@ export default defineContentConfig({
     social: social,
     branding: branding,
     association: association,
+    home: home,
+    projects: projects,
+    members: members,
     packages: packages,
     news: news,
   },

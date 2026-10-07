@@ -1,0 +1,49 @@
+name: Share your story
+description: Tell us how you use COMPAS. With your permission, the maintainers may quote you on compas.dev.
+title: "Story: "
+labels: ["testimonial"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. A maintainer reads every story.
+
+        **Please note:** this issue is public on GitHub as soon as you submit it. It only appears on compas.dev after we have confirmed the final wording with you, and only with your consent below. If you'd rather not share it publicly, leave out the portrait and anything you don't want visible.
+  - type: input
+    id: name
+    attributes:
+      label: Your name
+      description: As you would like it to appear.
+    validations:
+      required: true
+  - type: input
+    id: organization
+    attributes:
+      label: Organisation
+      description: Company, lab or institution, and your role if you like.
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: Your story
+      description: What do you use COMPAS for, and what difference did it make? Two or three sentences work best.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to your work (optional)
+      description: A project page, paper or repository we can point to.
+  - type: textarea
+    id: portrait
+    attributes:
+      label: Portrait (optional)
+      description: Drag a square photo of yourself here if you would like one next to your quote.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I agree that the COMPAS Association may publish this text, my name, organisation and the photo above on compas.dev, after confirming the wording with me.
+          required: true

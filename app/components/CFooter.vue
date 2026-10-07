@@ -5,84 +5,71 @@
         <!-- Left Column: Impressum & Social -->
         <div class="lg:col-span-1 flex flex-col gap-6">
            <div class="flex items-center gap-2">
-              <NuxtImg src="compas_logo_blue.png" alt="" class="h-8 w-auto" />
+              <CCompasMark class="size-8 text-primary" />
            </div>
            
-           <div class="text-sm text-muted">
+           <div class="text-sm text-toned">
              <p class="font-semibold text-secondary mb-1">COMPAS Association</p>
              <p>P/O Zürich 8000</p>
              <p>Switzerland</p>
            </div>
 
-           <div class="flex flex-col gap-2">
-             <p class="font-semibold text-secondary text-sm">Subscribe to our newsletter</p>
-             <form class="flex gap-2" @submit.prevent>
-               <UInput type="email" autocomplete="email" aria-label="Email address" placeholder="Enter your email" icon="i-heroicons-envelope" class="w-full" />
-               <UButton type="submit" label="Subscribe" color="neutral" variant="solid" size="sm" />
-             </form>
-           </div>
+           <CNewsletterSignup />
         </div>
 
-        <!-- Right Columns: Links -->
-        <div class="lg:col-span-2 flex flex-row justify-end gap-16">
-           <!-- Column 1 -->
-           <div class="flex flex-col gap-6">
-              <div v-if="navigation?.items?.[1]"> <!-- Ecosystem -->
-                 <h3 class="font-semibold text-secondary mb-3">{{ navigation.items[1].label }}</h3>
-                 <ul class="space-y-1.5">
-                   <li v-for="child in navigation.items[1].children" :key="child.label">
-                     <NuxtLink :to="child.to" class="text-sm text-muted hover:text-primary transition-colors">
-                       {{ child.label }}
-                     </NuxtLink>
-                   </li>
-                 </ul>
-              </div>
-              <div v-if="navigation?.items?.[2]"> <!-- Resources -->
-                 <h3 class="font-semibold text-secondary mb-3">{{ navigation.items[2].label }}</h3>
-                 <ul class="space-y-1.5">
-                   <li v-for="child in navigation.items[2].children" :key="child.label">
-                     <NuxtLink :to="child.to" class="text-sm text-muted hover:text-primary transition-colors">
-                       {{ child.label }}
-                     </NuxtLink>
-                   </li>
-                 </ul>
-              </div>
-           </div>
-
-           <!-- Column 2 -->
-           <div class="flex flex-col gap-6">
-              <div v-if="navigation?.items?.[3]"> <!-- Community -->
-                 <h3 class="font-semibold text-secondary mb-3">{{ navigation.items[3].label }}</h3>
-                 <ul class="space-y-1.5">
-                   <li v-for="child in navigation.items[3].children" :key="child.label">
-                     <NuxtLink :to="child.to" class="text-sm text-muted hover:text-primary transition-colors">
-                       {{ child.label }}
-                     </NuxtLink>
-                   </li>
-                 </ul>
-              </div>
-              <div> <!-- Documentation & More -->
-                 <h3 class="font-semibold text-secondary mb-3">Documentation</h3>
-                 <ul class="space-y-1.5">
-                   <li>
-                     <NuxtLink to="/docs/overview/introduction" class="text-sm text-muted hover:text-primary transition-colors">
-                       Introduction
-                     </NuxtLink>
-                   </li>
-                   <li>
-                     <NuxtLink to="/docs/overview/installation" class="text-sm text-muted hover:text-primary transition-colors">
-                       Installation
-                     </NuxtLink>
-                   </li>
-                 </ul>
-              </div>
-           </div>
-        </div>
+        <!-- Link columns. Built from navigation.yml, which has no child items, so the
+             old per-section columns rendered headings over empty lists. -->
+        <nav
+          aria-label="Footer"
+          class="lg:col-span-2 flex flex-row gap-16 lg:justify-end"
+        >
+          <div>
+            <h2 class="mb-3 text-sm font-semibold text-secondary">
+              Explore
+            </h2>
+            <ul class="space-y-1.5">
+              <li
+                v-for="item in navigation?.items"
+                :key="item.label"
+              >
+                <NuxtLink
+                  :to="item.to"
+                  class="text-sm text-toned transition-colors hover:text-primary"
+                >
+                  {{ item.label }}
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="mb-3 text-sm font-semibold text-secondary">
+              Documentation
+            </h2>
+            <ul class="space-y-1.5">
+              <li>
+                <NuxtLink
+                  to="/docs/overview/introduction"
+                  class="text-sm text-toned transition-colors hover:text-primary"
+                >
+                  Introduction
+                </NuxtLink>
+              </li>
+              <li>
+                <NuxtLink
+                  to="/docs/overview/installation"
+                  class="text-sm text-toned transition-colors hover:text-primary"
+                >
+                  Installation
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
+        </nav>
       </div>
-      
+
       <USeparator />
 
-      <div class="py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-muted">
+      <div class="py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-toned">
         <p>
           © {{ new Date().getFullYear() }} COMPAS Association, 
           <a href="https://github.com/compas-dev/compas/blob/main/LICENSE" target="_blank" rel="noopener" class="hover:text-highlighted underline decoration-dotted underline-offset-2">MIT License</a>
