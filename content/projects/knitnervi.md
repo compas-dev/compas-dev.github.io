@@ -8,7 +8,6 @@ image: "projects/knitnervi.avif"
 alt: "A blue knitted ribbed shell with a large oculus, raised on slender steel props outside a museum"
 url: "https://brg.ethz.ch/research/prototypes/745"
 credit: "Mariana Popescu"
-order: 8
 facts:
   - label: "Shell"
     value: "9.0 × 9.0 × 3.3 m"

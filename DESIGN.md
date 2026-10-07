@@ -120,12 +120,6 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.md}"
     padding: "6px 10px"
-  install-pill:
-    backgroundColor: "{colors.surface-sunken}"
-    textColor: "{colors.body-ink}"
-    typography: "{typography.code}"
-    rounded: "{rounded.md}"
-    padding: "8px 16px"
 ---
 
 # Design System: COMPAS
@@ -166,7 +160,7 @@ A two-color identity on a cool neutral slate ground: one saturated blue that mea
 The neutral ramp is Tailwind's `slate` — cool, faintly blue, sympathetic to both brand colors.
 
 - **Paper** (`#ffffff`): Default page and card background in the light theme.
-- **Surface Sunken** (`slate-100`): The footer ground and the install-pill fill; the only tonal recession in the system.
+- **Surface Sunken** (`slate-100`): The footer ground and the fill behind copyable snippets; the only tonal recession in the system.
 - **Border Hairline** (`slate-200`): Every rule, divider, card edge, and list separator.
 - **Muted Ink** (`slate-500`): Secondary text — descriptions, metadata, footer links, captions.
 - **Body Ink** (`slate-700`): Default body text in the light theme.
@@ -218,7 +212,7 @@ Breakpoints are Tailwind defaults: `sm` 640px, `md` 768px, `lg` 1024px, `xl` 128
 
 ### Named Rules
 
-**The Hairline Boundary Rule.** Sections are separated by a 1px `slate-200` rule, not by a background change. Tonal recession is reserved for the footer and the install pill; if every section has its own tint, the page becomes a stack of unrelated boxes.
+**The Hairline Boundary Rule.** Sections are separated by a 1px `slate-200` rule, not by a background change. Tonal recession is reserved for the footer and copyable snippets; if every section has its own tint, the page becomes a stack of unrelated boxes.
 
 **The Wide Bench Rule.** The 95rem container exists for evidence — photography, logo walls, package grids. Prose never fills it. If a text block is running to the full container width, it is missing a measure constraint.
 
@@ -287,12 +281,6 @@ Imagery ships in modern formats: AVIF with a WebP fallback for stills, AV1/WebM 
 - **Items:** Label typography with a leading Heroicon. Default muted ink; hover to highlighted; **active is COMPAS Blue**. Active state resolves on the route's first path segment, so a nested docs page keeps its top-level item lit.
 - **Mobile:** Below `sm` the menu collapses into the header's slide-over body panel, rendered vertically at full label size.
 - **Footer:** Sunken ground, multi-column link lists, hairline separator above the copyright row, MIT license link with a dotted underline.
-
-### Install Pill
-
-The signature component. A monospace command (`pip install compas`) on a sunken fill with a `rounded-md` corner, sitting at the end of the hero's action row, after the buttons, with a trailing ghost copy button that swaps its icon to a checkmark for 2000ms on success.
-
-It is the site's one piece of interaction that is also a piece of evidence: it shows how little it takes to start. Keep it in the hero's action row, after the buttons, never centered on its own line, and never style it as a code block — it is a control, not a listing.
 
 ## Do's and Don'ts
 

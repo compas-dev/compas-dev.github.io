@@ -83,7 +83,6 @@ jobs:
             echo "- [ ] The facts check out against the project page."
             echo "- [ ] The use of COMPAS is real and described accurately."
             echo "- [ ] The photo is real photography of the built work, and the rights and credit are in order."
-            echo "- [ ] Set \`order\` in the front matter if it should be featured on the homepage."
           } > body.md
 
           pr="$(gh pr list --head "$branch" --state open --json url --jq '.[0].url')"

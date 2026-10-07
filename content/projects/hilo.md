@@ -7,7 +7,6 @@ summary: "A research and living unit roofed by a thin concrete shell, cast on a 
 image: "projects/hilo.avif"
 alt: "A building corner topped by a curved, glazed concrete shell roof unit"
 url: "https://brg.ethz.ch/research/demonstrators/725"
-order: 4
 facts:
   - label: "Shell"
     value: "Double-curved, two-layered concrete"

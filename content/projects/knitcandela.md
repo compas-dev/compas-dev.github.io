@@ -7,7 +7,6 @@ summary: "A thin, sinuous concrete shell built on a knitted formwork that travel
 image: "projects/knitcandela.avif"
 alt: "A woman standing inside a sweeping concrete shell lined with a purple knitted textile"
 url: "https://brg.ethz.ch/research/prototypes/742"
-order: 5
 facts:
   - label: "Shell"
     value: "5.8 × 5.8 × 4.1 m"

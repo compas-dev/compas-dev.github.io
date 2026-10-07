@@ -51,10 +51,27 @@ const features = [
 
 const { data: home } = await useAsyncData("home", () => queryCollection("home").first());
 
-// Projects with an `order` are featured here, in that order; /projects lists all.
-const { data: projects } = await useAsyncData("home-projects", () =>
-  queryCollection("projects").where("order", "IS NOT NULL").order("order", "ASC").limit(8).all(),
+// Eight projects (two rows on desktop), a different eight on every visit; /projects lists all.
+// The page is prerendered, so the draw happens in the browser: the server renders the eight
+// newest (also what visitors without JavaScript see), and the client swaps in a random eight
+// once mounted. The section sits below the fold, so the swap is not seen.
+const FEATURED = 8;
+const { data: allProjects } = await useAsyncData("home-projects", () =>
+  queryCollection("projects").select("path", "title", "place", "year", "by", "summary", "image", "alt", "credit").all(),
 );
+const drawn = ref<NonNullable<typeof allProjects.value> | null>(null);
+const projects = computed(
+  () => drawn.value ?? [...(allProjects.value ?? [])].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title)).slice(0, FEATURED),
+);
+onMounted(() => {
+  // Fisher–Yates over a copy.
+  const pool = [...(allProjects.value ?? [])];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+  }
+  drawn.value = pool.slice(0, FEATURED);
+});
 
 // GitHub issue form; the made-with-compas workflow turns a submission into a PR.
 const submitProjectUrl = "https://github.com/compas-dev/compas.dev/issues/new?template=made-with-compas.yml";
@@ -105,8 +122,6 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
       :description="description"
       orientation="horizontal"
     >
-      <!-- The install pill closes the hero's action row (DESIGN.md, Install Pill):
-           a control, not a code listing. -->
       <template #links>
         <UButton
           v-bind="quicknav[0]"
@@ -116,17 +131,6 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
           v-bind="quicknav[1]"
           size="xl"
         />
-        <div class="flex h-11 items-center gap-2 rounded-md border border-default bg-muted pr-1 pl-3 font-mono text-sm text-toned">
-          <UIcon
-            name="i-heroicons-command-line"
-            class="size-5 shrink-0 text-muted"
-          />
-          <code>pip install compas</code>
-          <CCopyButton
-            text="pip install compas"
-            aria-label="Copy the install command"
-          />
-        </div>
       </template>
       <NuxtPicture
         src="compas_hero.avif"
@@ -205,16 +209,16 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
             :img-attrs="{ alt: 'Blender with a COMPAS script in the text editor that loads a mesh and draws it in the 3D viewport', loading: 'lazy', class: 'w-full h-auto' }"
           />
           <NuxtPicture
-            src="home/jupyter.avif"
+            src="home/web-viewer.avif"
             width="2048"
             height="1326"
             sizes="100vw lg:35vw"
             class="col-start-1 row-start-1 mt-[30%] w-[64%] justify-self-end"
-            :img-attrs="{ alt: 'A JupyterLite notebook in the browser showing a COMPAS model of a cross vault', loading: 'lazy', class: 'w-full h-auto' }"
+            :img-attrs="{ alt: 'The COMPAS ThreeJS viewer in a browser window, showing the same mesh in COMPAS blue', loading: 'lazy', class: 'w-full h-auto' }"
           />
         </div>
         <figcaption class="mt-2 text-sm text-muted">
-          The same Python in Blender, and in a JupyterLite notebook running in the browser.
+          The same mesh in Blender, and in the COMPAS ThreeJS viewer in the browser.
         </figcaption>
       </figure>
     </UPageSection>
@@ -245,11 +249,15 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
         <NuxtLink
           to="/projects"
           class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
-        >All projects</NuxtLink>
+        >See more projects</NuxtLink>
         <a
           :href="submitProjectUrl"
           class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
         >Submit your project</a>
+        <NuxtLink
+          to="/docs/cite/show-it-on-your-project"
+          class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
+        >Already using COMPAS? Show it on your project</NuxtLink>
       </div>
     </UPageSection>
 
@@ -484,19 +492,6 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
         </p>
       </div>
 
-    </UPageSection>
-
-    <USeparator />
-
-    <UPageSection
-      v-if="home?.showcase"
-      :title="home.showcase.title"
-      :description="home.showcase.description"
-    >
-      <CShowcase
-        :citation="home.showcase.citation"
-        :submit-url="submitProjectUrl"
-      />
     </UPageSection>
   </UPage>
 </template>

@@ -196,17 +196,6 @@ const home = defineCollection({
         url: z.string().url().optional(),
       })),
     }),
-    // "Show it on your project": the badge generator and how to cite COMPAS.
-    showcase: z.object({
-      title: z.string(),
-      description: z.string(),
-      citation: z.object({
-        // Concept DOI: always resolves to the latest release on Zenodo.
-        doi: z.string(),
-        apa: z.string(),
-        bibtex: z.string(),
-      }),
-    }),
     // Sponsorship is a separate programme from membership. Shown inside the
     // Association close: named sponsors per tier, and the open tiers as one invitation.
     sponsors: z.object({
@@ -226,7 +215,7 @@ const home = defineCollection({
 });
 
 // "Made with COMPAS": one Markdown file per built project. The body holds the
-// project page; the homepage shows the projects in `order`. New entries usually
+// project page; the homepage shows a random eight of them. New entries usually
 // arrive as pull requests from the submission form (.github/ISSUE_TEMPLATE).
 const projects = defineCollection({
   type: "page",
@@ -243,8 +232,6 @@ const projects = defineCollection({
     // The project's own page, linked from ours.
     url: z.string().url(),
     credit: z.string().optional(),
-    // Homepage position; projects without it are listed on /projects only.
-    order: z.number().int().optional(),
     facts: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
     credits: z.string().optional(),
     // GitHub owner/repository of the project's code, if public.

@@ -7,7 +7,6 @@ summary: "A vertical habitat for plants. Four robots assembled its timber pods a
 image: "projects/semiramis.avif"
 alt: "Timber planter pods stacked on slender columns above a street, planted with trees and shrubs"
 url: "https://gramaziokohler.arch.ethz.ch/web/e/projekte/409.html"
-order: 1
 facts:
   - label: "Height"
     value: "22.5 m without vegetation"

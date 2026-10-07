@@ -7,7 +7,6 @@ summary: "An arched footbridge of 3D-printed concrete blocks, assembled without 
 image: "projects/striatus.avif"
 alt: "A grey arched concrete footbridge with timber steps in a tree-lined garden, people walking beneath it"
 url: "https://brg.ethz.ch/research/prototypes/744"
-order: 2
 facts:
   - label: "Footprint"
     value: "16 × 12 m"

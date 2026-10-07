@@ -203,7 +203,6 @@ async function main() {
     `url: ${yamlString(url)}`,
     ...(credit ? [`credit: ${yamlString(credit)}`] : []),
     ...(repo ? [`repo: ${yamlString(repo)}`] : []),
-    // Featured on the homepage only when a maintainer sets `order`.
     `submission: ${issue.number}`,
     "---",
     "",

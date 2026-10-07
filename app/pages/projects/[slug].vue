@@ -7,9 +7,11 @@ if (!project.value) {
   throw createError({ statusCode: 404, statusMessage: "Project not found", fatal: true });
 }
 
-// A few other projects to keep exploring, featured ones first.
-const { data: more } = await useAsyncData(`project-more-${route.path}`, () =>
-  queryCollection("projects").where("path", "<>", route.path).order("order", "ASC").limit(4).all(),
+// A few other projects to keep exploring: the newest, sorted as on /projects.
+const { data: more } = await useAsyncData(
+  `project-more-${route.path}`,
+  () => queryCollection("projects").where("path", "<>", route.path).all(),
+  { transform: (all) => [...all].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title)).slice(0, 4) },
 );
 
 const img = useImage();

@@ -58,23 +58,6 @@ testimonials:
       organization: Terrestrial
       portrait: people/jelle-feringa.avif
 
-showcase:
-  title: Show it on your project
-  description: Mark your repository as made with COMPAS, and cite it in your papers.
-  citation:
-    doi: 10.5281/zenodo.2594510
-    # Authors follow the Zenodo record. Its full list is generated from GitHub
-    # contributors until compas-dev/compas adds a CITATION.cff.
-    apa: Van Mele, T., Casas, G., Kasirer, C., Rust, R., et al. COMPAS [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.2594510
-    bibtex: |
-      @software{compas,
-        author    = {Van Mele, Tom and Casas, Gonzalo and Kasirer, Chen and Rust, Romana and others},
-        title     = {{COMPAS}},
-        publisher = {Zenodo},
-        doi       = {10.5281/zenodo.2594510},
-        url       = {https://doi.org/10.5281/zenodo.2594510}
-      }
-
 sponsors:
   invitation_url: https://github.com/sponsors/compas-dev
   tiers:

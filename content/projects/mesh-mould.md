@@ -7,7 +7,6 @@ summary: "A mobile robot bends and welds steel rebar into a mesh that is both th
 image: "projects/mesh-mould.avif"
 alt: "A worker walking past a tracked robot that stands beside a tall, twisting steel mesh it has fabricated"
 url: "https://gramaziokohler.arch.ethz.ch/web/e/forschung/316.html"
-order: 6
 facts:
   - label: "Material"
     value: "6 mm steel rebar"

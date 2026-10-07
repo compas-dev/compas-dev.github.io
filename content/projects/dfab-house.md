@@ -5,9 +5,9 @@ year: 2018
 by: "Gramazio Kohler Research, ETH Zurich"
 summary: "Cooperating robots assembled the six timber modules of the house's two upper floors from 487 beams."
 image: "projects/dfab-house.avif"
-alt: "Two researchers working beneath a robot arm that is assembling a large timber frame module in a laboratory"
+alt: "The upper floors of DFAB HOUSE at night, a faceted translucent facade glowing above a glazed storey"
 url: "https://gramaziokohler.arch.ethz.ch/web/e/forschung/311.html"
-order: 3
+credit: "NCCR Digital Fabrication"
 facts:
   - label: "Modules"
     value: "6, prefabricated in the lab"

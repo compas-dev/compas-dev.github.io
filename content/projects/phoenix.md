@@ -7,7 +7,6 @@ summary: "Striatus 2.0. A permanent footbridge of 3D-printed concrete blocks, as
 image: "projects/phoenix.avif"
 alt: "Two people sitting on the grass in front of a curving concrete footbridge with steel railings"
 url: "https://brg.ethz.ch/research/demonstrators/728"
-order: 7
 facts:
   - label: "Built from"
     value: "Partly recycled Striatus blocks"

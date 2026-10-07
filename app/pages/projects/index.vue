@@ -1,6 +1,9 @@
 <script setup lang="ts">
 const { data: home } = await useAsyncData("home", () => queryCollection("home").first());
-const { data: projects } = await useAsyncData("projects-all", () => queryCollection("projects").order("order", "ASC").order("year", "DESC").all());
+// Newest first; projects from the same year in alphabetical order.
+const { data: projects } = await useAsyncData("projects-all", () => queryCollection("projects").all(), {
+  transform: (all) => [...all].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title)),
+});
 
 const title = computed(() => home.value?.projects.title ?? "Made with COMPAS");
 usePageSeo(title, () => home.value?.projects.description);
