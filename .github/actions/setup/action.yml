@@ -1,0 +1,18 @@
+name: Setup
+description: Node 22 with the npm that writes package-lock.json, and dependencies installed.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      with:
+        node-version: 22
+        cache: npm
+    # Node 22 ships npm 10, which cannot read a lockfile written by npm 11+
+    # (it rebuilds the tree the old way and reports phantom "Missing:" entries).
+    # Keep this matching the npm that writes package-lock.json.
+    - run: npm i -g npm@12
+      shell: bash
+    # sharp and resvg ship prebuilt binaries; postinstall's `nuxt prepare` is only needed to build the site.
+    - run: npm ci --ignore-scripts
+      shell: bash

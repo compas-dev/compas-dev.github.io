@@ -1,0 +1,41 @@
+name: News pull request
+description: Validate content/news, force-push it to a branch and open or retitle that branch's pull request.
+
+inputs:
+  branch:
+    required: true
+  title:
+    description: Pull request title and commit message.
+    required: true
+  body:
+    description: Pull request body, used when the pull request is created.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - run: npm run check:news
+      shell: bash
+
+    - shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+        TITLE: ${{ inputs.title }}
+        BODY: ${{ inputs.body }}
+      run: |
+        set -euo pipefail
+        git add -A content/news app/assets/images/news
+        git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout -b "$BRANCH"
+        git commit -m "$TITLE"
+        git push --force origin "$BRANCH"
+
+        pr="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')"
+        if [ -n "$pr" ]; then
+          gh pr edit "$pr" --title "$TITLE"
+        else
+          gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY"
+        fi

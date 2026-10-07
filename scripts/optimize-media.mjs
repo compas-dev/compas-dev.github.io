@@ -30,17 +30,16 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { MAX_IMAGE_WIDTH, WEBP_QUALITY, slugify } from "./news.mjs";
 
 const execFileAsync = promisify(execFile);
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const MAX_IMAGE_WIDTH = 2400; // enough for a 2x retina hero inside the 95rem container
 const MAX_VIDEO_WIDTH = 1920;
 const POSTER_WIDTH = 1600;
 
 const AVIF_QUALITY = 50; // AVIF holds up far lower than JPEG; 50 is visually clean on photography
-const WEBP_QUALITY = 80;
 const AV1_CRF = 32;
 const H264_CRF = 26;
 
@@ -88,15 +87,6 @@ function isCurrent(sourcePath, outputPaths, mode = "all") {
   const sourceMtime = fs.statSync(sourcePath).mtimeMs;
   const fresh = (outputPath) => fs.existsSync(outputPath) && fs.statSync(outputPath).mtimeMs >= sourceMtime;
   return mode === "any" ? outputPaths.some(fresh) : outputPaths.every(fresh);
-}
-
-function slugify(basename) {
-  return basename
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }
 
 function walk(dir, files = []) {
@@ -408,6 +398,7 @@ function selfTest() {
   assert.equal(slugify("HiLo - NEST2"), "hilo-nest2");
   assert.equal(slugify("rdk$0400-0400-E587D1C7"), "rdk-0400-0400-e587d1c7");
   assert.equal(slugify("design++"), "design");
+  assert.equal(slugify("Zürich Workshop: COMPAS 2.0!"), "zurich-workshop-compas-2-0");
 
   assert.equal(formatBytes(512), "512 B");
   assert.equal(formatBytes(60283513), "57.5 MB");

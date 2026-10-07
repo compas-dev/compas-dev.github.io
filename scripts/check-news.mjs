@@ -10,13 +10,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { TYPE_FOLDERS } from "./news.mjs";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NEWS_DIR = path.resolve(ROOT_DIR, "content/news");
 const IMAGE_DIR = path.resolve(ROOT_DIR, "app/assets/images"); // must match `image.dir` in nuxt.config.ts
-
-// Keep in sync with the `news` collection schema in content.config.ts.
-const TYPE_FOLDERS = { Release: "releases", Event: "events", Announcement: "announcements" };
 
 // No dots in the stem: Nitro's prerender crawler reads a trailing `.1` as a file
 // extension and skips the route, so a dotted slug 404s on the static deploy.

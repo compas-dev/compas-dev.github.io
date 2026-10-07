@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
+import { TYPE_FOLDERS } from "./news.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -157,7 +158,8 @@ async function renderWebp(svg, outputPath, outputWidth) {
   await sharp(pixels, { raw: { width, height, channels: 4 } }).webp({ quality: 85 }).toFile(outputPath);
 }
 
-const outDir = path.resolve(ROOT_DIR, "app/assets/images/news/releases");
+const folder = TYPE_FOLDERS.Release;
+const outDir = path.resolve(ROOT_DIR, "app/assets/images/news", folder);
 fs.mkdirSync(outDir, { recursive: true });
 
 const cardSvg = createSvg(CANVAS_W, CANVAS_H);
@@ -171,7 +173,7 @@ title: COMPAS ${version}
 description: ${JSON.stringify(summary)}
 date: ${isoDate}
 type: Release
-image: /news/releases/${slug}.webp
+image: /news/${folder}/${slug}.webp
 author: COMPAS Association
 ---
 
@@ -180,7 +182,7 @@ ${body}
 [Full release notes on GitHub](https://github.com/compas-dev/compas/releases/tag/v${version}){target="_blank" rel="noopener"}
 `;
 
-const newsDir = path.resolve(ROOT_DIR, "content/news/releases", isoDate.slice(0, 4));
+const newsDir = path.resolve(ROOT_DIR, "content/news", folder, isoDate.slice(0, 4));
 fs.mkdirSync(newsDir, { recursive: true });
 const mdOut = safeJoin(newsDir, `${slug}.md`);
 fs.writeFileSync(mdOut, md, "utf8");

@@ -6,8 +6,7 @@
 #   Event        -> content/news/events/<year>/
 #   Announcement -> content/news/announcements/<year>/
 #
-# The folder year must match the `date` year, and the filename must be lowercase
-# letters, digits, dots and dashes only. Run `npm run check:news` to verify.
+# The folder year must match the `date` year. Run `npm run check:news` to verify.
 title: Post title
 description: One sentence shown on the news index card.
 date: 2026-01-01
