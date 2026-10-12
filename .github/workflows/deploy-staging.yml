@@ -37,7 +37,12 @@ jobs:
 
       # The setup action skips install scripts; Nuxt Content needs better-sqlite3's native binding.
       - run: npm rebuild better-sqlite3
+      # Annotation proxies (MarkLayer) rewrite <script> tags but not the chunks Nuxt imports
+      # at runtime from /_nuxt/, which then 404 on the proxy's origin and Nuxt shows a 500.
+      # Absolute asset URLs avoid that. Only for main: previews live on their own hosts.
       - run: npm run generate
+        env:
+          NUXT_APP_CDN_URL: ${{ github.ref == 'refs/heads/main' && 'https://staging.compas.dev' || '' }}
 
       - name: Keep staging out of search engines
         run: |
