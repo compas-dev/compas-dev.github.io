@@ -35,6 +35,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
 
+      # The setup action skips install scripts; Nuxt Content needs better-sqlite3's native binding.
+      - run: npm rebuild better-sqlite3
       - run: npm run generate
 
       - name: Keep staging out of search engines
