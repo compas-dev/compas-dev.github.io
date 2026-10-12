@@ -246,10 +246,11 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
       </ul>
 
       <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-        <NuxtLink
+        <UButton
+          label="See more projects"
           to="/projects"
-          class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
-        >See more projects</NuxtLink>
+          size="xl"
+        />
         <a
           :href="submitProjectUrl"
           class="text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
