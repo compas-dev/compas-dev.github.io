@@ -1,0 +1,110 @@
+# Pathways on the Packages page: start from a goal, then the packages to combine for it.
+#
+# Each pathway names its packages in the order they come into play, says in one line
+# what each one contributes, and points to built projects (content/projects/*.md) that
+# combined them. Keep the roles factual: they are read by people choosing what to learn.
+# Packages are referenced by name and must have a file in content/packages/.
+
+title: Pathways
+items:
+  - id: web
+    goal: Show a model in the browser, or turn it into a configurator
+    summary: Put a model in front of a client in a web browser, with no CAD software on their side, and add sliders and buttons that rebuild the geometry, so a parametric model becomes a small app you can build into your own website.
+    steps:
+      - package: compas_threejs
+        role: Runs a browser viewer for COMPAS geometry from Python, with sliders, buttons, menus and fields that call back into your script.
+      - package: compas_pb
+        role: Serializes COMPAS data with Protocol Buffers, the format the viewer and its web clients exchange.
+      - package: compas_threejs_ts
+        role: Embeds the same viewer in your own web app, as a TypeScript library.
+      - package: compas_pb_ts
+        role: Reads and writes COMPAS data in TypeScript, so a web app and Python exchange the same geometry.
+    install:
+      - pip install compas_threejs
+      - npm install @compas-dev/compas-threejs-ts @gramaziokohler/compas-pb-ts
+    figure:
+      src: home/web-viewer.avif
+      alt: The COMPAS ThreeJS viewer in a browser window, showing a mesh in COMPAS blue
+      caption: The COMPAS ThreeJS viewer, running from a Python script.
+
+  - id: robotic-fabrication
+    goal: Plan and run robotic fabrication
+    summary: Model the robot cell, plan the robot's motion, and send it to the controller of a real robot.
+    steps:
+      - package: compas_robots
+        role: Describes robots, their links, joints and geometry, as COMPAS data.
+      - package: compas_fab
+        role: Plans the robot's motion for a fabrication task, through planning backends such as ROS and MoveIt.
+      - package: compas_rrc
+        role: Sends the motion to ABB robots and controls them online from Python.
+    projects: [semiramis, impact-printing, tor-alva]
+
+  - id: robotic-printing
+    goal: 3D-print with robots
+    summary: Slice a shape into print paths and stream them to the robot that prints it.
+    steps:
+      - package: compas_slicer
+        role: Turns a shape into print paths for robotic 3D printing, planar or following the surface.
+      - package: compas_rrc
+        role: Streams the paths to an ABB robot and controls the print.
+    projects: [eggshell-pavilion, fluid-forms, gelateria-mulegns]
+
+  - id: timber
+    goal: Design and fabricate timber structures
+    summary: Model beams and their joints, generate the data for CNC machines, and guide the assembly.
+    steps:
+      - package: compas_timber
+        role: Models beams and their joints, and generates machine-agnostic fabrication data for CNC machines.
+      - package: compas_cadwork
+        role: Connects the timber model to cadwork, the CAD software of timber construction.
+      - package: compas_xr
+        role: Guides the people assembling the structure with augmented reality.
+    projects: [hardleaf, caschlatsch]
+
+  - id: ar-assembly
+    goal: Guide assembly with augmented reality
+    summary: Bring the digital model to the people building, so they see where each element goes and how far the work has come.
+    steps:
+      - package: compas_xr
+        role: Shares the model with mobile devices for human–machine collaborative assembly.
+      - package: compas_timber
+        role: Provides the model of the elements to assemble, when the structure is timber.
+    projects: [caschlatsch, dafnes-skin, sybil]
+
+  - id: form-finding
+    goal: Form-find shells, vaults and cable nets
+    summary: Find structural forms in equilibrium, from funicular vaults in compression to cable nets in tension.
+    steps:
+      - package: compas_tna
+        role: Finds funicular forms for vaults and shells in compression, with Thrust Network Analysis.
+      - package: compas_fd
+        role: Form-finds cable nets and membranes with the force density method, under constraints.
+      - package: compas-FoFin
+        role: Brings form finding into Rhino as a plugin, for tension, compression and mixed structures.
+    projects: [hilo, knitcandela, striatus]
+
+  - id: block-assemblies
+    goal: Design stable block assemblies
+    summary: Model an assembly of discrete blocks and check that it stands.
+    steps:
+      - package: compas_assembly
+        role: Represents an assembly of blocks and the interfaces between them.
+      - package: compas_cra
+        role: Checks the stability of complex block assemblies with coupled rigid-block analysis.
+      - package: compas_rbe
+        role: Computes the equilibrium of assemblies of rigid blocks.
+    projects: [striatus]
+
+  - id: geometry
+    goal: Work with solids, NURBS and meshes anywhere
+    summary: Use robust geometry kernels from plain Python, with or without a CAD application.
+    steps:
+      - package: compas_occ
+        role: Solid modelling and NURBS with the Open CASCADE kernel.
+      - package: compas_cgal
+        role: Robust mesh operations, such as booleans and remeshing, from CGAL.
+      - package: compas_gmsh
+        role: Meshes geometry with Gmsh, for example for finite element analysis.
+      - package: compas_nurbs
+        role: NURBS curves and surfaces for COMPAS.
+    projects: [acoustic-panel-system]

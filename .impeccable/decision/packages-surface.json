@@ -1,0 +1,70 @@
+{
+  "title": "Packages page: choose the structure",
+  "question": "The COMPAS design system stays as it is; these three cards differ in how the 73 packages are organised. Lock one, steer it, or re-roll.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "The Section Drawing",
+      "kicker": "THE ROLL",
+      "lineage": "architectural building sections, read bottom to top",
+      "thesis": "The ecosystem drawn as a building section: compas is the foundation slab, applications the top floor.",
+      "palette": ["#0092D2", "#294552", "#ffffff", "#e2e8f0"],
+      "materials": ["hairline section rules", "storey labels and levels", "package names as room tags"],
+      "viewport": "A full-width section: five storeys (core, foundation, domain, visualizers, applications) with level marks on the left and packages as tagged rooms; tooling sits in a side annex.",
+      "risk": "The metaphor must stay a drawing convention, not an illustration, or it turns into decoration.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "title + lede", "x": 0, "y": 0, "w": 7, "h": 2},
+        {"label": "find: name, host, discipline", "x": 7, "y": 0, "w": 5, "h": 2},
+        {"label": "Applications floor", "x": 1, "y": 2, "w": 9, "h": 1},
+        {"label": "Visualizers floor", "x": 1, "y": 3, "w": 9, "h": 1},
+        {"label": "Domain extensions floors", "x": 1, "y": 4, "w": 9, "h": 3},
+        {"label": "Foundation floor", "x": 1, "y": 7, "w": 9, "h": 1},
+        {"label": "compas slab", "x": 1, "y": 8, "w": 9, "h": 1, "accent": true},
+        {"label": "levels", "x": 0, "y": 2, "w": 1, "h": 7},
+        {"label": "tooling annex", "x": 10, "y": 2, "w": 2, "h": 7}
+      ]}
+    },
+    {
+      "id": "stack",
+      "label": "The Dependency Stack",
+      "lineage": "Mission Control's ecosystem view, in the site's own language",
+      "thesis": "Tiered bands from core up to applications, and hovering a package lights up what it builds on and what builds on it.",
+      "palette": ["#0092D2", "#294552", "#ffffff", "#e2e8f0"],
+      "materials": ["band rows with tier labels", "package chips with version", "trace highlight in blue"],
+      "viewport": "Filter row on top (discipline chips, Rhino/Grasshopper/Blender, search), then six bands, each a labelled row of package chips; selecting one dims the rest and traces its links.",
+      "risk": "Familiar from Mission Control itself; the page earns its place through the per-package pages and the filters.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "title + lede", "x": 0, "y": 0, "w": 12, "h": 2},
+        {"label": "discipline + host filters, search", "x": 0, "y": 2, "w": 12, "h": 1},
+        {"label": "tier", "x": 0, "y": 3, "w": 2, "h": 1},
+        {"label": "Applications", "x": 2, "y": 3, "w": 10, "h": 1},
+        {"label": "tier", "x": 0, "y": 4, "w": 2, "h": 1},
+        {"label": "Visualizers", "x": 2, "y": 4, "w": 10, "h": 1},
+        {"label": "tier", "x": 0, "y": 5, "w": 2, "h": 2},
+        {"label": "Domain extensions", "x": 2, "y": 5, "w": 10, "h": 2, "accent": true},
+        {"label": "Foundation", "x": 2, "y": 7, "w": 10, "h": 1},
+        {"label": "Core", "x": 2, "y": 8, "w": 10, "h": 1},
+        {"label": "Tooling", "x": 2, "y": 9, "w": 10, "h": 1}
+      ]}
+    },
+    {
+      "id": "compass",
+      "label": "The Compass Map",
+      "lineage": "the COMPAS mark itself: a centre and its bearings",
+      "thesis": "compas at the centre, rings outward by tier, disciplines as bearings around the dial.",
+      "palette": ["#0092D2", "#294552", "#ffffff", "#e2e8f0"],
+      "materials": ["concentric hairline rings", "bearing ticks per discipline", "package labels on the rings"],
+      "viewport": "A large dial on the left with compas at its centre and packages placed on rings; a list on the right mirrors the selection, so every package stays readable as text.",
+      "risk": "73 labels on a dial get crowded; on phones it has to collapse into the list.",
+      "wireframe": {"cols": 12, "rows": 10, "regions": [
+        {"label": "title + lede", "x": 0, "y": 0, "w": 12, "h": 2},
+        {"label": "dial: rings by tier, bearings by discipline", "x": 0, "y": 2, "w": 7, "h": 8, "accent": true},
+        {"label": "filters", "x": 7, "y": 2, "w": 5, "h": 1},
+        {"label": "selected discipline: package list", "x": 7, "y": 3, "w": 5, "h": 7}
+      ]}
+    }
+  ],
+  "reroll": true,
+  "steer": true,
+  "buildPath": {"value": "code", "toggle": false}
+}

@@ -43,7 +43,7 @@ The project also runs public events that drive traffic in bursts: the General As
 
 ## Capabilities and Constraints
 
-**Confirmed functionality of the site:** marketing home page; documentation section (Nuxt Content, file-based, with a shadow content tree for platform-specific installation pages); a packages index driven by per-package YAML specs with GitHub metadata fetched via Octokit; a news/release-notes section; an Association page covering mission, board, and working groups; light and dark themes.
+**Confirmed functionality of the site:** marketing home page; documentation section (Nuxt Content, file-based, with a shadow content tree for platform-specific installation pages); a packages index: per-package YAML specs decide what is listed, and Mission Control's data.json adds tiers, releases, platform support and dependencies at build time; a news/release-notes section; an Association page covering mission, board, and working groups; light and dark themes.
 
 **Structural authority.** The current implementation and the Figma sketches in `__temp/_stuff_for_website/figma-sketches/` are the authority on structure and information architecture. Every other document in `__temp` — the Webflow-era briefs, table of contents, meeting minutes, and content drafts — is a source of content, context, and ideas only. Nothing in that material is a mandate to restructure. This is a standing instruction from the maintainers, not an inference.
 

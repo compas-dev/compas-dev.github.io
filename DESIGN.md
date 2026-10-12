@@ -275,6 +275,13 @@ Imagery ships in modern formats: AVIF with a WebP fallback for stills, AV1/WebM 
 - **Focus:** Ring shifts to COMPAS Blue at 2px inset. The focus ring is the only place blue appears without being clicked, and it must never be removed.
 - **Pairing:** Inputs sit flush beside their submit button with an 8px gap (the footer newsletter form is canonical).
 
+### Package Chips and the Trace
+
+- **Chip:** a package identifier as a link, in Roboto Mono at `0.875rem`, not uppercased, with the latest version in muted Roboto beside it. House corner, 1px hairline, no fill at rest; hover fills with the elevated surface. Archived packages get a dashed edge and a struck-through name. Chips are the unit of every package list, on the index and on package pages.
+- **Stack band:** a tier is a hairline-ruled row, not a box: the tier name (uppercase mono, Graphite) and a one-line role in a 15rem column, the chips flowing beside it. Bands read from the core down, each building on the ones above it.
+- **Pathway rail:** on the Packages page, the packages of a goal in the order they come into play: a vertical hairline rail with a small Graphite node per step, each step a chip with its one-line role beneath. Built projects that combined them sit beside it as photographs, so a list of identifiers is always paired with real work.
+- **Trace:** pointing at or focusing a chip marks its links and dims the rest to 55%. What it builds on takes a COMPAS Blue edge, what builds on it a Graphite edge; the chip itself also gets the 10% blue fill. Labels stay in highlighted ink, because blue text on paper fails contrast at chip size. A readout above the stack names the links in words, so the colours are never the only carrier; it sticks under the header from `lg` up and scrolls away on smaller screens, where a tap opens the package page instead.
+
 ### Navigation
 
 - **Header:** 64px tall, sticky, hairline bottom border, paper ground. Wordmark image left at 36px; menu and theme toggle right.

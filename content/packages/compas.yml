@@ -1,13 +1,12 @@
 name: compas
-description: The core library of the COMPAS framework
-image:
-keywords:
-repo: compas
 org: compas-dev
-docs: https://compas.dev/compas
-tags:
-category:
-type: framework
-license: MIT
-status:
-version:
+docs: https://compas.dev/compas/
+description: The core library of the COMPAS framework.
+# Integrations that ship inside the core library rather than as packages of their own.
+includes:
+  - name: compas_rhino
+    description: Interoperability with Rhino and RhinoCommon.
+  - name: compas_ghpython
+    description: Interoperability with Grasshopper.
+  - name: compas_blender
+    description: Interoperability with Blender.

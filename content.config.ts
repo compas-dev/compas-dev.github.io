@@ -257,23 +257,52 @@ const members = defineCollection({
   }),
 });
 
+// The Packages page: one file per package. A file's presence decides that the package
+// is listed; Mission Control's data.json adds the live facts (tier, discipline, latest
+// release, Python versions, CAD integrations, dependencies) when the site is built.
+// `node scripts/packages-from-mission-control.mjs` creates files for newly tracked
+// repositories and never overwrites an existing one.
 const packages = defineCollection({
   type: "data",
   source: "packages/*.yml",
   schema: z.object({
+    // Repository name, as in Mission Control.
     name: z.string(),
-    description: z.string(),
-    image: z.string().optional(),
-    keywords: z.array(z.string()).optional(),
-    repo: z.string(),
+    // GitHub owner of the repository.
     org: z.string(),
     docs: z.string().url().optional(),
-    tags: z.array(z.string()).optional(),
-    category: z.string().optional(),
-    type: z.enum(["framework", "extension"]),
-    license: z.string().optional(),
-    status: z.string().optional(),
-    version: z.string().optional(),
+    // Replaces Mission Control's description (the GitHub one) when set.
+    description: z.string().optional(),
+    // Modules that ship inside this package rather than as packages of their own.
+    includes: z.array(z.object({ name: z.string(), description: z.string() })).optional(),
+  }),
+});
+
+// The Packages page opens with pathways: a goal, the packages to combine for it, and
+// built projects that did. See content/pathways.yml.
+const pathways = defineCollection({
+  type: "data",
+  source: "pathways.yml",
+  schema: z.object({
+    title: z.string(),
+    items: z.array(z.object({
+      // Anchor on the Packages page.
+      id: z.string(),
+      goal: z.string(),
+      summary: z.string(),
+      steps: z.array(z.object({
+        // A package name with a file in content/packages/.
+        package: z.string(),
+        role: z.string(),
+      })),
+      // Slugs of content/projects/*.md.
+      projects: z.array(z.string()).default([]),
+      // Install lines, when the ones derived from the packages are not right (for
+      // example npm packages, or a package Mission Control lists without a release).
+      install: z.array(z.string()).optional(),
+      // An image for a pathway with no built project to show yet. Relative to app/assets/images.
+      figure: z.object({ src: z.string(), alt: z.string(), caption: z.string() }).optional(),
+    })),
   }),
 });
 
@@ -311,6 +340,7 @@ export default defineContentConfig({
     projects: projects,
     members: members,
     packages: packages,
+    pathways: pathways,
     news: news,
   },
 });

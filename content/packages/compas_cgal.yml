@@ -1,13 +1,4 @@
 name: compas_cgal
-description: Python bindings for specific parts of CGAL generated with nanobind.
-image:
-keywords:
-repo: compas_cgal
 org: compas-dev
-docs: https://compas.dev/compas_cgal
-tags:
-category:
-type: framework
-license: MIT
-status:
-version:
+docs: https://compas.dev/compas_cgal/
+description: Python bindings for specific parts of CGAL generated with nanobind.

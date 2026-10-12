@@ -1,13 +1,4 @@
 name: compas_libigl
-description: Python bindings for specific parts of libigl generated with nanobind.
-image:
-keywords:
-repo: compas_libigl
 org: compas-dev
-docs: https://compas.dev/compas_libigl
-tags:
-category:
-type: framework
-license: MIT
-status:
-version:
+docs: https://compas.dev/compas_libigl/
+description: Python bindings for specific parts of libigl generated with nanobind.
