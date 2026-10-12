@@ -24,6 +24,9 @@ export default defineNuxtConfig({
     },
   },
 
+  // Replaces @nuxt/image's /_ipx handler, which hangs `nuxt generate`. See server/ipx.ts.
+  serverHandlers: [{ route: "/_ipx/**", handler: "~~/server/ipx.ts" }],
+
   mdc: {
     // components: {
     //   prose: true,
@@ -37,9 +40,6 @@ export default defineNuxtConfig({
   },
 
   app: {
-    // Staging sub-path on GitHub Pages. It is public, not secret: anyone reading the
-    // repo can see it. Set to "/" when this build replaces compas.dev.
-    baseURL: "/thmd9hufg8eg28v94dknpxbuy8a6z/",
     head: {
       htmlAttrs: {
         lang: "en",

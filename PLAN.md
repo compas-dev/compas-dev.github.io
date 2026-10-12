@@ -243,7 +243,9 @@ The "Professional Service Partners" card is removed (2026-10-03): no provider ca
 - `compas-dev/compas` has no `CITATION.cff`, so Zenodo's author list is GitHub handles and duplicates. Adding one fixes every future citation.
 - Switch on the MailerLite newsletter form `153208783338735128` (the footer posts to it).
 
-### Static build ships no images — blocker, found 2026-10-04
+### Static build ships no images — fixed 2026-10-12
+
+**Fixed.** Two causes. The `app.baseURL` prefix (below) was one; it is gone now that the site builds at `/`. The other: @nuxt/image's `/_ipx` handler wraps IPX 4 beta in a Node middleware (`srvx/node`), and under the prerenderer's mock request it never settles, so `nuxt generate` stopped silently mid-crawl (exit 0, no `_nuxt/`, no images). [server/ipx.ts](server/ipx.ts) replaces that handler and calls IPX's fetch handler directly. `nuxt generate` now writes 117 pages and all 982 image variants they reference. Original notes:
 
 `nuxt generate` succeeds but writes **no images**: `.output/public` has no `_ipx/` folder and no `.avif` at all, so every `<NuxtImg>`/`<NuxtPicture>` URL 404s once deployed. This predates the homepage branch: `main` has the same configuration. It went unnoticed because staging is not deployed, and the dev server renders images on demand.
 
