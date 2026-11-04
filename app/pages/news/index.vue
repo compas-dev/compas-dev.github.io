@@ -89,7 +89,7 @@ onBeforeUnmount(() => observer?.disconnect());
               <div class="flex flex-wrap items-center gap-3 mt-2">
                 <UBadge
                   v-if="showType"
-                  color="primary"
+                  color="accent"
                   variant="subtle"
                 >
                   {{ featuredEntry.type }}
@@ -143,7 +143,7 @@ onBeforeUnmount(() => observer?.disconnect());
             <div class="flex flex-wrap items-center gap-3 mt-2">
               <UBadge
                 v-if="showType"
-                color="primary"
+                color="accent"
                 variant="subtle"
               >
                 {{ post.type }}

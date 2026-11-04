@@ -20,7 +20,7 @@ const allInstitutions = computed(() => {
 
 // The "Founding" badge only earns its place while it distinguishes some rows from
 // others. When every member is founding, the badge is decoration on 100% of the
-// list — see the One Signal Rule in DESIGN.md — so we drop it and say it once in
+// list — see the Two Signal Rule in DESIGN.md — so we drop it and say it once in
 // the section description instead.
 const membersAllFounding = computed(
   () => allMembers.value.length > 0 && allMembers.value.every((m) => m.isFounding),
@@ -187,7 +187,7 @@ const votingDistinguishes = computed(() => {
                 <UBadge
                   v-if="inst.isFounding && !institutionsAllFounding"
                   size="xs"
-                  color="primary"
+                  color="accent"
                   variant="subtle"
                   class="shrink-0"
                   >Founding</UBadge
@@ -223,7 +223,7 @@ const votingDistinguishes = computed(() => {
                   <UBadge
                     v-if="member.isFounding && !membersAllFounding"
                     size="xs"
-                    color="primary"
+                    color="accent"
                     variant="subtle"
                     class="shrink-0"
                   >

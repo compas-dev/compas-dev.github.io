@@ -4,13 +4,15 @@ description: The open source Python framework for computation in Architecture, E
 colors:
   compas-blue: "#0092D2"
   graphite: "#294552"
+  compas-magenta: "oklch(55% 0.21 350)"
+  compas-magenta-dark: "oklch(72% 0.17 350)"
   paper: "#ffffff"
   surface-sunken: "oklch(96.8% 0.007 247.896)"
   border-hairline: "oklch(92.9% 0.013 255.508)"
   muted-ink: "oklch(55.4% 0.046 257.417)"
   body-ink: "oklch(37.2% 0.044 257.287)"
   deep-ink: "oklch(20.8% 0.042 265.755)"
-  void: "oklch(12.9% 0.042 264.695)"
+  void: "oklch(17.5% 0.04 265)"
 typography:
   display:
     fontFamily: "'Roboto Mono', monospace"
@@ -114,6 +116,12 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
     padding: "2px 8px"
+  badge-highlight:
+    backgroundColor: "color-mix(in oklch, {colors.compas-magenta} 10%, transparent)"
+    textColor: "{colors.compas-magenta}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
   input:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.body-ink}"
@@ -130,14 +138,14 @@ components:
 
 COMPAS is a workshop with the doors open. The proof is lying on the bench: real vaults, real robots, real timber, real version numbers, real people with names and faces. The design's job is not to argue that the framework is credible — it is to get out of the way of evidence that already is. Where a startup landing page would reach for an illustration, this site reaches for a photograph of something that was actually built. Where it would reach for a statistic, it reaches for a repository.
 
-The surface is plain on purpose. Flat tonal blocks, hairline rules, one blue, and monospace headings set in uppercase give the page the register of a technical document — but the workshop is a warm place, not a sterile one. Components respond when touched: colors shift, edges are rounded enough to feel handled rather than stamped. The severity lives in the layout; the warmth lives in the interactions and in the imagery.
+The surface is plain on purpose. Flat tonal blocks, hairline rules, one blue that acts and one magenta that highlights, and monospace headings set in uppercase give the page the register of a technical document — but the workshop is a warm place, not a sterile one. Components respond when touched: colors shift, edges are rounded enough to feel handled rather than stamped. The severity lives in the layout; the warmth lives in the interactions and in the imagery.
 
 The system carries two moods in one skin, and the split is deliberate. Long-form reading — docs, news, package records — stays quiet, dense, and unornamented. Moments that show the work — heroes, project galleries, member walls — get air, scale, and full-bleed imagery. The same tokens serve both; only the spacing and the image budget change.
 
 **Key Characteristics:**
 
 - Uppercase monospace headings against a humanist sans body — a document that knows it is about machines
-- One accent color, used as a signal rather than as decoration
+- Two signal colours with separate jobs: blue for action, magenta for highlight. Neither is decoration
 - Flat at rest, tactile on interaction: no shadow does what a color change can do
 - Photography of real built work carries the emotional load; the interface stays neutral
 - Adaptive secondary: the structural ink inverts between themes instead of dimming
@@ -145,7 +153,7 @@ The system carries two moods in one skin, and the split is deliberate. Long-form
 
 ## Colors
 
-A two-color identity on a cool neutral slate ground: one saturated blue that means "act or follow this," and one deep desaturated ink that carries structure.
+A cool neutral slate ground carrying three colours: one saturated blue that means "act or follow this", one magenta that means "this is new or notable", and one deep desaturated ink that carries structure.
 
 ### Primary
 
@@ -153,7 +161,18 @@ A two-color identity on a cool neutral slate ground: one saturated blue that mea
 
 ### Secondary
 
-- **Graphite** (`#294552`): A deep, desaturated blue-slate that reads as pencil rather than as color. It carries the wordmark, structural headings, and any element that needs weight without signal. It is theme-adaptive by design: it is `#294552` in the light theme and pure white in the dark theme, so it always reads as "the structural ink of the page" rather than as a fixed hue. Treat it as a role, not a swatch.
+- **Graphite** (`#294552`): A deep, desaturated blue-slate that reads as pencil rather than as color. It carries the wordmark, structural headings, and any element that needs weight without signal. It is theme-adaptive by design: it is `#294552` in the light theme and `slate-200` in the dark theme (never pure white, which glares on the dark ground), so it always reads as "the structural ink of the page" rather than as a fixed hue. Treat it as a role, not a swatch.
+
+### Highlight
+
+- **COMPAS Magenta** (`oklch(55% 0.21 350)`, `#C22182`; `oklch(72% 0.17 350)`, `#F072B3`, in dark): Hue 350, about 115° from COMPAS Blue, so the two read as a pair rather than as neighbours. Nuxt UI exposes it as `color="accent"` (`text-accent`, `bg-accent/10`), which resolves to magenta-600 in light and magenta-400 in dark. Both pass AA as badge text on their own 10% tint (4.7:1 and 5.8:1). It marks what is new or notable, and identifying metadata:
+  - news type badges, "Founding" markers and "New" release badges;
+  - the dot and version on a package released in the last 30 days, measured from the Mission Control snapshot;
+  - tier names: the package-stack band labels and the tier line on a package page;
+  - the place · year line under each project, and the organisation under each testimonial;
+  - the text-selection highlight.
+
+  It is never a button, a link, a focus ring, a content heading, or a background wash. The stack's tier names are the one heading exception, because they work as labels for the chips beside them.
 
 ### Neutral
 
@@ -165,13 +184,14 @@ The neutral ramp is Tailwind's `slate` — cool, faintly blue, sympathetic to bo
 - **Muted Ink** (`slate-500`): Secondary text — descriptions, metadata, footer links, captions.
 - **Body Ink** (`slate-700`): Default body text in the light theme.
 - **Deep Ink** (`slate-900`): Highlighted text and headings in the light theme; the page ground in the dark theme.
-- **Void** (`slate-950`): The footer ground in the dark theme.
+- **Void** (`oklch(17.5% 0.04 265)`, token `void`): The footer ground and the end stop of hero/CTA gradients in the dark theme. It sits between `slate-900` and `slate-950`, so the dark theme recedes without reaching near-black.
+- **Dark text:** highlighted ink is `slate-100`, not white; body stays `slate-200`. Pure white text does not appear in the dark theme.
 
 ### Named Rules
 
-**The One Signal Rule.** COMPAS Blue marks the next action and nothing else. If a screen has more than one blue thing competing for the eye, one of them is decoration and must be removed. Blue is never a background wash, never a gradient stop, and never applied to a heading that is not itself a link.
+**The Two Signal Rule.** COMPAS Blue marks the next action and nothing else. If a screen has more than one blue thing competing for the eye, one of them is decoration and must be removed. Blue is never a background wash, never a gradient stop, and never applied to a heading that is not itself a link. COMPAS Magenta marks what is new or notable and is never clickable on its own merit: if a magenta thing invites a click, it should be blue. The two never share an element, and magenta stays small: a badge, a marker, never a region.
 
-**The Adaptive Ink Rule.** Graphite is a role, not a hex. Anything given `text-secondary` must remain legible when it flips to white in the dark theme. Never place Graphite on a mid-tone fill that works in only one theme.
+**The Adaptive Ink Rule.** Graphite is a role, not a hex. Anything given `text-secondary` must remain legible when it flips to `slate-200` in the dark theme. Never place Graphite on a mid-tone fill that works in only one theme.
 
 **The Cool Ground Rule.** All neutrals come from `slate`. Never introduce a warm gray, a pure `#000`, or an off-white paper tone; the cool cast is what keeps the blue from looking cheap.
 
@@ -257,8 +277,9 @@ Imagery ships in modern formats: AVIF with a WebP fallback for stills, AV1/WebM 
 
 ### Badges
 
-- **Style:** `subtle` variant — blue at 10% fill, blue label, 1px inset blue ring at 25%, `rounded-sm`.
-- **Use:** Topic tags on working groups, "Founding" markers on member and institution lists. Informational only; a badge is never a control.
+- **Style:** `subtle` variant — 10% fill, coloured label, 1px inset ring at 25%, `rounded-sm`.
+- **Colour:** `accent` (magenta) for what is new or notable: news type badges, "Founding" markers on member and institution lists. Working-group topic tags remain `primary`.
+- **Use:** Informational only; a badge is never a control.
 
 ### Cards / Containers
 
@@ -294,19 +315,21 @@ Imagery ships in modern formats: AVIF with a WebP fallback for stills, AV1/WebM 
 ### Do:
 
 - **Do** keep COMPAS Blue (`#0092D2`) to a single signal per view — the primary action, the active nav item, or the focus ring.
+- **Do** use COMPAS Magenta (`color="accent"`) only to mark something as new or notable, at badge or marker scale.
 - **Do** set every heading in uppercase Roboto Mono at 700; it is a global rule, so pick heading levels for structure and reach for label typography when you want a small calm line.
 - **Do** separate sections with a 1px hairline rule rather than a background change.
 - **Do** express interaction through color and a 150ms `transition-colors`, and let photographs — and only photographs — scale on hover.
 - **Do** use real photography of built COMPAS projects in every image slot, cropped to a fixed frame with `object-cover` and clipped to 8px.
 - **Do** let the 95rem container serve evidence — galleries, logo walls, package grids — while prose stays at a 65–75ch measure inside it.
-- **Do** treat Graphite as a theme-adaptive role that inverts to white in dark, and verify both themes before calling a surface finished.
+- **Do** treat Graphite as a theme-adaptive role that inverts to `slate-200` in dark, and verify both themes before calling a surface finished.
 - **Do** run every new image and video through `npm run optimize:media` before it enters the repository — AVIF + WebP for stills, AV1/WebM + H.264/MP4 + AVIF poster for motion.
 - **Do** give every `<video>` a poster frame, `muted`, `playsinline`, and a `prefers-reduced-motion` path that shows the poster instead of playing.
 
 ### Don't:
 
 - **Don't** add shadows to anything in document flow. Cards and sections are defined by edges and fills, not by lift.
-- **Don't** introduce a second accent color, a gradient that contains blue (release artwork excepted, see COMPAS Blue), or a warm gray. The palette is one blue, one graphite, and the cool slate ramp.
+- **Don't** introduce a third accent colour, a gradient that contains blue or magenta (release artwork excepted, see COMPAS Blue), or a warm gray. The palette is one blue, one magenta, one graphite, and the cool slate ramp.
+- **Don't** put magenta on a control, a link, a heading or a large surface, and don't use pure white text in the dark theme.
 - **Don't** reproduce the abandoned Webflow build (`compas-6f6dce.webflow.io`). It is a confirmed anti-reference; its patterns carry no authority here.
 - **Don't** reach for generic SaaS landing-page devices: gradient-mesh hero blobs, floating glass cards, fake dashboard mockups, purple-to-blue washes, or animated counters. COMPAS is not a startup pitch.
 - **Don't** use stock photography. No Unsplash or Pexels imagery may stand in for real work, including as a placeholder in shipped code — an honest empty frame is better than a borrowed one.

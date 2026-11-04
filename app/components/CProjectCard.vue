@@ -45,7 +45,7 @@ defineProps<{
         {{ project.title }}
       </NuxtLink>
     </component>
-    <p class="text-sm text-muted">
+    <p class="text-sm text-accent">
       {{ project.place }} · <span class="tabular-nums">{{ project.year }}</span>
     </p>
     <p class="mt-2 text-base text-toned">

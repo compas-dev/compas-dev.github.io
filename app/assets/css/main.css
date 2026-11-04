@@ -13,6 +13,25 @@
   --color-primary: #0092D2;
   --color-secondary: var(--color-secondary-adaptive);
 
+  /* COMPAS Magenta: the highlight colour, never an action (DESIGN.md, Two Signal
+     Rule). Hue 350, about 115° from COMPAS Blue. Nuxt UI reads this ramp as the
+     `accent` colour (app.config.ts). Text uses 600 in light, 400 in dark. */
+  --color-magenta-50: oklch(97.1% 0.014 350);
+  --color-magenta-100: oklch(94.8% 0.028 350);
+  --color-magenta-200: oklch(89.9% 0.06 350);
+  --color-magenta-300: oklch(82.3% 0.11 350);
+  --color-magenta-400: oklch(72% 0.17 350);
+  --color-magenta-500: oklch(62% 0.22 350);
+  --color-magenta-600: oklch(55% 0.21 350);
+  --color-magenta-700: oklch(48% 0.18 350);
+  --color-magenta-800: oklch(40% 0.15 350);
+  --color-magenta-900: oklch(34% 0.12 350);
+  --color-magenta-950: oklch(25% 0.09 350);
+
+  /* Void: the dark theme's sunken ground (footer, end of hero/CTA gradients).
+     Between slate-900 and slate-950, so the dark theme never reaches near-black. */
+  --color-void: oklch(17.5% 0.04 265);
+
   --container-8xl: 95rem;
 }
 
@@ -22,10 +41,21 @@
      --ui-primary, which defaults to green. Point it at COMPAS Blue too. */
   --ui-primary: var(--color-primary);
   --color-secondary-adaptive: #294552;
+  /* Nuxt UI uses 500; at 500 badge text fails AA on its own 10% tint. */
+  --ui-accent: var(--ui-color-accent-600);
 }
 
+/* Dark theme: no pure white text. Graphite and highlighted ink step down to
+   slate-200/100, so headings stop glaring against the slate-900 ground. */
 .dark {
-  --color-secondary-adaptive: white;
+  --color-secondary-adaptive: var(--color-slate-200);
+  --ui-text-highlighted: var(--ui-color-neutral-100);
+  --ui-accent: var(--ui-color-accent-400);
+}
+
+/* Selected text is highlighted in magenta, the highlight colour. */
+::selection {
+  background-color: color-mix(in oklch, var(--ui-accent) 22%, transparent);
 }
 
 /* Apply Roboto Mono to all headings */

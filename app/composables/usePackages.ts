@@ -137,6 +137,14 @@ export function formatPackageDate(value?: string) {
   return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
 }
 
+// A release counts as new for 30 days, measured from the Mission Control snapshot
+// (generatedAt) rather than the visitor's clock, so server and browser agree.
+export function isNewRelease(release?: { date?: string }, generatedAt?: string | null) {
+  if (!release?.date || !generatedAt) return false;
+  const age = Date.parse(generatedAt) - Date.parse(release.date);
+  return age >= 0 && age <= 30 * 86_400_000;
+}
+
 // "3.9 – 3.13" for a contiguous run, otherwise the list.
 export function formatPythonVersions(versions: string[]) {
   if (!versions.length) return "";

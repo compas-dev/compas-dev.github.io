@@ -1,5 +1,5 @@
 <template>
-  <footer class="border-t border-default bg-slate-100 dark:bg-slate-950">
+  <footer class="border-t border-default bg-slate-100 dark:bg-void">
     <UContainer>
       <div class="py-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Left Column: Impressum & Social -->

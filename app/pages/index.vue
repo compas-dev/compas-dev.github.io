@@ -290,7 +290,7 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
               />
               <div class="flex flex-col text-sm">
                 <span class="font-medium text-highlighted">{{ t.name }}</span>
-                <span class="text-muted">{{ t.organization }}</span>
+                <span class="text-accent">{{ t.organization }}</span>
               </div>
             </figcaption>
           </figure>

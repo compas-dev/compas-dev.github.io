@@ -7,6 +7,14 @@ export default defineNuxtConfig({
 
   css: ["@/assets/css/main.css"],
 
+  // Nuxt UI only generates component variants for colours listed here. `accent` is
+  // COMPAS Magenta, the highlight colour (DESIGN.md); the rest are Nuxt UI's defaults.
+  ui: {
+    theme: {
+      colors: ["primary", "secondary", "accent", "success", "info", "warning", "error", "neutral"],
+    },
+  },
+
   image: {
     dir: "assets/images",
     // Negotiate down the chain: AVIF where supported, WebP next, source format last.

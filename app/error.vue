@@ -17,7 +17,7 @@ useHead({ title: () => `${content.value.statusMessage} · COMPAS` });
 <template>
   <UApp>
     <CNavBar />
-    <!-- The button is the page's one signal; the status code stays muted (One Signal Rule). -->
+    <!-- The button is the page's one signal; the status code stays muted (Two Signal Rule). -->
     <UError
       id="main"
       :error="content"

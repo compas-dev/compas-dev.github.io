@@ -55,7 +55,7 @@ const groups = computed(() =>
           v-if="live"
           class="mt-3 text-base text-muted"
         >
-          {{ tierName }}<template v-if="pkg.tier !== 'core' && pkg.tier !== 'tooling'"> · {{ disciplineLabel(pkg.discipline) }}</template>
+          <span class="text-accent">{{ tierName }}</span><template v-if="pkg.tier !== 'core' && pkg.tier !== 'tooling'"> · {{ disciplineLabel(pkg.discipline) }}</template>
         </p>
         <p
           v-if="pkg.description"
@@ -126,6 +126,15 @@ const groups = computed(() =>
                 v-if="pkg.release.date"
                 class="text-toned"
               > · {{ formatPackageDate(pkg.release.date) }}</span>
+              <UBadge
+                v-if="isNewRelease(pkg.release, data?.generatedAt)"
+                color="accent"
+                variant="subtle"
+                size="sm"
+                class="ml-2 align-text-bottom"
+              >
+                New
+              </UBadge>
             </dd>
           </div>
           <div

@@ -57,7 +57,7 @@ useSeoMeta({
         <div class="mt-4 flex flex-wrap items-center gap-3">
           <UBadge
             v-if="post?.type"
-            color="primary"
+            color="accent"
             variant="subtle"
           >
             {{ post.type }}

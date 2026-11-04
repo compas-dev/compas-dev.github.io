@@ -1,8 +1,12 @@
 export default defineAppConfig({
   ui: {
+    // COMPAS Magenta (main.css). Primary is set directly through --ui-primary.
+    colors: {
+      accent: "magenta",
+    },
     pageHero: {
       slots: {
-        root: "bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-950",
+        root: "bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-void",
         // Nuxt UI's default bottom padding left a dead band before the logo wall.
         container: "pt-24 pb-12 sm:pt-32 sm:pb-16 lg:pt-40 lg:pb-20",
         title: "",
@@ -37,7 +41,7 @@ export default defineAppConfig({
     },
     pageCTA: {
       slots: {
-        root: "bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-950",
+        root: "bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-void",
         title: "",
         description: "",
       },

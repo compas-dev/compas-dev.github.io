@@ -5,6 +5,7 @@
 import type { Package } from "~/composables/usePackages";
 
 const { data } = await usePackages();
+const isNew = (p: Package) => isNewRelease(p.release, data.value?.generatedAt);
 const all = computed(() => data.value?.packages ?? []);
 const byName = computed(() => new Map(all.value.map((p) => [p.name, p])));
 
@@ -191,7 +192,7 @@ const searchId = useId();
             <div>
               <h3
                 :id="`tier-${band.id}`"
-                class="text-base text-secondary"
+                class="text-base text-accent"
               >
                 {{ band.name }}
               </h3>
@@ -220,8 +221,16 @@ const searchId = useId();
                   >archived</span>
                   <span
                     v-else-if="p.release"
-                    class="font-sans text-xs text-muted tabular-nums"
-                  >{{ p.release.version }}</span>
+                    class="inline-flex items-center gap-1 font-sans text-xs tabular-nums"
+                    :class="isNew(p) ? 'text-accent' : 'text-muted'"
+                  ><span
+                    v-if="isNew(p)"
+                    class="size-1.5 rounded-full bg-accent"
+                    aria-hidden="true"
+                  ></span>{{ p.release.version }}<span
+                    v-if="isNew(p)"
+                    class="sr-only"
+                  >, released in the last 30 days</span></span>
                 </NuxtLink>
               </li>
             </ul>
@@ -296,8 +305,16 @@ const searchId = useId();
                   {{ p.name }}
                   <span
                     v-if="p.release"
-                    class="font-sans text-xs text-muted tabular-nums"
-                  >{{ p.release.version }}</span>
+                    class="inline-flex items-center gap-1 font-sans text-xs tabular-nums"
+                    :class="isNew(p) ? 'text-accent' : 'text-muted'"
+                  ><span
+                    v-if="isNew(p)"
+                    class="size-1.5 rounded-full bg-accent"
+                    aria-hidden="true"
+                  ></span>{{ p.release.version }}<span
+                    v-if="isNew(p)"
+                    class="sr-only"
+                  >, released in the last 30 days</span></span>
                 </NuxtLink>
               </li>
             </ul>

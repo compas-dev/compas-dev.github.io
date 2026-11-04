@@ -201,7 +201,7 @@ function installLines(p: { install?: string[]; steps: { package: string }[] }) {
               >
                 {{ project.title }}
               </NuxtLink>
-              <p class="text-sm text-muted">
+              <p class="text-sm text-accent">
                 {{ project.place }} · <span class="tabular-nums">{{ project.year }}</span>
               </p>
             </li>
