@@ -63,6 +63,22 @@ A real defect *was* hiding behind the first false positive: **h2 48px → h3 16p
 
 # Current pass
 
+## Go-live readiness — reviewed 2026-11-04
+
+Staging (staging.compas.dev) is built and deployed from `main`. Decisions from the maintainers:
+
+| Topic | Ruling |
+|---|---|
+| MailerLite forms `active: false` | **Not a blocker.** The flag read through the API is misleading: a test signup went through end to end. |
+| Cutover / `/mission-control` | **Not a blocker.** The whole domain is on GitHub Pages; `/mission-control` and the root are separate apps, so replacing the root doesn't touch it. |
+| Consent for the 91 published names | **Resolved.** Treated as given at an earlier stage: they are already published on the current site. D3 still applies to new signups. |
+
+**Blockers before go-live:**
+
+1. **Empty docs pages — fix ASAP.** Seven are frontmatter only: `1.overview/5.ecosystem.md` and all of `2.features/` (geometry, data, interop, cross-platform, extensions, developers). `1.overview/1.introduction.md` has headings but almost no prose. Fill them, or hide them from navigation until they're written.
+2. **Image permissions — required, no longer a courtesy.** Get explicit permission from every partner whose project photos appear on the site (BRG, GKR, AHA, and the rest credited in `content/projects/`) before launch.
+3. ~~**Aesthetic feedback** (item 17).~~ Done 2026-11-04.
+
 ## 1. The Association's only conversion path is a dead end — P0
 
 **Command:** `/impeccable onboard` · **Target:** `app/pages/association.vue`, `content/association.yml`
@@ -494,6 +510,38 @@ Decide which of the five are worth true vector conversion; run the rest through 
 - Load new news tiles with a small animation
 
 **Status — 2026-09-23, `/impeccable shape`.** The payload premise didn't hold. The query already selects card fields only (item 15), and on this static site a client-side `.limit()/.skip()` would download the full news dump, bodies included. So we kept the one query and made the DOM and images lazy instead. An `IntersectionObserver` (400px margin) on the "Load more" row reveals the next 12 tiles, and the button stays for keyboard and no-JS use. From the second batch on, tiles fade in (200ms, opacity only, 40ms stagger) through native `@starting-style` (`starting:`), with no fade under `motion-reduce`. **Not yet checked in a rendered page.** With 10 posts it doesn't show up until there are more than 13.
+
+
+## 17. Aesthetic feedback: softer dark mode, magenta highlight — P1 · DONE ✅
+
+**Command:** `/impeccable colorize` · **Target:** `app/assets/css/main.css`, `app/app.config.ts`, `nuxt.config.ts`, `DESIGN.md`
+
+**Feedback (2026-11-04):** a bit less contrast in the white-on-blacks, and add a magenta/pink accent. Maintainer rulings: magenta is a *highlight*, not an action; I propose the hex; the contrast fix targets dark-mode text.
+
+**Status — 2026-11-04.**
+- **COMPAS Magenta**, hue 350: `oklch(55% 0.21 350)` / `#C22182` in light, `oklch(72% 0.17 350)` / `#F072B3` in dark. Full 50–950 ramp in `main.css`, registered as Nuxt UI's `accent` colour (`nuxt.config.ts` `ui.theme.colors`, `app.config.ts` `ui.colors`). Badge text passes AA on its own 10% tint in both themes (4.7:1, 5.8:1), unlike blue badge text (3.7:1 on white).
+- **Where it appears:** news type badges (index, featured, post header), "Founding" badges (currently hidden, because every listed member is founding), and the text-selection highlight. Working-group topic tags stay blue.
+- **Dark mode:** highlighted ink → `slate-100`, Graphite → `slate-200` (was pure white), and the sunken ground (footer, hero/CTA gradient end) → new `void` token `oklch(17.5% 0.04 265)` instead of `slate-950`. Light mode is unchanged.
+- **DESIGN.md:** One Signal Rule → **Two Signal Rule** (blue acts, magenta highlights, never on controls, links, headings or regions). The Colors, Badges and Do/Don't sections are updated. `.impeccable/design.json` is now stale; refresh it with `/impeccable document`.
+- **Round 2 — 2026-11-04, after "I don't see the pink anywhere":** magenta now also marks package tier names (stack bands, package-page tier line), releases from the last 30 days (a dot and the version in the stack, a "New" badge on the package page), the place · year under projects (homepage and pathway photos), and the organisation under testimonials. The "Submit your project" and "Already using COMPAS?" buttons were suggested too, but they stay blue: they are actions.
+- **Follow-up, not done:** the blue "News"/section eyebrows above hero titles are neither actions nor links. They break the Two Signal Rule, and the craft floor bans eyebrows. Remove them in a later pass rather than recolouring them.
+
+
+## 18. Sponsorship enquiry form — P1 · DONE ✅
+
+"Become a sponsor" linked to GitHub Sponsors; the maintainers want a contact form instead. It now opens a modal: [CSponsorEnquiry.vue](app/components/CSponsorEnquiry.vue) in a `UModal` over a blurred page. Esc or the close button cancels, focus starts in Name and returns to the trigger on close. The form takes name, organisation, email, tier (the open tiers or "Not sure yet") and an optional message, and posts the same way the membership signup does.
+
+**MailerLite, created 2026-11-04:** group **Sponsor enquiries** (`203242366772971249`), embedded form **Sponsor enquiry (website)** (`203242371593274944`), and custom fields `sponsor_tier` and `message`. **Verified end to end:** a test enquiry stored name, company, `sponsor_tier` and `message` in the group. The test subscriber was then deleted. Fields the form's builder doesn't define *are* stored, which also settles the `workgroup` question for the membership form.
+
+**To do in the MailerLite dashboard:**
+- ~~Turn double opt-in off for this form.~~ **Done 2026-11-04.** A second test enquiry arrived as **active**, with tier and message stored. The test subscriber was then deleted.
+- Optionally, add an automation that emails the board when someone joins the group.
+
+**Newsletter (footer), verified 2026-11-04:** [CNewsletterSignup.vue](app/components/CNewsletterSignup.vue) posts to "Subscribe to the newsletter" (`153208783338735128`). A test signup through the real footer form landed as an active subscriber, source "webform", in **Newsletter subscribers**. There is no double opt-in, so it is immediate. The test subscriber was then deleted.
+
+## 19. Pathway index on /packages: "too many lines" (Tom) — DONE ✅
+
+Three alternatives to the ruled list were compared (quiet index, chips, photo tiles). **Option C, chips, was chosen on 2026-11-04.** The goals are flat `bg-elevated` chips with no borders, wrapping after "I want to", with "Or browse all packages" as a text link below. The other variants and the temporary `?pv=` switch are removed.
 
 ---
 
