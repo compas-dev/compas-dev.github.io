@@ -29,41 +29,32 @@ function installLines(p: { install?: string[]; steps: { package: string }[] }) {
         {{ description }}
       </p>
 
+      <!-- Goals as flat chips that wrap like a sentence: no rules (feedback 2026-11, option C). -->
       <nav
         v-if="pathways?.length"
         aria-label="Pathways"
         class="mt-10 sm:mt-14"
       >
-        <ul class="grid border-b border-default sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+        <p class="text-sm text-muted">
+          I want to
+        </p>
+        <ul class="mt-3 flex flex-wrap gap-2">
           <li
             v-for="p in pathways"
             :key="p.id"
-            class="border-t border-default"
           >
             <a
               :href="`#${p.id}`"
-              class="group flex items-center justify-between gap-4 py-4 text-base text-highlighted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="inline-flex items-center gap-2 rounded-md bg-elevated px-4 py-2 text-base text-highlighted transition-colors hover:bg-accented focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {{ p.goal }}
-              <UIcon
-                name="i-heroicons-arrow-down"
-                class="size-4 shrink-0 text-muted transition-colors group-hover:text-primary"
-              />
-            </a>
-          </li>
-          <li class="border-t border-default">
-            <a
-              href="#all-packages"
-              class="group flex items-center justify-between gap-4 py-4 text-base text-toned transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              Or browse all packages
-              <UIcon
-                name="i-heroicons-arrow-down"
-                class="size-4 shrink-0 text-muted transition-colors group-hover:text-primary"
-              />
             </a>
           </li>
         </ul>
+        <a
+          href="#all-packages"
+          class="mt-6 inline-flex items-center gap-1.5 text-base text-toned underline decoration-dotted underline-offset-4 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >Or browse all packages</a>
       </nav>
     </UContainer>
 
