@@ -93,6 +93,10 @@ const memberCounts = computed(() =>
     : null,
 );
 
+const sponsorOpen = ref(false);
+// Focus otherwise drops to <body> once the modal has closed; hand it back to the trigger.
+// By id: UModal's trigger slot swallows a template ref.
+const onSponsorClosed = () => document.getElementById("sponsor-trigger")?.focus();
 const openTiers = computed(() => (home.value?.sponsors.tiers ?? []).filter((t) => !t.sponsors.length).map((t) => t.name));
 
 // Swiss grouping (1'000), by hand: toLocaleString differs between server and browser.
@@ -486,10 +490,25 @@ function logoStyle(org: { logo: string; ratio: number; scale?: number }, base = 
           class="text-base text-toned"
         >
           {{ openTiers.join(" and ") }} sponsorship is open.
-          <a
-            :href="home.sponsors.invitation_url"
-            class="text-highlighted underline decoration-dotted underline-offset-4 transition-colors hover:text-primary"
-          >Become a sponsor</a>
+          <!-- The enquiry opens in a modal over a blurred page; Esc or the close button cancels. -->
+          <UModal
+            v-model:open="sponsorOpen"
+            title="Become a sponsor"
+            :description="`${openTiers.join(' and ')} sponsorship is open. Tell us who you are and the board will reply.`"
+            :ui="{ overlay: 'bg-slate-950/40 backdrop-blur-sm', content: 'sm:max-w-2xl' }"
+            @after:leave="onSponsorClosed"
+          >
+            <button
+              id="sponsor-trigger"
+              type="button"
+              class="cursor-pointer text-highlighted underline decoration-dotted underline-offset-4 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Become a sponsor
+            </button>
+            <template #body>
+              <CSponsorEnquiry :tiers="openTiers" />
+            </template>
+          </UModal>
         </p>
       </div>
 

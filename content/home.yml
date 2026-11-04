@@ -58,7 +58,6 @@ testimonials:
       portrait: people/jelle-feringa.avif
 
 sponsors:
-  invitation_url: https://github.com/sponsors/compas-dev
   tiers:
     - name: Founding
       sponsors:

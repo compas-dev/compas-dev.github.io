@@ -199,7 +199,6 @@ const home = defineCollection({
     // Sponsorship is a separate programme from membership. Shown inside the
     // Association close: named sponsors per tier, and the open tiers as one invitation.
     sponsors: z.object({
-      invitation_url: z.string().url(),
       tiers: z.array(z.object({
         name: z.string(),
         sponsors: z.array(z.object({
