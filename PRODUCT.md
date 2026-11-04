@@ -93,7 +93,7 @@ The incoming archive is ~707 MB, dominated by six Semiramis MP4s (~490 MB) and t
 ## Brand Commitments
 
 - Name: **COMPAS**. The legal entity is the **COMPAS Association**.
-- Existing descriptor: "The Progressive Python Framework for AEC."
+- Descriptor (tagline): "Computation in AEC made simple" (replaced "The Progressive Python Framework for AEC" in Nov 2026).
 - Stated slogan: "Empowering the construction industry through innovative technology."
 - Stated mission: to revolutionize the AEC industries by providing tools and frameworks that enhance collaboration, efficiency, and sustainability.
 - Incumbent identity in code: primary `#0092D2`, secondary `#294552` (inverting to white in dark theme), Roboto for body, Roboto Mono for headings set uppercase at weight 800. Recorded as the current implemented state, not as a binding constraint — no visual direction was pinned during init.

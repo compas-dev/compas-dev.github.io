@@ -24,7 +24,8 @@ const name = computed(() => branding.value?.title ?? "COMPAS");
 const descriptor = computed(() => branding.value?.description ?? "");
 
 useHead({
-  titleTemplate: (title) => (title ? `${title} · ${name.value}` : [name.value, descriptor.value].filter(Boolean).join(" · ")),
+  // "COMPAS: Packages" on inner pages, "COMPAS: <descriptor>" on the homepage.
+  titleTemplate: (title) => [name.value, title || descriptor.value].filter(Boolean).join(": "),
 });
 
 // Site-wide defaults. Pages override the description; news posts override the share image.

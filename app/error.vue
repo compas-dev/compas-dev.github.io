@@ -11,7 +11,7 @@ const content = computed(() =>
     : { statusCode: props.error.statusCode, statusMessage: "Something went wrong", message: "This page failed to load. Reload it, or start over from the homepage." },
 );
 
-useHead({ title: () => `${content.value.statusMessage} · COMPAS` });
+useHead({ title: () => `COMPAS: ${content.value.statusMessage}` });
 </script>
 
 <template>
