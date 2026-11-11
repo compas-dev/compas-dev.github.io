@@ -75,7 +75,7 @@ Staging (staging.compas.dev) is built and deployed from `main`. Decisions from t
 
 **Blockers before go-live:**
 
-1. **Empty docs pages — fix ASAP.** Seven are frontmatter only: `1.overview/5.ecosystem.md` and all of `2.features/` (geometry, data, interop, cross-platform, extensions, developers). `1.overview/1.introduction.md` has headings but almost no prose. Fill them, or hide them from navigation until they're written.
+1. **Thin docs page — fix ASAP.** `1.overview/1.introduction.md` has headings but almost no prose. (The empty Ecosystem page and `2.features/` were removed 2026-11-11.)
 2. **Image permissions — required, no longer a courtesy.** Get explicit permission from every partner whose project photos appear on the site (BRG, GKR, AHA, and the rest credited in `content/projects/`) before launch.
 3. ~~**Aesthetic feedback** (item 17).~~ Done 2026-11-04.
 

@@ -89,7 +89,12 @@ const { data: navigationRoot } = await useAsyncData("docs-navigation", () => {
 
 const navigation = computed(() => {
   const root = navigationRoot.value?.[0];
-  return root?.children || [];
+  // The projects gallery lives outside the docs collection, so it is linked into Cite & Credit here.
+  return (root?.children || []).map((group) =>
+    group.path === "/docs/cite"
+      ? { ...group, children: [...(group.children || []), { title: "Made with COMPAS", path: "/projects" }] }
+      : group,
+  );
 });
 
 usePageSeo(
