@@ -26,6 +26,11 @@ const availableEnvironments: TabsItem[] = [
     value: "blender",
     icon: "i-heroicons-cube",
   },
+  {
+    label: "Browser",
+    value: "browser",
+    icon: "i-heroicons-globe-alt",
+  },
 ];
 
 // `?env=` makes a tool's page linkable; unknown values are ignored so they never reach the shadow path.
@@ -110,7 +115,8 @@ usePageSeo(
       :items="availableEnvironments"
       :content="false"
       size="md"
-      class="w-full max-w-md mt-2"
+      class="w-full max-w-xl mt-2"
+      :ui="{ list: 'overflow-x-auto', trigger: 'shrink-0' }"
     />
   </UContainer>
 
