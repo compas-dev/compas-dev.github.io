@@ -13,9 +13,9 @@ We’re excited to announce the second **COMPAS Dev Exchange** for 2026, this ti
 
 Join us online for a session of knowledge-sharing, live demos, and open discussion around the COMPAS ecosystem: from research workflows to new extensions and real-world applications in architecture, engineering, and fabrication. 
 
-🗓️ Date: Thursday, 15th October 2026
-🕰️ Time: 18:30h (CET time zone)
-🎓 Host: COMPAS Association team at ETH Zurich
+🗓️ Date: Thursday, 15th October 2026\
+🕰️ Time: 18:30h (CET time zone)\
+🎓 Host: COMPAS Association team at ETH Zurich\
 💻 Format: Online meetup
 
 Whether you’re new to COMPAS or a long-time contributor, everyone is welcome!

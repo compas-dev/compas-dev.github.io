@@ -13,9 +13,9 @@ Join the COMPAS community on Friday 11 December to close out a year filled with 
 
 The **COMPAS DEV EOF 2026** features a keynote by the COMPAS core devs, with big announcements. More to be announced. The event will be recorded.
 
-🗓️ Date: Friday, 11 December 2026
-🕰️ Time: 14:00–16:00
-📍 Venue: ETH Hönggerberg, HIB Open Space 2, Zürich
+🗓️ Date: Friday, 11 December 2026\
+🕰️ Time: 14:00–16:00\
+📍 Venue: ETH Hönggerberg, HIB Open Space 2, Zürich\
 🎟️ Cost: Free, registration required
 
 Afterwards, stay for the **COMPAS + DFAB Alumni Xmas Fest** 🎄 from 16:30 at the RFL (HIB), organised together with the NCCR DFAB Alumni Network. When you register, choose the Dev Event, the Xmas Fest, or both.
