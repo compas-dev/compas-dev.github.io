@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>COMPAS runner</title>
+<!--
+  Runs a docs example in the browser for the RunInBrowser component
+  (app/components/content/RunInBrowser.vue). It lives in an iframe because the
+  viewer ships a full Tailwind build whose :root tokens and preflight would
+  override the site's own.
+
+  Protocol, same origin only:
+    parent -> runner  { type: "run", code }  { type: "theme", dark }
+    runner -> parent  { type: "ready" }  { type: "status", text }  { type: "stdout", text }
+                      { type: "error", text }  { type: "done" }
+
+  The example returns COMPAS-Protobuf bytes as its last expression (pb_dump_bts);
+  the runner draws them and aims the camera at their bounding box.
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@compas-dev/compas-threejs-ts@1.5.0/dist-lib/style.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f1f5f9; }
+  html.dark, html.dark body { background: #020617; }
+  /* Hidden until the first drawing, so the viewer's own grey ground and axes never flash. */
+  #viewer { position: absolute; inset: 0; visibility: hidden; }
+  #viewer.drawn { visibility: visible; }
+</style>
+</head>
+<body>
+<div id="viewer"></div>
+<script type="module">
+  const VIEWER = "https://cdn.jsdelivr.net/npm/@compas-dev/compas-threejs-ts@1.5.0/+esm";
+  const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/pyodide.mjs";
+  // slate-100 and slate-950: the site's tonal recession, so the canvas reads as a sunken panel.
+  const BACKGROUND = { light: "#f1f5f9", dark: "#020617" };
+
+  const params = new URLSearchParams(location.search);
+  let dark = params.get("theme") === "dark";
+  document.documentElement.classList.toggle("dark", dark);
+  const post = (message) => parent.postMessage(message, location.origin);
+
+  // Encodes viewer scene commands with the same compas_pb the examples use.
+  const SETUP = `
+from compas.geometry import Point, Shape, bounding_box
+from compas.datastructures import Mesh
+from compas_pb import pb_dump_bts, pb_load_bts
+
+
+def _flatten(obj):
+    if isinstance(obj, (list, tuple)):
+        for item in obj:
+            yield from _flatten(item)
+    else:
+        yield obj
+
+
+def _material(obj):
+    # Flat and matte, so a box reads as faces rather than a smoothed blob. COMPAS Blue.
+    return pb_dump_bts({
+        "dispatch": "material",
+        "type": "standard_material",
+        "guid": "material-" + str(obj.guid),
+        "geometry_guid": str(obj.guid),
+        "color": "#0092d2",
+        "metalness": 0.0,
+        "roughness": 0.85,
+        "emissive": "#000000",
+        "emissive_intensity": 0.0,
+        "flat_shading": True,
+        "wireframe": False,
+        "transparent": False,
+        "opacity": 1.0,
+    })
+
+
+def _draw(data):
+    # compas creates a guid on first access and compas_pb writes it only if it exists, so
+    # the example's bytes carry none. Assign them and re-encode, so materials can refer to them.
+    objects = pb_load_bts(bytes(data))
+    solids = [obj for obj in _flatten(objects) if isinstance(obj, (Mesh, Shape))]
+    for obj in _flatten(objects):
+        obj.guid
+    return [pb_dump_bts(objects), *(_material(obj) for obj in solids), *_frame_camera(objects)]
+
+
+def _points(obj):
+    if isinstance(obj, (list, tuple)):
+        for item in obj:
+            yield from _points(item)
+    elif isinstance(obj, Mesh):
+        yield from (obj.vertex_coordinates(v) for v in obj.vertices())
+    elif hasattr(obj, "points"):
+        yield from obj.points
+    elif hasattr(obj, "point"):
+        yield obj.point
+    elif isinstance(obj, Point):
+        yield obj
+
+
+def _scene(type_, **fields):
+    return pb_dump_bts({"dispatch": "scene", "type": type_, **fields})
+
+
+def _frame_camera(objects):
+    points = list(_points(objects))
+    if not points:
+        return []
+    box = bounding_box(points)
+    lo, hi = box[0], box[6]
+    centre = [(a + b) / 2 for a, b in zip(lo, hi)]
+    radius = max(0.5 * sum((b - a) ** 2 for a, b in zip(lo, hi)) ** 0.5, 1.0)
+    # Front right, above, off the diagonal so a box turned 45 degrees still shows two faces.
+    direction = [0.8, -0.45, 0.55]
+    length = sum(d * d for d in direction) ** 0.5
+    position = [c + 3.0 * radius * d / length for c, d in zip(centre, direction)]
+    return [
+        _scene("camera_target", x=centre[0], y=centre[1], z=centre[2]),
+        _scene("camera_position", x=position[0], y=position[1], z=position[2]),
+    ]
+
+
+def _background(color):
+    return [_scene("background_color", color=color), _scene("world_axis", show=False)]
+`;
+
+  let viewer;
+  let python;
+
+  async function setup() {
+    post({ type: "status", text: "Loading the viewer" });
+    const { createViewer } = await import(VIEWER);
+    viewer = createViewer(document.querySelector("#viewer"), {
+      mode: "embedded",
+      defaultLighting: true,
+      showToolbar: false,
+      onError: (error) => post({ type: "error", text: `Viewer: ${error.message}` }),
+    });
+    addEventListener("resize", () => viewer.resize());
+
+    post({ type: "status", text: "Loading Python" });
+    const { loadPyodide } = await import(PYODIDE);
+    const py = await loadPyodide();
+
+    post({ type: "status", text: "Installing COMPAS" });
+    // compas.geometry imports scipy at module level; networkx (and with it matplotlib)
+    // is not needed for geometry and meshes, so dependencies are chosen by hand.
+    await py.loadPackage(["micropip", "numpy", "scipy", "protobuf"], { messageCallback: () => {} });
+    await py.runPythonAsync(`import micropip\nawait micropip.install(["compas", "compas_pb"], deps=False)`);
+    await py.runPythonAsync(SETUP);
+    // Only the example's own output reaches the page, not the loading messages above.
+    py.setStdout({ batched: (text) => post({ type: "stdout", text }) });
+    py.setStderr({ batched: (text) => post({ type: "stdout", text }) });
+    return py;
+  }
+
+  function send(list) {
+    for (const message of list.toJs()) viewer.dispatch(message);
+    list.destroy();
+  }
+
+  function applyTheme(py) {
+    send(py.globals.get("_background")(dark ? BACKGROUND.dark : BACKGROUND.light));
+  }
+
+  // Drops Pyodide's own frames: the traceback starts at the example's code, shown as main.py.
+  function userTraceback(text) {
+    const lines = text.trim().split("\n");
+    const start = lines.findIndex((line) => line.includes('File "<exec>"'));
+    if (lines[0].startsWith("Traceback") && start > 0) {
+      return [lines[0], ...lines.slice(start)].join("\n").replaceAll('File "<exec>"', 'File "main.py"');
+    }
+    return text.trim();
+  }
+
+  async function run(code) {
+    try {
+      python ??= setup();
+      const py = await python;
+      post({ type: "status", text: "Running" });
+      viewer.reset();
+      applyTheme(py);
+      const globals = py.toPy({ __name__: "__main__" });
+      const result = await py.runPythonAsync(code, { globals });
+      globals.destroy();
+      if (!(result instanceof Uint8Array) && !result?.toJs) {
+        throw new Error("The script should end with pb_dump_bts(...), the geometry to draw.");
+      }
+      const bytes = result instanceof Uint8Array ? result : result.toJs();
+      result.destroy?.();
+      send(py.globals.get("_draw")(bytes));
+      document.querySelector("#viewer").classList.add("drawn");
+      post({ type: "done" });
+    } catch (error) {
+      // A failed setup is not cached, so pressing Run again retries it.
+      if (!viewer || !(await python.catch(() => null))) python = undefined;
+      post({ type: "error", text: userTraceback(String(error.message ?? error)) });
+    }
+  }
+
+  addEventListener("message", async (event) => {
+    if (event.origin !== location.origin || event.source !== parent) return;
+    const { type } = event.data ?? {};
+    if (type === "run") run(String(event.data.code));
+    if (type === "theme") {
+      dark = Boolean(event.data.dark);
+      document.documentElement.classList.toggle("dark", dark);
+      const py = await python?.catch(() => null);
+      if (py) applyTheme(py);
+    }
+  });
+
+  post({ type: "ready" });
+</script>
+</body>
+</html>

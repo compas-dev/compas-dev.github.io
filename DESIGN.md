@@ -212,7 +212,7 @@ The neutral ramp is Tailwind's `slate` — cool, faintly blue, sympathetic to bo
 - **Lede** (300, `1.125rem` → `1.25rem`, line-height 2rem): Hero and section descriptions. Light weight is what keeps a large paragraph from competing with the heading above it.
 - **Body** (400, `1rem`, line-height 1.75): Running text, docs prose, news articles. Hold to 65–75ch.
 - **Label** (500, `0.875rem`): Buttons, navigation, badges, form fields.
-- **Code** (400, `0.875rem`): Install commands, package names, inline identifiers. Rendered through Shiki with the `github-dark` theme in content blocks.
+- **Code** (400, `0.875rem`): Install commands, package names, inline identifiers. Rendered through Shiki in content blocks: `github-light` in the light theme, `github-dark` in the dark theme.
 
 ### Named Rules
 

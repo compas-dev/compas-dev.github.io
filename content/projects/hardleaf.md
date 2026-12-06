@@ -15,7 +15,7 @@ facts:
     value: "40 m², under 3 m high"
   - label: "Joints"
     value: "Mechanical, fully demountable"
-credits: "Design: Timo Feddern, Žan Kočunik and Alessia Martino, built with a team of 18 students in the course Coding Architecture II, Gramazio Kohler Research, ETH Zurich. Client: Quartiergarten Hard. Technical consultant: lisdem."
+credits: "Design: Timo Feddern, Žan Kočunik and Alessia Martino, built with a team of 18 students in the course Coding Architecture II, Gramazio Kohler Research, ETH Zurich. Client: Quartiergarten Hard. Structural engineering: Bergmeister & Partner. Technical consultant: lisdem."
 ---
 HARDLEAF is a pavilion for Quartiergarten Hard, a community garden in Zürich, giving its users shade and a place to rest. The brief asked for a reciprocal timber frame without a solid roof: shade comes from kiwi plants trained across the structure. The geometry was generated from a hexagonal mesh, giving a leaf-shaped plan that maximises the shaded area within the site's 40 square metres and 3-metre height limit while keeping the existing trees.
 

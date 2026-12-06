@@ -75,8 +75,13 @@ export default defineNuxtConfig({
   content: {
     build: {
       markdown: {
+        // One theme per colour mode: a dark-only theme leaves pale tokens on the light code ground.
+        // `langs` replaces Nuxt Content's default list, so it repeats those and adds python,
+        // which the docs use most and which otherwise renders unhighlighted.
         highlight: {
-          theme: "github-dark", // or any built-in Shiki theme
+          // All three keys: Nuxt UI merges its own material themes into any key left out.
+          theme: { default: "github-light", light: "github-light", dark: "github-dark" },
+          langs: ["bash", "css", "html", "js", "json", "md", "mdc", "python", "ts", "vue", "yaml"],
         },
       },
     },
