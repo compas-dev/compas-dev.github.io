@@ -18,7 +18,7 @@ It's the first major release since COMPAS 2, and it clears out a lot of history:
 - **Integrations as their own packages.** `compas_rhino`, `compas_ghpython` and `compas_blender` now live in their own repositories and install next to `compas`. In Blender, COMPAS is an extension with everything bundled.
 - **Typed.** COMPAS ships type information, so editors and type checkers understand your code.
 - **Leaner.** Importing COMPAS no longer loads SciPy; heavy dependencies load when a function needs them. That's also why COMPAS now runs in a web page, with Python in the browser: try the [examples](/docs/examples/box?env=browser) right in the docs.
-- **Consistent geometry.** Computed quantities are methods (`box.volume()`), shapes and surfaces turn into polygonal surfaces or tessellations explicitly, and NURBS and Breps are core classes backed by plugins, with a shared Brep interchange format.
+- **Consistent geometry.** Measurements read the same everywhere, as properties (`box.volume`, `mesh.area`), shapes and surfaces turn into polygonal surfaces or tessellations explicitly, and NURBS and Breps are core classes backed by plugins, with a shared Brep interchange format.
 - **A new scene.** Scenes are stable, backend-neutral data, with annotations and distance dimensions.
 - **And more:** Gaussian splats with PLY and SPZ files, file readers that take paths, URLs and streams, and plugins declared as entry points.
 
