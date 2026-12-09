@@ -33,6 +33,8 @@
 <script type="module">
   const VIEWER = "https://cdn.jsdelivr.net/npm/@compas-dev/compas-threejs-ts@1.5.0/+esm";
   const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/pyodide.mjs";
+  // The examples use the COMPAS 3 API.
+  const PACKAGES = ["compas>=3,<4", "compas_pb"];
   // slate-100 and slate-950: the site's tonal recession, so the canvas reads as a sunken panel.
   const BACKGROUND = { light: "#f1f5f9", dark: "#020617" };
 
@@ -144,10 +146,10 @@ def _background(color):
     const py = await loadPyodide();
 
     post({ type: "status", text: "Installing COMPAS" });
-    // compas.geometry imports scipy at module level; networkx (and with it matplotlib)
-    // is not needed for geometry and meshes, so dependencies are chosen by hand.
-    await py.loadPackage(["micropip", "numpy", "scipy", "protobuf"], { messageCallback: () => {} });
-    await py.runPythonAsync(`import micropip\nawait micropip.install(["compas", "compas_pb"], deps=False)`);
+    // Geometry and meshes import only numpy and typing_extensions; scipy, shapely and networkx
+    // (and with it matplotlib) load on use, so dependencies are chosen by hand to keep the download small.
+    await py.loadPackage(["micropip", "numpy", "typing-extensions", "protobuf"], { messageCallback: () => {} });
+    await py.runPythonAsync(`import micropip\nawait micropip.install(${JSON.stringify(PACKAGES)}, deps=False)`);
     await py.runPythonAsync(SETUP);
     // Only the example's own output reaches the page, not the loading messages above.
     py.setStdout({ batched: (text) => post({ type: "stdout", text }) });

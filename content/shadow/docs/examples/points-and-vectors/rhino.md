@@ -12,7 +12,7 @@ Open the `ScriptEditor` and run:
 
 ```python [points_and_vectors.py]
 #! python3
-# r: compas
+# r: compas, compas_rhino
 
 from compas.geometry import Line, Point, Vector
 from compas.scene import Scene

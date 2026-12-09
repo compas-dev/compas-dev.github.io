@@ -12,7 +12,7 @@ Open the `ScriptEditor` and run:
 
 ```python [box.py]
 #! python3
-# r: compas
+# r: compas, compas_rhino
 
 import math
 from compas.geometry import Box, Frame, Rotation, Translation
@@ -24,7 +24,7 @@ T = Translation.from_vector([5, 0, 0])
 R = Rotation.from_axis_and_angle([0, 0, 1], math.radians(45))
 box.transform(T * R)
 
-mesh = box.to_mesh()
+mesh = box.to_polygonal_surface().to_mesh()
 
 scene = Scene()
 scene.add(mesh)

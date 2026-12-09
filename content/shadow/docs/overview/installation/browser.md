@@ -29,7 +29,7 @@ Make a folder with two files. `index.html` loads Python, installs COMPAS and dra
   const viewer = createViewer(document.querySelector("#viewer"), { defaultLighting: true });
 
   const pyodide = await loadPyodide();
-  await pyodide.loadPackage(["micropip", "numpy", "scipy", "protobuf"]);
+  await pyodide.loadPackage(["micropip", "numpy", "typing-extensions", "protobuf"]);
   await pyodide.runPythonAsync(`
 import micropip
 await micropip.install(["compas", "compas_pb"], deps=False)
@@ -50,7 +50,7 @@ from compas_pb import pb_dump_bts
 
 print(compas.__version__)
 
-pb_dump_bts(Box(1, 2, 3))
+pb_dump_bts(Box(1, 2, 3).to_polygonal_surface().to_mesh())
 ```
 
 ### Open the page
@@ -68,7 +68,7 @@ A box appears, and the browser's developer console prints the COMPAS version, fo
 ::
 
 ::tip
-`deps=False` keeps the download lean. COMPAS geometry and meshes need only numpy, scipy and protobuf, which come from Pyodide; letting micropip resolve everything also pulls in networkx and matplotlib, which are large. Add them with `pyodide.loadPackage` if your code needs graphs.
+`deps=False` keeps the download lean. COMPAS geometry and meshes need only numpy and typing-extensions, and compas_pb needs protobuf; all three come from Pyodide. Letting micropip resolve everything also pulls in scipy, shapely and networkx, which brings matplotlib, and they're large. COMPAS imports them only when a function needs them: add them with `pyodide.loadPackage` if your code does, for example for graphs or best-fit geometry.
 ::
 
-Each page load installs the newest COMPAS release. To keep a version fixed, write it in the install line, for example `"compas==2.15.1"`.
+Each page load installs the newest COMPAS release. To keep a version fixed, write it in the install line, for example `"compas==3.0.0"`.
