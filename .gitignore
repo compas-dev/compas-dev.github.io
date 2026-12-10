@@ -27,3 +27,6 @@ logs
 
 # Working archive: source material for the site, not part of the build
 __temp
+
+# Design-skill state (impeccable): local working files
+.impeccable
