@@ -1,0 +1,54 @@
+name: Deploy production
+
+# Builds the static site and publishes it with GitHub Pages at https://compas.dev.
+#
+# This repository is the organization's Pages site (compas-dev/compas-dev.github.io), so
+# the package docs at compas.dev/compas, compas.dev/compas_fab, ... are served under the
+# same domain from their own repositories. This workflow only replaces the root site.
+#
+# Every push to main deploys to staging (deploy-staging.yml) and also starts this
+# workflow. The deploy job waits on the `github-pages` environment: a maintainer approves
+# it in the Actions tab when staging looks right. Approve an older run to roll back.
+#
+# Repository settings: Pages source "GitHub Actions", custom domain compas.dev, and
+# required reviewers on the `github-pages` environment.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One production deploy at a time; a newer push replaces a run still waiting for approval.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+
+      # The setup action skips install scripts; Nuxt Content needs better-sqlite3's native binding.
+      - run: npm rebuild better-sqlite3
+      - run: npm run generate
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .output/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
