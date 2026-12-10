@@ -8,7 +8,7 @@ const { data: projects } = await useAsyncData("projects-all", () => queryCollect
 const title = computed(() => home.value?.projects.title ?? "Made with COMPAS");
 usePageSeo(title, () => home.value?.projects.description);
 
-const submitProjectUrl = "https://github.com/compas-dev/compas.dev/issues/new?template=made-with-compas.yml";
+const submitProjectUrl = "https://github.com/compas-dev/compas-dev.github.io/issues/new?template=made-with-compas.yml";
 </script>
 
 <template>

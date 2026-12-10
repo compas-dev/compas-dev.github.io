@@ -46,7 +46,7 @@ testimonials:
   invitation:
     text: Using COMPAS in research or practice? Tell us what you built with it. With your permission, it could appear here.
     label: Share your story
-    url: https://github.com/compas-dev/compas.dev/issues/new?template=testimonial.yml
+    url: https://github.com/compas-dev/compas-dev.github.io/issues/new?template=testimonial.yml
   items:
     - quote: At MESH, we create robotic solutions for rebar/construction industry. The COMPAS framework provides us with a powerful platform for developing our custom geometry processing tools and a seamless transition with our robotic fabrication processes.
       name: Mattis Koh

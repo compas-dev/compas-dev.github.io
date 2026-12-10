@@ -7,7 +7,7 @@
 // the repository is listed; an unlisted one still gets a working badge that lands
 // on the Mission Control overview.
 withDefaults(defineProps<{ submitUrl?: string }>(), {
-  submitUrl: "https://github.com/compas-dev/compas.dev/issues/new?template=made-with-compas.yml",
+  submitUrl: "https://github.com/compas-dev/compas-dev.github.io/issues/new?template=made-with-compas.yml",
 });
 
 const BADGES = {
