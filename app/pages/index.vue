@@ -74,7 +74,7 @@ onMounted(() => {
 });
 
 // GitHub issue form; the made-with-compas workflow turns a submission into a PR.
-const submitProjectUrl = "https://github.com/compas-dev/compas.dev/issues/new?template=made-with-compas.yml";
+const submitProjectUrl = "https://github.com/compas-dev/compas-dev.github.io/issues/new?template=made-with-compas.yml";
 
 const baseURL = useRuntimeConfig().app.baseURL;
 
