@@ -12,7 +12,7 @@ Paste this into a **Python 3 Script** component:
 
 ```python
 #! python3
-# r: compas
+# r: compas, compas_ghpython
 
 from compas.geometry import Box, Frame, Plane, Transformation
 from compas.scene import Scene
@@ -25,8 +25,10 @@ box = Box(1, 1, 2, frame=source)
 X = Transformation.from_frame_to_frame(source, target)
 moved = box.transformed(X)
 
+meshes = [shape.to_polygonal_surface().to_mesh() for shape in (box, moved)]
+
 scene = Scene()
-for obj in (source, target, box.to_mesh(), moved.to_mesh()):
+for obj in (source, target, *meshes):
     scene.add(obj)
 a = scene.draw()
 ```

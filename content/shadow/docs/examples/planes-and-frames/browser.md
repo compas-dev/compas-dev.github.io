@@ -21,7 +21,9 @@ box = Box(1, 1, 2, frame=source)
 X = Transformation.from_frame_to_frame(source, target)
 moved = box.transformed(X)
 
-pb_dump_bts([source, target, box.to_mesh(), moved.to_mesh()])
+meshes = [shape.to_polygonal_surface().to_mesh() for shape in (box, moved)]
+
+pb_dump_bts([source, target, *meshes])
 ```
 ::
 

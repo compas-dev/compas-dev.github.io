@@ -12,7 +12,7 @@ Paste this into a **Python 3 Script** component:
 
 ```python
 #! python3
-# r: compas
+# r: compas, compas_ghpython
 
 from compas.geometry import Line, Point, Vector
 from compas.scene import Scene

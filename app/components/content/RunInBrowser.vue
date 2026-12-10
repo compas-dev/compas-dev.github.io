@@ -94,7 +94,7 @@ onBeforeUnmount(() => window.removeEventListener("message", onMessage));
       <p class="text-sm text-muted" aria-live="polite">
         <template v-if="state === 'busy'">{{ status }}…</template>
         <template v-else-if="!started">
-          Runs here, with Python in your browser. The first run downloads about 30 MB.
+          Runs here, with Python in your browser. The first run downloads about 12 MB.
         </template>
       </p>
     </div>
