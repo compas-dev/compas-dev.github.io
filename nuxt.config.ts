@@ -54,7 +54,7 @@ export default defineNuxtConfig({
       },
       // GitHub Pages cannot send headers, so the CSP ships as a meta tag. Only directives
       // that cannot break Nuxt, MailerLite or dev mode; a script-src allow-list needs a
-      // test against the live signup form first (see PLAN.md item 14).
+      // test against the live signup form first (see item 14 in https://github.com/compas-dev/compas.dev/issues/14).
       meta: [
         {
           "http-equiv": "Content-Security-Policy",
