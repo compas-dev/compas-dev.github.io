@@ -22,6 +22,8 @@ It's the first major release since COMPAS 2, and it clears out a lot of history:
 - **A new scene.** Scenes are stable, backend-neutral data, with annotations and distance dimensions.
 - **And more:** Gaussian splats with PLY and SPZ files, file readers that take paths, URLs and streams, and plugins declared as entry points.
 
+Every change is listed in the [COMPAS 3.0.0 release notes](/news/releases/2026/compas-3-0-0).
+
 ### Get it
 
 Install or update it as always, for example with `pip install --upgrade compas`. The [installation guide](/docs/overview/installation) covers Python, Rhino, Grasshopper, Blender and the browser.
