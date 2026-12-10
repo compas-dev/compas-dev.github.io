@@ -55,13 +55,17 @@ onMounted(() => {
 
 // Page Content
 
+// Static hosting serves pages as directories and redirects to a trailing slash; without
+// trimming it the shadow path gets a double slash and every tab shows the Python page.
+const pagePath = computed(() => route.path.replace(/\/+$/, "") || "/");
+
 const shadowPath = computed(() => {
   const env = selectedEnvironment.value;
-  return env ? `/shadow${route.path}/${env}` : route.path;
+  return env ? `/shadow${pagePath.value}/${env}` : pagePath.value;
 });
 
 const contentKey = computed(() => {
-  return `${route.path}-${selectedEnvironment.value}`;
+  return `${pagePath.value}-${selectedEnvironment.value}`;
 });
 
 const { data: basePage } = await useAsyncData(
