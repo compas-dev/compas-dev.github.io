@@ -1,0 +1,71 @@
+name: Deploy production
+
+# Builds the static site from main and publishes it at https://compas.dev.
+#
+# compas.dev is the GitHub Pages site of compas-dev/compas-dev.github.io, served from
+# its gh-pages branch. This workflow replaces that branch with the build output, as one
+# commit. The package docs (compas.dev/compas, compas.dev/compas_fab, ...) are the Pages
+# sites of their own repositories and are not touched.
+#
+# Run it by hand from the Actions tab once staging looks right: staging follows main,
+# production only changes when someone releases it.
+#
+# Needs secret PRODUCTION_DEPLOY_KEY: the private half of an SSH deploy key with write
+# access on compas-dev/compas-dev.github.io.
+#
+# To roll back, rerun this workflow on an earlier commit of main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  SITE_REPO: compas-dev/compas-dev.github.io
+  SITE_BRANCH: gh-pages
+  DOMAIN: compas.dev
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://compas.dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+
+      # The setup action skips install scripts; Nuxt Content needs better-sqlite3's native binding.
+      - run: npm rebuild better-sqlite3
+      - run: npm run generate
+
+      - name: Add the Pages domain and turn off Jekyll
+        run: |
+          echo "$DOMAIN" > .output/public/CNAME
+          touch .output/public/.nojekyll
+
+      - name: Publish to the Pages branch
+        env:
+          DEPLOY_KEY: ${{ secrets.PRODUCTION_DEPLOY_KEY }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes"
+
+          cd .output/public
+          git init -q -b "$SITE_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy compas-dev/compas.dev@${SOURCE_SHA}"
+          git push --force "git@github.com:${SITE_REPO}.git" "$SITE_BRANCH"
+          echo "Published compas-dev/compas.dev@${SOURCE_SHA} to https://${DOMAIN}" >> "$GITHUB_STEP_SUMMARY"
