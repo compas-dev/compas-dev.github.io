@@ -1,7 +1,7 @@
 ---
 title: "COMPAS 3 is out"
 description: "The new major release: leaner, typed, Python 3 only, and ready for Rhino, Grasshopper, Blender and the browser."
-date: "2026-12-09"
+date: "2026-12-10"
 type: "Announcement"
 image: "/news/announcements/compas-3.webp"
 author: "COMPAS Association"
@@ -28,6 +28,6 @@ Install or update it as always, for example with `pip install --upgrade compas`.
 
 ### Upgrading
 
-COMPAS 3 reads JSON written by COMPAS 2, so your data comes along. Code needs some changes: the [upgrade guide](https://github.com/compas-dev/compas/blob/main/docs/getting-started/migration.md) lists what changed and what to use instead.
+COMPAS 3 reads JSON written by COMPAS 2, so your data comes along. Code needs some changes: the [upgrade guide](https://compas.dev/compas/latest/getting-started/migration/) lists what changed and what to use instead.
 
 Questions and feedback are welcome on the [forum](https://forum.compas-framework.org/).
