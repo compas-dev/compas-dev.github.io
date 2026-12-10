@@ -6,12 +6,11 @@ name: Deploy production
 # the package docs at compas.dev/compas, compas.dev/compas_fab, ... are served under the
 # same domain from their own repositories. This workflow only replaces the root site.
 #
-# Every push to main deploys to staging (deploy-staging.yml) and also starts this
-# workflow. The deploy job waits on the `github-pages` environment: a maintainer approves
-# it in the Actions tab when staging looks right. Approve an older run to roll back.
+# Every push to main deploys here, and to staging (deploy-staging.yml). Pull requests get
+# their own staging previews, so check changes there before merging. To roll back, rerun
+# the deploy of an earlier commit from the Actions tab.
 #
-# Repository settings: Pages source "GitHub Actions", custom domain compas.dev, and
-# required reviewers on the `github-pages` environment.
+# Repository settings: Pages source "GitHub Actions" and custom domain compas.dev.
 on:
   push:
     branches: [main]
@@ -20,7 +19,7 @@ on:
 permissions:
   contents: read
 
-# One production deploy at a time; a newer push replaces a run still waiting for approval.
+# One production deploy at a time; a newer push replaces one still running.
 concurrency:
   group: deploy-production
   cancel-in-progress: true
