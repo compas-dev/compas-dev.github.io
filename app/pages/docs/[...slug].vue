@@ -96,13 +96,25 @@ const { data: navigationRoot } = await useAsyncData("docs-navigation", () => {
   return queryCollectionNavigation("docs");
 });
 
+// The API reference is built by the compas repository and served beside the site, outside
+// the docs collection, so the sidebar links it here: one click from every docs page.
+const referenceGroup = {
+  title: "Reference",
+  path: "/docs/reference",
+  icon: "i-heroicons-code-bracket",
+  children: [
+    { title: "API Reference", path: "https://compas.dev/compas/latest/reference/", target: "_blank" },
+    { title: "Package docs", path: "/packages" },
+  ],
+};
+
 const navigation = computed(() => {
   const root = navigationRoot.value?.[0];
   // The projects gallery lives outside the docs collection, so it is linked into Cite & Credit here.
-  return (root?.children || []).map((group) =>
+  return (root?.children || []).flatMap((group) =>
     group.path === "/docs/cite"
-      ? { ...group, children: [...(group.children || []), { title: "Made with COMPAS", path: "/projects" }] }
-      : group,
+      ? [referenceGroup, { ...group, children: [...(group.children || []), { title: "Made with COMPAS", path: "/projects" }] }]
+      : [group],
   );
 });
 
