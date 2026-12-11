@@ -25,11 +25,15 @@ const showAuthor = computed(() => varies("author"));
 const PAGE_SIZE = 6;
 const visibleCount = ref(PAGE_SIZE);
 
-// ponytail: scroll-reveal over one card-field query — caps DOM nodes and image requests,
-// but the prerendered payload still carries every post's card fields. On static hosting a
+// ponytail: scroll-reveal over one card-field query — caps image requests, but the
+// prerendered payload still carries every post's card fields. On static hosting a
 // client-side .limit()/.skip() would download the full news dump (bodies included), so
 // only move to real pagination once the site has a server runtime.
-const visibleEntries = computed(() => otherEntries.value.slice(0, visibleCount.value));
+//
+// Every card is rendered and the unrevealed ones are hidden with v-show, not left out
+// with v-if: `nuxt generate` only builds the post pages and image variants it finds in
+// the prerendered HTML, so cards missing from it ended up as 404 pages and broken images.
+// Lazy images inside hidden cards are not fetched until their card is shown.
 const hasMore = computed(() => otherEntries.value.length > visibleCount.value);
 
 const loadMore = () => {
@@ -121,7 +125,8 @@ onBeforeUnmount(() => observer?.disconnect());
       </NuxtLink>
 
       <NuxtLink
-        v-for="(post, i) in visibleEntries"
+        v-for="(post, i) in otherEntries"
+        v-show="i < visibleCount"
         :key="post.path"
         :to="post.path"
         class="block group"
