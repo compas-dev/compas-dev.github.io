@@ -8,7 +8,7 @@ name: Record online payments
 # Needs secrets STRIPE_KEY and INVOICENINJA_TOKEN. Runs only this repo's own code.
 on:
   schedule:
-    - cron: "23 * * * *" # hourly, off the full hour, when GitHub delays runs most
+    - cron: "3-59/5 * * * *" # every 5 minutes, the shortest GitHub allows; runs often start late or are skipped
   workflow_dispatch:
 
 permissions:
