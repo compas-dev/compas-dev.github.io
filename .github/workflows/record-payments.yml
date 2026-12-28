@@ -1,0 +1,33 @@
+name: Record online payments
+
+# Marks membership invoices as paid in InvoiceNinja when someone pays through the
+# "Pay online" link, and closes the links of settled invoices. See
+# scripts/stripe-links.mjs. A failed run means a payment needs a person: its log
+# names the invoice.
+#
+# Needs secrets STRIPE_KEY and INVOICENINJA_TOKEN. Runs only this repo's own code.
+on:
+  schedule:
+    - cron: "23 * * * *" # hourly, off the full hour, when GitHub delays runs most
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-payments
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - run: node scripts/stripe-links.mjs
+        env:
+          STRIPE_KEY: ${{ secrets.STRIPE_KEY }}
+          INVOICENINJA_TOKEN: ${{ secrets.INVOICENINJA_TOKEN }}
+          INVOICENINJA_URL: ${{ vars.INVOICENINJA_URL || 'https://invoicing.co' }}

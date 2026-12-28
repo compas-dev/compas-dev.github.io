@@ -1,11 +1,16 @@
-// TWINT for membership invoices, through Stripe Payment Links. InvoiceNinja's own
-// Stripe gateway has no TWINT, so each invoice gets a single-use link and this
-// script records the payment in InvoiceNinja afterwards.
+// "Pay online" links for membership invoices, through Stripe Payment Links.
+// InvoiceNinja's own Stripe page has no TWINT, and offers Apple Pay only in Safari.
+// So each invoice gets its own link, and this script records the payment in
+// InvoiceNinja afterwards.
 //
-//   twintLink(invoice)        creates the link; used by scripts/invoice-members.mjs
-//   node scripts/twint.mjs    daily: records paid links in InvoiceNinja, and closes
-//                             links whose invoice was paid another way or cancelled
-//   add --dry-run             prints what would happen
+// Links have no payment limit: a cancelled attempt must never lock a member out.
+// The hourly run closes the link of every settled invoice. If someone pays twice
+// before that, the second payment is reported, once, so it can be refunded.
+//
+//   payLink(invoice, { twint })     creates the link; used by scripts/invoice-members.mjs
+//   node scripts/stripe-links.mjs   hourly: records payments in InvoiceNinja, and closes
+//                                   the links of invoices that are paid or cancelled
+//   add --dry-run                   prints what would happen
 //
 // The Actions log of this public repo is public: print invoice numbers only.
 //
@@ -24,8 +29,7 @@ try {
 
 const STRIPE_API = process.env.STRIPE_API || "https://api.stripe.com/v1"; // overridden in tests
 const LOOKBACK_DAYS = 60;
-// InvoiceNinja has no TWINT payment type; "Mobile Payment" is the closest.
-const PAYMENT_TYPE = "53";
+const PAYMENT_TYPE = "38"; // "Hosted Page" in InvoiceNinja, which has no TWINT type
 const SENT = "2";
 const PARTIAL = "3";
 
@@ -68,7 +72,7 @@ async function stripeList(p) {
   }
 }
 
-export async function twintLink({ id, number, amount }) {
+export async function payLink({ id, number, amount }, { twint }) {
   const cents = String(Math.round(Number(amount) * 100));
   const price = await stripe(
     "/prices",
@@ -77,21 +81,22 @@ export async function twintLink({ id, number, amount }) {
       unit_amount: cents,
       "product_data[name]": `COMPAS Association membership, invoice ${number}`,
     },
-    `twint-price-${id}-${cents}`,
+    `pay-price-${id}-${cents}`,
   );
   const link = await stripe(
     "/payment_links",
     {
       "line_items[0][price]": price.id,
       "line_items[0][quantity]": "1",
-      "payment_method_types[0]": "twint",
-      "restrictions[completed_sessions][limit]": "1",
+      // "card" includes Apple Pay and Google Pay on devices that support them.
+      "payment_method_types[0]": "card",
+      ...(twint ? { "payment_method_types[1]": "twint" } : {}),
       "metadata[invoice_id]": id,
       "metadata[invoice_number]": number,
       "payment_intent_data[description]": `COMPAS Association invoice ${number}`,
       inactive_message: "This invoice is already settled. Questions: association@compas.dev",
     },
-    `twint-link-${id}-${cents}`,
+    `pay-link-${id}-${cents}`,
   );
   return link.url;
 }
@@ -110,8 +115,13 @@ async function recordPayments(dryRun) {
       const amount = s.amount_total / 100;
       const open = [SENT, PARTIAL].includes(String(invoice.status_id)) && !invoice.is_deleted;
       if (!open || s.currency !== "chf" || amount > Number(invoice.balance)) {
+        // Remembered on the link, so the hourly run fails once per payment, not forever.
+        const seen = `reported_${s.payment_intent.slice(-24)}`;
+        const link = await stripe(`/payment_links/${s.payment_link}`);
+        if (link.metadata?.[seen]) continue;
         problems++;
-        console.error(`- ${number}: TWINT payment of ${amount} received, but the open balance is ${invoice.balance}. Refund or book it by hand.`);
+        console.error(`- ${number}: online payment of ${amount} received, but the open balance is ${invoice.balance}. Refund or book it by hand.`);
+        if (!dryRun) await stripe(`/payment_links/${s.payment_link}`, { [`metadata[${seen}]`]: "1" });
         continue;
       }
       if (!dryRun)
@@ -122,10 +132,10 @@ async function recordPayments(dryRun) {
           type_id: PAYMENT_TYPE,
           transaction_reference: s.payment_intent,
           idempotency_key: s.payment_intent, // InvoiceNinja rejects a second payment with the same key
-          private_notes: "TWINT via Stripe",
+          private_notes: "Paid through a Stripe payment link",
           invoices: [{ invoice_id: id, amount }],
         });
-      console.log(`- ${number}: ${dryRun ? "would record" : "recorded"} TWINT payment of ${amount}`);
+      console.log(`- ${number}: ${dryRun ? "would record" : "recorded"} online payment of ${amount}`);
     } catch (err) {
       problems++;
       console.error(`- ${number}: FAILED: ${err.message}`);
@@ -144,7 +154,7 @@ async function closeSettledLinks(dryRun) {
       const settled = invoice.is_deleted || !["1", SENT, PARTIAL].includes(String(invoice.status_id));
       if (!settled) continue;
       if (!dryRun) await stripe(`/payment_links/${link.id}`, { active: "false" });
-      console.log(`- ${number}: ${dryRun ? "would close" : "closed"} its TWINT link, the invoice is settled`);
+      console.log(`- ${number}: ${dryRun ? "would close" : "closed"} its payment link, the invoice is settled`);
     } catch (err) {
       problems++;
       console.error(`- ${number}: FAILED to check its link: ${err.message}`);
@@ -155,11 +165,11 @@ async function closeSettledLinks(dryRun) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === SELF) {
   if (!process.env.STRIPE_KEY) {
-    console.log("STRIPE_KEY is not set, so TWINT is off.");
+    console.log("STRIPE_KEY is not set, so payment links are off.");
   } else {
     const dryRun = process.argv.includes("--dry-run");
     const problems = (await recordPayments(dryRun)) + (await closeSettledLinks(dryRun));
-    console.log(`TWINT check done, ${problems} problem(s).`);
+    console.log(`Payment link check done, ${problems} problem(s).`);
     if (problems) process.exitCode = 1;
   }
 }
