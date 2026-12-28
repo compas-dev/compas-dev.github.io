@@ -69,6 +69,7 @@ const ONLY = new Set(
 );
 const YEAR = new Date().getFullYear();
 const DRAFT = "1"; // InvoiceNinja invoice status_id
+const PAYMENT_DAYS = 30; // matches the terms printed on the invoice
 const SWITZERLAND = "756"; // InvoiceNinja country_id; TWINT only works for payers in Switzerland
 // InvoiceNinja and MailerLite errors can echo an address back, so mask any email.
 const mask = (text) =>
@@ -224,11 +225,13 @@ async function plan(sub, productByKey) {
 async function invoice({ sub, product, client, create, label, fixLabel }) {
   const clientId = client ? client.id : (await ninja("/clients", { method: "POST", body: JSON.stringify(create) })).data.id;
   if (fixLabel) await ninja(`/clients/${clientId}`, { method: "PUT", body: JSON.stringify({ custom_value2: label }) });
+  const dueDate = new Date(Date.now() + PAYMENT_DAYS * 86400000).toISOString().slice(0, 10);
   const draft = (
     await ninja("/invoices", {
       method: "POST",
       body: JSON.stringify({
         client_id: clientId,
+        due_date: dueDate, // the email prints it, and a draft without one shows a blank
         line_items: [{ product_key: product.product_key, notes: product.notes, cost: product.price, quantity: 1 }],
       }),
     })
