@@ -233,20 +233,21 @@ async function invoice({ sub, product, client, create, label, fixLabel }) {
       }),
     })
   ).data;
-  // The TWINT link goes in the public notes, which the PDF and the invoice email
-  // both show. Without it the invoice still goes out: card and QR-bill work.
+  // The invoice email prints custom field 1 ($invoice.custom1). Do not use the
+  // public notes: they replace the invoice number in the Swiss QR-bill. If the link
+  // can't be created, the invoice still goes out: card and QR-bill work.
   // Organizations are left out because TWINT is for consumers only.
-  let public_notes = "";
+  let custom_value1 = "";
   const country = String((client || create).country_id || "");
   if (process.env.STRIPE_KEY && country === SWITZERLAND && label !== TIER_LABELS[ORGANIZATION_TIER]) {
     try {
-      public_notes = `<a href="${await twintLink(draft)}">Pay with TWINT</a>`;
+      custom_value1 = `<a href="${await twintLink(draft)}">Pay with TWINT</a>`;
     } catch (err) {
       logError(`- invoice ${draft.number}: no TWINT link: ${err.message}`);
     }
   }
   const created = (
-    await ninja(`/invoices/${draft.id}?send_email=true`, { method: "PUT", body: JSON.stringify({ ...draft, public_notes }) })
+    await ninja(`/invoices/${draft.id}?send_email=true`, { method: "PUT", body: JSON.stringify({ ...draft, custom_value1 }) })
   ).data;
   // If this write fails, the next run still skips them: alreadyInvoiced() finds
   // the invoice in InvoiceNinja.
