@@ -21,12 +21,12 @@
 //   node scripts/invoice-members.mjs --live --all                    invoice every eligible signup
 //
 // Env (read from .env locally, secrets in CI): MAILERLITE_API_KEY,
-// INVOICENINJA_URL, INVOICENINJA_TOKEN. Optional: STRIPE_KEY, which adds a TWINT
-// link to invoices for people in Switzerland (scripts/twint.mjs).
+// INVOICENINJA_URL, INVOICENINJA_TOKEN. Optional: STRIPE_KEY, which adds a
+// "Pay online" link to each invoice (scripts/stripe-links.mjs).
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { twintLink } from "./twint.mjs";
+import { payLink } from "./stripe-links.mjs";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 try {
@@ -67,8 +67,16 @@ const ONLY = new Set(
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
 );
-const YEAR = new Date().getFullYear();
+// The membership year being billed. Whoever joins in the last days of December pays
+// for the coming year, not for the few days left of this one.
+const now = new Date();
+const YEAR = now.getFullYear() + (now.getMonth() === 11 && now.getDate() >= 28 ? 1 : 0);
+// Renewals go out by hand around the same days, dated this year. Anyone invoiced this
+// recently is skipped, so nobody gets two membership invoices in a row.
+const RECENT_DAYS = 60;
+const RECENT_SINCE = new Date(now.getTime() - RECENT_DAYS * 86400000).toISOString().slice(0, 10);
 const DRAFT = "1"; // InvoiceNinja invoice status_id
+const CANCELLED = "5";
 const PAYMENT_DAYS = 30; // matches the terms printed on the invoice
 const SWITZERLAND = "756"; // InvoiceNinja country_id; TWINT only works for payers in Switzerland
 // InvoiceNinja and MailerLite errors can echo an address back, so mask any email.
@@ -191,7 +199,10 @@ async function alreadyInvoiced(clientId, productKey) {
   const invoices = (await ninja(`/invoices?client_id=${clientId}&per_page=100`)).data;
   return invoices.find(
     (i) =>
-      !i.is_deleted && i.date?.startsWith(String(YEAR)) && i.line_items.some((l) => l.product_key === productKey),
+      !i.is_deleted &&
+      i.status_id !== CANCELLED &&
+      (i.date?.startsWith(String(YEAR)) || i.date >= RECENT_SINCE) &&
+      i.line_items.some((l) => l.product_key === productKey),
   );
 }
 
@@ -210,7 +221,7 @@ async function plan(sub, productByKey) {
     const dup = await alreadyInvoiced(client.id, product.product_key);
     if (dup && String(dup.status_id) === DRAFT)
       return { skip: `invoice ${dup.number} is still a DRAFT and was never sent; send or delete it in InvoiceNinja`, stuck: true };
-    if (dup) return { skip: `invoice ${dup.number} already covers ${YEAR}` };
+    if (dup) return { skip: `invoice ${dup.number} dated ${dup.date} already covers this member` };
   }
   const label = TIER_LABELS[tier];
   const fixLabel = !!client && client.custom_value2 !== label;
@@ -232,21 +243,22 @@ async function invoice({ sub, product, client, create, label, fixLabel }) {
       body: JSON.stringify({
         client_id: clientId,
         due_date: dueDate, // the email prints it, and a draft without one shows a blank
-        line_items: [{ product_key: product.product_key, notes: product.notes, cost: product.price, quantity: 1 }],
+        line_items: [{ product_key: product.product_key, notes: `Membership year ${YEAR}`, cost: product.price, quantity: 1 }],
       }),
     })
   ).data;
   // The invoice email prints custom field 1 ($invoice.custom1). Do not use the
   // public notes: they replace the invoice number in the Swiss QR-bill. If the link
   // can't be created, the invoice still goes out: card and QR-bill work.
-  // Organizations are left out because TWINT is for consumers only.
+  // Organizations get no TWINT because Stripe offers it for consumer payments only.
   let custom_value1 = "";
   const country = String((client || create).country_id || "");
-  if (process.env.STRIPE_KEY && country === SWITZERLAND && label !== TIER_LABELS[ORGANIZATION_TIER]) {
+  const twint = country === SWITZERLAND && label !== TIER_LABELS[ORGANIZATION_TIER];
+  if (process.env.STRIPE_KEY) {
     try {
-      custom_value1 = `<a href="${await twintLink(draft)}">Pay with TWINT</a>`;
+      custom_value1 = `<a href="${await payLink(draft, { twint })}">Pay online with ${twint ? "TWINT, card" : "card"}, Apple Pay or Google Pay</a>`;
     } catch (err) {
-      logError(`- invoice ${draft.number}: no TWINT link: ${err.message}`);
+      logError(`- invoice ${draft.number}: no payment link: ${err.message}`);
     }
   }
   const created = (
