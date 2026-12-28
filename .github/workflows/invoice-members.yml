@@ -44,8 +44,20 @@ jobs:
           node-version: 22
       # The script uses Node built-ins only, so there is no npm install.
 
+      # Does nothing until the STRIPE_KEY secret exists. A problem here must not
+      # hold back new invoices, but it still fails the job at the end.
+      - name: Record TWINT payments
+        id: twint
+        continue-on-error: true
+        env:
+          STRIPE_KEY: ${{ secrets.STRIPE_KEY }}
+          INVOICENINJA_TOKEN: ${{ secrets.INVOICENINJA_TOKEN }}
+          INVOICENINJA_URL: ${{ vars.INVOICENINJA_URL || 'https://invoicing.co' }}
+        run: node scripts/twint.mjs
+
       - name: Invoice new members
         env:
+          STRIPE_KEY: ${{ secrets.STRIPE_KEY }}
           MAILERLITE_API_KEY: ${{ secrets.MAILERLITE_API_KEY }}
           INVOICENINJA_TOKEN: ${{ secrets.INVOICENINJA_TOKEN }}
           INVOICENINJA_URL: ${{ vars.INVOICENINJA_URL || 'https://invoicing.co' }}
@@ -62,6 +74,12 @@ jobs:
           cat out.txt
           { echo "**Mode:** $MODE"; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
+
+      - name: Report a TWINT problem
+        if: ${{ !cancelled() && steps.twint.outcome == 'failure' }}
+        run: |
+          echo "::error::A TWINT payment or link needs attention. See the 'Record TWINT payments' step."
+          exit 1
 
   # Refreshes content/members.yml (aggregate member counts, no names) from
   # InvoiceNinja and opens a pull request when a count changed. Runs after

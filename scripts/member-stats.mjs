@@ -2,11 +2,14 @@
 // writes the totals to content/members.yml for the homepage and Association page.
 //
 // A member is a client with a *paid* membership invoice for this calendar year or
-// the previous one. Membership runs per calendar year and renewals are invoiced
+// the previous one (see sinceISO for the January to March exception). Membership runs per calendar year and renewals are invoiced
 // once a year, so last year's payers still count while this year's renewals are
 // out; a rolling window would drop them the day their old invoice turned a year
-// old. The tier comes from the invoice's product, the same products
-// scripts/invoice-members.mjs bills.
+// old. Renewals go out in the last days of December and are paid over the first
+// months of the next year, so until the end of March the December before last
+// still counts; otherwise nearly everyone would vanish on 1 January. The tier
+// comes from the invoice's product, the same products scripts/invoice-members.mjs
+// bills.
 //
 // Only aggregate numbers are written or printed: no names, no emails.
 //
@@ -70,7 +73,8 @@ async function paidInvoices() {
 }
 
 const YEAR = new Date().getFullYear();
-const sinceISO = `${YEAR - 1}-01-01`;
+const RENEWALS_PENDING = new Date().getMonth() < 3; // January to March
+const sinceISO = RENEWALS_PENDING ? `${YEAR - 2}-12-01` : `${YEAR - 1}-01-01`;
 
 const invoices = (await paidInvoices()).filter((i) => !i.is_deleted && String(i.status_id) === PAID);
 
@@ -98,7 +102,7 @@ const stats = {
   tiers,
 };
 
-console.log(`Paid for ${YEAR - 1} or ${YEAR}: ${latest.size} members`);
+console.log(`Paid membership invoices since ${sinceISO}: ${latest.size} members`);
 console.log(`  institutions ${stats.institutions}, individuals ${stats.individuals}`, tiers);
 if (unknownProducts.size) {
   // A membership-looking product the mapping does not know: hand-billed members

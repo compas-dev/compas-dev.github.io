@@ -4,8 +4,12 @@
 // `invoiced_year` so nobody is billed twice.
 //
 // First invoices only. Anyone with an `invoiced_year` is skipped, so renewals
-// never go out by accident; they are a separate decision. Imported members and
-// signups without a tier (anything before the native form) are skipped too.
+// never go out by accident; they are a separate decision. Subscribers without a
+// tier (the imported founding members, anything before the native form) are
+// skipped too. An imported member who signs up again through the form gets a tier
+// and is invoiced.
+//
+// The Actions log of this public repo is public: emails are masked in CI.
 //
 // It is a dry run unless told otherwise. `--live` needs `--only` (these emails)
 // or `--all` (every eligible signup, for the scheduled workflow), and refuses to
@@ -17,10 +21,12 @@
 //   node scripts/invoice-members.mjs --live --all                    invoice every eligible signup
 //
 // Env (read from .env locally, secrets in CI): MAILERLITE_API_KEY,
-// INVOICENINJA_URL, INVOICENINJA_TOKEN.
+// INVOICENINJA_URL, INVOICENINJA_TOKEN. Optional: STRIPE_KEY, which adds a TWINT
+// link to invoices for people in Switzerland (scripts/twint.mjs).
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { twintLink } from "./twint.mjs";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 try {
@@ -62,6 +68,14 @@ const ONLY = new Set(
     .filter(Boolean),
 );
 const YEAR = new Date().getFullYear();
+const DRAFT = "1"; // InvoiceNinja invoice status_id
+const PAYMENT_DAYS = 30; // matches the terms printed on the invoice
+const SWITZERLAND = "756"; // InvoiceNinja country_id; TWINT only works for payers in Switzerland
+// InvoiceNinja and MailerLite errors can echo an address back, so mask any email.
+const mask = (text) =>
+  process.env.CI ? String(text).replace(/([^\s@"'<>(),:;/=]{1,2})[^\s@"'<>(),:;/=]*(@|%40)[^\s"'<>(),:;/&]+/g, "$1***$2***") : String(text);
+const log = (text) => console.log(mask(text));
+const logError = (text) => console.error(mask(text));
 
 if (LIVE && ONLY.size === 0 && !ALL) {
   console.error("--live needs --only <emails> or --all. Refusing to guess who to invoice.");
@@ -129,8 +143,10 @@ async function confirmedSignups() {
     out.push(...page.data);
     cursor = page.meta?.next_cursor || "";
   } while (cursor);
-  // Imported members predate the signup form and are billed by hand.
-  return out.filter((s) => s.source !== "import");
+  // Only the signup form writes `member_type`. Do not filter on `source`: it keeps
+  // the subscriber's first origin, so a lapsed imported member who joins again
+  // through the form would be dropped without a trace.
+  return out.filter((s) => s.fields.member_type);
 }
 
 let countries;
@@ -192,6 +208,8 @@ async function plan(sub, productByKey) {
   const { client, create } = await findOrPlanClient(sub);
   if (client) {
     const dup = await alreadyInvoiced(client.id, product.product_key);
+    if (dup && String(dup.status_id) === DRAFT)
+      return { skip: `invoice ${dup.number} is still a DRAFT and was never sent; send or delete it in InvoiceNinja`, stuck: true };
     if (dup) return { skip: `invoice ${dup.number} already covers ${YEAR}` };
   }
   const label = TIER_LABELS[tier];
@@ -207,14 +225,32 @@ async function plan(sub, productByKey) {
 async function invoice({ sub, product, client, create, label, fixLabel }) {
   const clientId = client ? client.id : (await ninja("/clients", { method: "POST", body: JSON.stringify(create) })).data.id;
   if (fixLabel) await ninja(`/clients/${clientId}`, { method: "PUT", body: JSON.stringify({ custom_value2: label }) });
-  const created = (
-    await ninja("/invoices?send_email=true", {
+  const dueDate = new Date(Date.now() + PAYMENT_DAYS * 86400000).toISOString().slice(0, 10);
+  const draft = (
+    await ninja("/invoices", {
       method: "POST",
       body: JSON.stringify({
         client_id: clientId,
+        due_date: dueDate, // the email prints it, and a draft without one shows a blank
         line_items: [{ product_key: product.product_key, notes: product.notes, cost: product.price, quantity: 1 }],
       }),
     })
+  ).data;
+  // The invoice email prints custom field 1 ($invoice.custom1). Do not use the
+  // public notes: they replace the invoice number in the Swiss QR-bill. If the link
+  // can't be created, the invoice still goes out: card and QR-bill work.
+  // Organizations are left out because TWINT is for consumers only.
+  let custom_value1 = "";
+  const country = String((client || create).country_id || "");
+  if (process.env.STRIPE_KEY && country === SWITZERLAND && label !== TIER_LABELS[ORGANIZATION_TIER]) {
+    try {
+      custom_value1 = `<a href="${await twintLink(draft)}">Pay with TWINT</a>`;
+    } catch (err) {
+      logError(`- invoice ${draft.number}: no TWINT link: ${err.message}`);
+    }
+  }
+  const created = (
+    await ninja(`/invoices/${draft.id}?send_email=true`, { method: "PUT", body: JSON.stringify({ ...draft, custom_value1 }) })
   ).data;
   // If this write fails, the next run still skips them: alreadyInvoiced() finds
   // the invoice in InvoiceNinja.
@@ -234,20 +270,22 @@ async function main() {
 
   const todo = [];
   let failed = 0;
+  let stuck = 0;
   for (const sub of signups) {
     const tag = `- ${sub.email.toLowerCase()}`;
     try {
       const p = await plan(sub, productByKey);
       if (p.skip) {
-        console.log(`${tag}: skip, ${p.skip}`);
+        if (p.stuck) stuck++;
+        log(`${tag}: skip, ${p.skip}`);
         continue;
       }
-      for (const note of p.notes) console.log(`${tag}: note, ${note}`);
-      console.log(`${tag}: ${LIVE ? "will" : "would"} invoice ${p.product.product_key} (${p.product.price}) to ${p.who}`);
+      for (const note of p.notes) log(`${tag}: note, ${note}`);
+      log(`${tag}: ${LIVE ? "will" : "would"} invoice ${p.product.product_key} (${p.product.price}) to ${p.who}`);
       todo.push(p);
     } catch (err) {
       failed++;
-      console.error(`${tag}: FAILED to plan: ${err.message}`);
+      logError(`${tag}: FAILED to plan: ${err.message}`);
     }
   }
 
@@ -261,17 +299,19 @@ async function main() {
       const tag = `- ${p.sub.email.toLowerCase()}`;
       try {
         const created = await invoice(p);
-        console.log(`${tag}: invoiced ${created.number}, emailed, invoiced_year=${YEAR}`);
+        log(`${tag}: invoiced ${created.number}, emailed, invoiced_year=${YEAR}`);
       } catch (err) {
         failed++;
-        console.error(`${tag}: FAILED: ${err.message}`);
+        logError(`${tag}: FAILED: ${err.message}`);
       }
     }
   }
+  if (stuck && process.env.GITHUB_ACTIONS)
+    console.log(`::warning::${stuck} signup(s) blocked by an unsent draft invoice. See the log.`);
   if (failed) throw new Error(`${failed} member(s) failed. See above.`);
 }
 
 main().catch((err) => {
-  console.error(err.message);
+  logError(err.message);
   process.exit(1);
 });
