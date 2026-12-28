@@ -93,6 +93,15 @@ function validate(s: typeof state): FormError[] {
 }
 
 type Status = "idle" | "sending" | "done" | "failed";
+const form = useTemplateRef("form");
+// Drop an error as soon as its field is valid. UForm only rechecks a field on
+// blur, and never sees the tier radios: without this, the click on "Join" blurs
+// the last field, its error disappears, the button moves and the click is lost.
+watch(state, () => {
+  const invalid = new Set(validate(state).map((e) => e.name));
+  for (const { name } of form.value?.getErrors() ?? []) if (name && !invalid.has(name)) form.value?.clear(name as keyof typeof state);
+});
+
 const status = ref<Status>("idle");
 const failure = ref("");
 
@@ -138,6 +147,7 @@ async function onSubmit(event: FormSubmitEvent<typeof state>) {
 
 <template>
   <UForm
+    ref="form"
     :state="state"
     :validate="validate"
     :validate-on="['change']"
